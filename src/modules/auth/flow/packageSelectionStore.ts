@@ -3,6 +3,8 @@ import { PRODUCT_IDS } from '../pages/usePackageSelection'
 
 export type SimOption = 'esim' | 'physical' | 'has-sim'
 
+export type PaymentMethod = 'apple-pay' | 'snapscan' | 'eft'
+
 export interface PackageSelection {
   planId: string
   simOption: SimOption
@@ -10,10 +12,13 @@ export interface PackageSelection {
   iccid?: string
   /** True once the customer chose "Create an account later"; drives the navbar cart icon. */
   inCart?: boolean
+  /** Chosen on the checkout page. Mapping to payment channels comes with the real payment step. */
+  paymentMethod?: PaymentMethod
 }
 
 const STORAGE_KEY = 'limes_package_selection'
 const SIM_OPTIONS: readonly SimOption[] = ['esim', 'physical', 'has-sim']
+const PAYMENT_METHODS: readonly PaymentMethod[] = ['apple-pay', 'snapscan', 'eft']
 
 const listeners = new Set<() => void>()
 let cachedRaw: string | null = null
@@ -26,7 +31,7 @@ function parse(raw: string | null): PackageSelection | null {
   try {
     const data: unknown = JSON.parse(raw)
     if (typeof data !== 'object' || data === null) return null
-    const { planId, simOption, iccid, inCart } = data as Record<string, unknown>
+    const { planId, simOption, iccid, inCart, paymentMethod } = data as Record<string, unknown>
     if (typeof planId !== 'string' || !planId) return null
     if (typeof simOption !== 'string' || !SIM_OPTIONS.includes(simOption as SimOption)) return null
     return {
@@ -34,6 +39,9 @@ function parse(raw: string | null): PackageSelection | null {
       simOption: simOption as SimOption,
       ...(typeof iccid === 'string' && iccid ? { iccid } : {}),
       ...(inCart === true ? { inCart: true } : {}),
+      ...(typeof paymentMethod === 'string' && PAYMENT_METHODS.includes(paymentMethod as PaymentMethod)
+        ? { paymentMethod: paymentMethod as PaymentMethod }
+        : {}),
     }
   } catch {
     return null

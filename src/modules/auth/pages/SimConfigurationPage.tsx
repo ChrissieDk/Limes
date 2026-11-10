@@ -5,11 +5,14 @@ import clsx from 'classnames'
 import Navbar from '../components/Navbar'
 import Footer from '../components/Footer'
 import TextField from '../components/TextField'
-import { SHIPPING_COST_RANDS } from '../../../constants/shipping'
+import { SHIPPING_COST_RANDS, SIM_CARD_COST_RANDS } from '../../../constants/shipping'
 import { formatRands, getPublicPlan, type PublicPlan } from '../../catalog/stubs/publicPlans'
 import { checkSimPublic, isValidIccidFormat, normalizeIccid } from '../../inventory/stubs/publicSimCheck'
 import AddToCartSheet from '../components/AddToCartSheet'
+import EsimCompatibilitySheet from '../components/EsimCompatibilitySheet'
 import { usePackageSelectionStore, type PackageSelection, type SimOption } from '../flow/packageSelectionStore'
+
+export const CART_PATH = '/cart'
 
 const featureIcon = `${import.meta.env.BASE_URL}images/plan_pink.png`
 
@@ -27,7 +30,7 @@ const OPTIONS: OptionConfig[] = [
   {
     value: 'esim',
     title: 'I want a Limes eSIM',
-    description: 'Activate Limes on your eSIM-enabled phone. Check device compatibility.',
+    description: 'Activate Limes on your eSIM-enabled phone.',
     price: 'FREE',
     icon: Smartphone,
   },
@@ -35,7 +38,7 @@ const OPTIONS: OptionConfig[] = [
     value: 'physical',
     title: 'I want a physical Limes SIM',
     description: 'Physical SIM will be delivered to you.',
-    price: `R${SHIPPING_COST_RANDS}`,
+    price: `R${SIM_CARD_COST_RANDS + SHIPPING_COST_RANDS}`,
     icon: CreditCard,
   },
   {
@@ -97,6 +100,7 @@ export default function SimConfigurationPage() {
   const [iccidError, setIccidError] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
   const [sheetOpen, setSheetOpen] = useState(false)
+  const [compatOpen, setCompatOpen] = useState(false)
 
   useEffect(() => {
     let cancelled = false
@@ -118,6 +122,10 @@ export default function SimConfigurationPage() {
   const handleContinue = async () => {
     if (!plan || !simOption || submitting) return
 
+    if (simOption === 'esim') {
+      setCompatOpen(true)
+      return
+    }
     if (simOption !== 'has-sim') {
       setSheetOpen(true)
       return
@@ -164,6 +172,7 @@ export default function SimConfigurationPage() {
     if (!next) return
     save(next)
     setSheetOpen(false)
+    navigate(CART_PATH)
   }
 
   return (
@@ -212,7 +221,26 @@ export default function SimConfigurationPage() {
                       </span>
                       <span className="min-w-0 flex-1">
                         <span className="font-manrope block text-[15px] font-semibold text-white">{option.title}</span>
-                        <span className="font-manrope block text-xs text-neutral-400">{option.description}</span>
+                        <span className="font-manrope block text-xs text-neutral-400">
+                          {option.description}
+                          {option.value === 'esim' && (
+                            <>
+                              {' '}
+                              <button
+                                type="button"
+                                onClick={(e) => {
+                                  e.preventDefault()
+                                  setSimOption('esim')
+                                  setIccidError(null)
+                                  setCompatOpen(true)
+                                }}
+                                className="underline underline-offset-2 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#ABFF63]"
+                              >
+                                Check device compatibility
+                              </button>
+                            </>
+                          )}
+                        </span>
                       </span>
                       <span className="font-manrope shrink-0 text-sm font-bold text-white">{option.price}</span>
                     </label>
@@ -270,6 +298,18 @@ export default function SimConfigurationPage() {
         )}
       </main>
       <Footer />
+      <EsimCompatibilitySheet
+        open={compatOpen}
+        onContinueWithEsim={() => {
+          setCompatOpen(false)
+          setSheetOpen(true)
+        }}
+        onGetPhysicalSim={() => {
+          setSimOption('physical')
+          setCompatOpen(false)
+        }}
+        onClose={() => setCompatOpen(false)}
+      />
       {plan && (
         <AddToCartSheet
           open={sheetOpen}

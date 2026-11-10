@@ -24,6 +24,8 @@ export interface PublicPlan {
   priceCents: number
   features: PublicPlanFeature[]
   badge?: PublicPlanBadge
+  /** First-purchase discount on the plan price, in percent. Stubbed to 0 until the real catalogue provides it. */
+  firstPurchaseDiscountPercent?: number
   /** Backend product ID. Unknown for marketing plans until the real catalogue is wired up. */
   productId?: string
 }

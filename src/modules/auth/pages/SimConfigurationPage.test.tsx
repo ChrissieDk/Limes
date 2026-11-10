@@ -13,6 +13,7 @@ function renderAt(path: string) {
     [
       { path: '/subscriptions/:planId/configure', element: <SimConfigurationPage /> },
       { path: '/subscriptions', element: <div>All subscriptions</div> },
+      { path: '/cart', element: <div>Cart page</div> },
       { path: '/register', element: <div>Register page</div> },
       { path: '/signin', element: <div>Signin page</div> },
     ],
@@ -94,13 +95,13 @@ describe('SimConfigurationPage', () => {
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
   })
 
-  it('"Create an account later" adds to the cart and stays on the page', async () => {
+  it('"Create an account later" adds to the cart and opens the cart page', async () => {
     const user = userEvent.setup()
     renderAt('/subscriptions/limes130/configure')
     await chooseValidHasSim(user)
     await user.click(screen.getByRole('button', { name: 'Create an account later' }))
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
-    expect(screen.getByText(/for Limes130/)).toBeInTheDocument()
+    expect(await screen.findByText('Cart page')).toBeInTheDocument()
     expect(getPackageSelection()).toEqual({
       planId: 'limes130',
       simOption: 'has-sim',
@@ -126,11 +127,44 @@ describe('SimConfigurationPage', () => {
     expect(await screen.findByText('Signin page')).toBeInTheDocument()
   })
 
-  it('opens the sheet for eSIM without needing an ICCID', async () => {
+  it('shows the eSIM compatibility sheet first, then Add to cart', async () => {
     const user = userEvent.setup()
     renderAt('/subscriptions/limes35/configure')
     await user.click(await screen.findByRole('radio', { name: /Limes eSIM/i }))
     await user.click(screen.getByRole('button', { name: 'Continue' }))
+    const compat = await screen.findByRole('dialog', { name: /Dial \*#06# to check/ })
+    expect(compat).toHaveTextContent('EID number')
+    await user.click(screen.getByRole('button', { name: 'Continue with eSIM' }))
     expect(await screen.findByRole('dialog', { name: 'Add to cart?' })).toBeInTheDocument()
+    expect(screen.queryByRole('dialog', { name: /Dial/ })).not.toBeInTheDocument()
+  })
+
+  it('"Get a physical SIM" switches the selection and closes the sheet', async () => {
+    const user = userEvent.setup()
+    renderAt('/subscriptions/limes35/configure')
+    await user.click(await screen.findByRole('radio', { name: /Limes eSIM/i }))
+    await user.click(screen.getByRole('button', { name: 'Continue' }))
+    await user.click(await screen.findByRole('button', { name: 'Get a physical SIM' }))
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(screen.getByRole('radio', { name: /I want a physical Limes SIM/i })).toBeChecked()
+  })
+
+  it('closing the compatibility sheet keeps eSIM selected and saves nothing', async () => {
+    const user = userEvent.setup()
+    renderAt('/subscriptions/limes35/configure')
+    await user.click(await screen.findByRole('radio', { name: /Limes eSIM/i }))
+    await user.click(screen.getByRole('button', { name: 'Continue' }))
+    await user.click(await screen.findByRole('button', { name: 'Close' }))
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(screen.getByRole('radio', { name: /Limes eSIM/i })).toBeChecked()
+    expect(getPackageSelection()).toBeNull()
+  })
+
+  it('the "Check device compatibility" link opens the sheet and selects eSIM', async () => {
+    const user = userEvent.setup()
+    renderAt('/subscriptions/limes35/configure')
+    await user.click(await screen.findByRole('button', { name: 'Check device compatibility' }))
+    expect(await screen.findByRole('dialog', { name: /Dial/ })).toBeInTheDocument()
+    expect(screen.getByRole('radio', { name: /Limes eSIM/i })).toBeChecked()
   })
 })
