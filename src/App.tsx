@@ -10,6 +10,8 @@ import { useAuthState } from './modules/auth/hooks/useAuthState'
 const SignUp = lazy(() => import('./modules/auth/pages/SignUp'))
 const SignIn = lazy(() => import('./modules/auth/pages/SignIn'))
 const Dashboard = lazy(() => import('./modules/auth/pages/Dashboard'))
+const Profile = lazy(() => import('./modules/auth/pages/Profile'))
+const Notifications = lazy(() => import('./modules/auth/pages/Notifications'))
 const DashboardPackages = lazy(() => import('./modules/auth/pages/DashboardPackages'))
 const PaymentMethods = lazy(() => import('./modules/payment/pages/PaymentMethods'))
 const Subscriptions = lazy(() => import('./modules/auth/pages/Subscriptions'))
@@ -160,6 +162,8 @@ const router = sentryCreateBrowserRouter(
               ),
               children: [
                 { index: true, element: <Dashboard /> },
+                { path: 'notifications', element: <Notifications /> },
+                { path: 'profile', element: <Profile /> },
                 { path: 'payment-methods', element: <PaymentMethods /> },
                 { path: 'subscriptions', element: <Subscriptions /> },
                 { path: 'delivery-tracking', element: <DeliveryTracking /> },

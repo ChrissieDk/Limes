@@ -1,18 +1,16 @@
 import { useState, useRef, useEffect } from 'react';
-import { useLocation, useNavigate } from 'react-router';
+import { useLocation } from 'react-router';
 import type { CatalogProduct } from '../../../types/catalog';
 import TopUpModal from '../components/TopUpModal';
 import ShippingModal from '../components/ShippingModal';
 import ChoosePackageModal from '../components/ChoosePackageModal';
-import DashboardNavbar from '../components/DashboardNavbar';
 import { subscriptionService } from '../../subscription/services/subscriptionService';
-import { userService } from '../services/userService';
 import type { SimCard as SimCardModel } from '../components/dashboard/dashboardTypes.ts';
-import { SimCard, PlanDetails } from '../components/dashboard/SimComponents.tsx';
-import { TransactionHistory, TransactionsModal } from '../components/dashboard/TransactionsComponents.tsx';
-import { SimCardSkeleton, PlanDetailsSkeleton } from '../components/dashboard/SkeletonLoaders.tsx';
-import { SimSearchControls } from '../components/dashboard/SimSearchControls.tsx';
-import { useSimSearch } from '../components/dashboard/useSimSearch.ts';
+import { TransactionsModal } from '../components/dashboard/TransactionsComponents.tsx';
+import DashboardNav from '../components/dashboard/v2/DashboardNav';
+import DashboardFooter from '../components/dashboard/v2/DashboardFooter';
+import LineSwitcher from '../components/dashboard/v2/LineSwitcher';
+import BalancesPanel from '../components/dashboard/v2/BalancesPanel';
 import { PortNumberModal } from '../components/dashboard/PortNumberModal.tsx';
 // Migrated product switch paused — Choose Plan is the real plan-assignment path.
 // import { SwitchToContractModal } from '../components/dashboard/SwitchToContractModal.tsx';
@@ -20,11 +18,9 @@ import { normalizeMsisdn } from '../../../utils/phoneFormat';
 import { getAxiosErrorMessage } from '../../../utils/errorMessage';
 import { useDashboardData } from './useDashboardData';
 // import { PRODUCT_IDS } from './usePackageSelection';
-import Footer from '../components/Footer';
 
 function Dashboard() {
   const location = useLocation();
-  const navigate = useNavigate();
   const [currentSimIndex, setCurrentSimIndex] = useState(0);
   const [modalOpen, setModalOpen] = useState(false);
   const [modalSim, setModalSim] = useState<SimCardModel | null>(null);
@@ -50,7 +46,6 @@ function Dashboard() {
     setSimCards,
     balancesLoading,
     transactions,
-    transactionsLoading,
     customerAddress,
     customerEmail,
     customerName,
@@ -59,9 +54,7 @@ function Dashboard() {
     ricaStatusChecked,
     canActivate,
     setCanActivate,
-    simIsActive,
     setSimIsActive,
-    activationStatusLoading,
     refresh,
   } = useDashboardData(currentSimIndex);
 
@@ -106,38 +99,6 @@ function Dashboard() {
       window.history.replaceState({}, document.title);
     }
   }, [selectedPackageFromState, ricaComplete, ricaStatusChecked]);
-
-  const {
-    searchTerm,
-    setSearchTerm,
-    hasResults: searchHasResults,
-    displayPosition,
-    displayTotal,
-    canGoPrev,
-    canGoNext,
-    goPrev,
-    goNext,
-  } = useSimSearch({
-    simCards,
-    currentSimIndex,
-    setCurrentSimIndex,
-  });
-
-  const handleRename = async (sim: SimCardModel, newName: string) => {
-    if (!sim.phoneNumber) return
-    const trimmed = newName.trim()
-    try {
-      await userService.updateSimDescription({
-        simDescription: trimmed,
-        msisdn: sim.phoneNumber,
-      })
-      setSimCards((prev) =>
-        prev.map((s) => (s.phoneNumber === sim.phoneNumber ? { ...s, name: trimmed } : s))
-      )
-    } catch (err) {
-      console.error('[Dashboard] Error renaming SIM:', err)
-    }
-  }
 
   // const handleSwitchToContract = async (msisdn: string, _productId: string) => {
   //   try {
@@ -211,23 +172,15 @@ function Dashboard() {
     console.log('Proceeding to payment...');
   };
 
-  const handleChoosePlan = (sim: SimCardModel) => {
-    navigate('/dashboard/packages', {
-      state: {
-        assignToMsisdn: sim.phoneNumber,
-        packageType: 'contract',
-        simPackageProductId: sim.productId,
-      },
-    });
-  };
-
   const handleChoosePackageModalClose = () => {
     setChoosePackageModalOpen(false);
   };
 
+  const currentSim = simCards[currentSimIndex];
+
   return (
-    <div className="min-h-screen bg-neutral-900">
-      <DashboardNavbar />
+    <div className="min-h-screen bg-[#1a1a1f]">
+      <DashboardNav />
 
       <TopUpModal
         open={modalOpen}
@@ -292,86 +245,61 @@ function Dashboard() {
           } : undefined}
         />
       )}
-      <main className="p-6 max-w-7xl mx-auto space-y-6">
-        <section>
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-2 md:gap-3 items-stretch">
-            <div className="bg-neutral-800 rounded-xl p-3 md:p-6 h-full border border-neutral-700 flex flex-col">
-              <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between mb-4 md:mb-6">
-                <h2 className="font-grotesque text-white font-medium text-xl whitespace-nowrap">My SIM</h2>
-                <SimSearchControls
-                  searchTerm={searchTerm}
-                  onSearchTermChange={setSearchTerm}
-                  displayPosition={displayPosition}
-                  displayTotal={displayTotal}
-                  canGoPrev={canGoPrev}
-                  canGoNext={canGoNext}
-                  onPrev={goPrev}
-                  onNext={goNext}
-                />
-              </div>
-
-              <div className="flex-1 flex flex-col gap-3">
-                {balancesLoading ? (
-                  <>
-                    <SimCardSkeleton />
-                    <PlanDetailsSkeleton />
-                  </>
-                ) : !searchHasResults ? (
-                  <div className="rounded-[24px] bg-white/5 ring-1 ring-white/10 p-5">
-                    <h3 className="font-grotesque text-white text-lg font-semibold">No SIMs found</h3>
-                    <p className="font-manrope mt-1 text-sm text-neutral-400">
-                      Try a different name or number in the search bar.
-                    </p>
-                  </div>
-                ) : (
-                  <>
-                    {activatingSim === simCards[currentSimIndex]?.phoneNumber && (
-                      <div className="p-4 rounded-xl bg-blue-900/50 border border-blue-500/50">
-                        <div className="flex items-start gap-3">
-                          <div className="flex-shrink-0 mt-0.5">
-                            <div className="inline-block size-5 border-2 border-blue-200 border-t-blue-400 rounded-full animate-spin" />
-                          </div>
-                          <div className="flex-1">
-                            <div className="font-semibold text-white mb-1">Activating your SIM...</div>
-                            <div className="font-manrope text-sm text-blue-200">
-                              This may take up to 30 seconds. Please don&apos;t close this window.
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                    )}
-
-                    <SimCard
-                      sim={simCards[currentSimIndex]}
-                      onTopUp={(sim) => { setModalSim(sim); setModalOpen(true); }}
-                      onActivate={handleActivate}
-                      onRename={handleRename}
-                      onChoosePlan={handleChoosePlan}
-                      canActivate={canActivate[simCards[currentSimIndex]?.phoneNumber || simCards[currentSimIndex]?.id] || false}
-                      isActivating={activatingSim === simCards[currentSimIndex]?.phoneNumber}
-                      isActive={simIsActive[simCards[currentSimIndex]?.phoneNumber || simCards[currentSimIndex]?.id]}
-                      activationStatusLoading={activationStatusLoading}
-                    />
-                    <PlanDetails
-                      sim={simCards[currentSimIndex]}
-                      onPortMyNumber={() => setPortNumberModalOpen(true)}
-                      isPortingInProgress={!!portingInProgressMsisdns[simCards[currentSimIndex]?.phoneNumber ?? '']}
-                    />
-                  </>
-                )}
-              </div>
-            </div>
-
-            <div className="flex flex-col">
-              <TransactionHistory
-                transactions={transactions}
-                loading={transactionsLoading}
-                className="flex-1"
-                onOpenFullView={() => setTransactionsModalOpen(true)}
-              />
-            </div>
+      <main className="mx-auto mt-10 max-w-[calc(72rem+2rem)] space-y-7 px-4 md:max-w-[calc(72rem+3rem)] md:px-6">
+        {balancesLoading ? (
+          <div className="space-y-5" aria-busy="true">
+            <div className="h-14 animate-pulse rounded-xl bg-[#2e2d33]" />
+            <div className="h-44 animate-pulse rounded-xl bg-[#2e2d33]" />
           </div>
-        </section>
+        ) : !currentSim ? (
+          <section className="rounded-xl bg-[#2e2d33] p-6">
+            <h2 className="font-manrope text-lg font-bold text-white">No lines yet</h2>
+            <p className="font-manrope mt-1 text-sm text-neutral-400">Add a SIM to see your balances here.</p>
+          </section>
+        ) : (
+          <>
+            <LineSwitcher sims={simCards} currentIndex={currentSimIndex} onSelect={setCurrentSimIndex} />
+
+            {(activatingSim === currentSim.phoneNumber || canActivate[currentSim.phoneNumber || currentSim.id]) && (
+              <section
+                role="status"
+                className="font-manrope flex items-center justify-between gap-4 rounded-xl bg-[#2e2d33] px-4 py-3 text-white"
+              >
+                <span>
+                  {activatingSim === currentSim.phoneNumber
+                    ? 'Activating your SIM… this may take up to 30 seconds.'
+                    : 'Your SIM is ready to activate.'}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => handleActivate(currentSim)}
+                  disabled={activatingSim === currentSim.phoneNumber}
+                  className="rounded-lg bg-[#BEFF6B] px-4 py-2 text-xs font-bold text-neutral-900 hover:bg-[#ABFF63] disabled:opacity-60"
+                >
+                  Activate
+                </button>
+              </section>
+            )}
+
+            <BalancesPanel
+              sim={currentSim}
+              onBuy={() => { setModalSim(currentSim); setModalOpen(true); }}
+              onOpenStatement={() => setTransactionsModalOpen(true)}
+            />
+
+            <section className="font-manrope flex items-center justify-between gap-4 rounded-xl bg-[#2e2d33] px-4 py-3 text-white">
+              <span>{portingInProgressMsisdns[currentSim.phoneNumber] ? 'Your number port is in progress' : 'Keep your phone number and skip the drama'}</span>
+              <button
+                type="button"
+                onClick={() => setPortNumberModalOpen(true)}
+                disabled={!!portingInProgressMsisdns[currentSim.phoneNumber]}
+                className="shrink-0 rounded-lg bg-[#BEFF6B] px-4 py-2 text-xs font-bold text-neutral-900 hover:bg-[#ABFF63] disabled:opacity-60"
+              >
+                Port my number
+              </button>
+            </section>
+          </>
+        )}
       </main>
 
       <TransactionsModal
@@ -379,7 +307,7 @@ function Dashboard() {
         onClose={() => setTransactionsModalOpen(false)}
         transactions={transactions}
       />
-      <Footer />
+      <DashboardFooter />
     </div>
   );
 }

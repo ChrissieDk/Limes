@@ -2,17 +2,16 @@ import { useEffect, useRef, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { z } from 'zod'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { ArrowLeft } from 'lucide-react'
+import { ChevronDown } from 'lucide-react'
 import { useNavigate } from 'react-router'
 import { auth } from '../../../config/firebase'
 import { crmService } from '../../crm/services/crmService'
 import { getAxiosErrorMessage } from '../../../utils/errorMessage'
 import type { GetAccountCustomerResponse, RicaAddress } from '../../../types'
-import DashboardNavbar from '../components/DashboardNavbar'
+import DashboardNav from '../components/dashboard/v2/DashboardNav'
+import DashboardFooter from '../components/dashboard/v2/DashboardFooter'
 import { clearDashboardDisplayNameCache } from '../components/dashboardDisplayNameCache'
-import Footer from '../components/Footer'
 import TextField from '../components/TextField'
-import Button from '../components/Button'
 
 const schema = z.object({
   firstname: z.string().min(1, 'First name is required').max(120),
@@ -46,6 +45,18 @@ function mapResponseToFormDefaults(data: GetAccountCustomerResponse): FormValues
   }
 }
 
+const PROVINCES = [
+  'Eastern Cape',
+  'Free State',
+  'Gauteng',
+  'KwaZulu-Natal',
+  'Limpopo',
+  'Mpumalanga',
+  'North West',
+  'Northern Cape',
+  'Western Cape',
+]
+
 export default function AccountDetails() {
   const navigate = useNavigate()
   const [loadError, setLoadError] = useState<string | null>(null)
@@ -59,6 +70,7 @@ export default function AccountDetails() {
     register,
     handleSubmit,
     reset,
+    watch,
     formState: { errors },
   } = useForm<FormValues>({
     resolver: zodResolver(schema),
@@ -134,109 +146,82 @@ export default function AccountDetails() {
     }
   }
 
+  const province = watch('stateOrProvince')
+  const provinceOptions = province && !PROVINCES.includes(province) ? [province, ...PROVINCES] : PROVINCES
+
   return (
-    <div className="min-h-screen bg-neutral-900">
-      <DashboardNavbar />
+    <div className="min-h-screen bg-[#1a1a1f] text-white">
+      <DashboardNav />
 
-      <div className="mx-auto max-w-6xl px-4 sm:px-6 py-10">
-        <div className="mb-10">
-          <h1 className="text-center font-grotesque font-semibold text-white text-5xl sm:text-6xl md:text-7xl leading-[1.02] tracking-tight">
-            Edit your details
-          </h1>
-          <p className="font-manrope mt-3 text-center text-neutral-400 text-sm">
-            Update your name and address on file
+      <main className="mx-auto max-w-3xl px-4 pb-10 pt-12 md:px-6">
+        <header className="text-center">
+          <p className="font-manrope flex items-center justify-center gap-2 text-sm text-neutral-300">
+            <span className="size-2.5 rounded-full bg-[#ABFF63]" aria-hidden /> Profile
           </p>
-        </div>
+          <h1 className="font-manrope mt-4 text-4xl font-bold md:text-5xl">Edit your details</h1>
+        </header>
 
-        <div className="max-w-4xl mx-auto">
-          <button
-            type="button"
-            onClick={() => navigate('/dashboard')}
-            className="inline-flex items-center gap-2 rounded-xl bg-white/10 ring-1 ring-white/10 text-white px-5 h-11 text-sm font-semibold hover:bg-white/15 transition-colors"
-          >
-            <ArrowLeft className="w-4 h-4" />
-            Back to Dashboard
-          </button>
-        </div>
-
-        <div className="max-w-4xl mx-auto mt-5 rounded-[28px] bg-white/5 ring-1 ring-white/10 p-8 sm:p-10">
+        <div className="mt-12">
           {loading && (
-            <p className="font-manrope text-neutral-400 text-sm text-center py-8">Loading your details…</p>
+            <p className="font-manrope py-8 text-center text-sm text-neutral-400">Loading your details…</p>
           )}
-          {!loading && loadError && (
-            <p className="text-red-400 text-sm text-center py-4">{loadError}</p>
-          )}
+          {!loading && loadError && <p role="alert" className="py-4 text-center text-sm text-red-400">{loadError}</p>}
           {!loading && !loadError && (
-            <form onSubmit={handleSubmit(onSubmit)} className="grid gap-6">
-              <div>
-                <h2 className="text-white font-grotesque font-semibold text-xl sm:text-2xl mb-1">
-                  Personal
-                </h2>
-                <p className="font-manrope text-neutral-400 text-sm mb-4">Name as it should appear on your account</p>
-                <div className="grid sm:grid-cols-2 gap-4">
-                  <TextField
-                    label="First name"
-                    variant="dark"
-                    error={errors.firstname?.message}
-                    {...register('firstname')}
-                  />
-                  <TextField
-                    label="Last name"
-                    variant="dark"
-                    error={errors.lastname?.message}
-                    {...register('lastname')}
-                  />
-                </div>
+            <form onSubmit={handleSubmit(onSubmit)} className="grid gap-5">
+              <div className="grid gap-5 sm:grid-cols-2">
+                <TextField label="First name" variant="panel" error={errors.firstname?.message} {...register('firstname')} />
+                <TextField label="Last name" variant="panel" error={errors.lastname?.message} {...register('lastname')} />
               </div>
 
-              <div className="border-t border-white/10 pt-6">
-                <h2 className="text-white font-grotesque font-semibold text-xl sm:text-2xl mb-1">
-                  Address
-                </h2>
-                <p className="font-manrope text-neutral-400 text-sm mb-4">Primary billing / service address</p>
-                <div className="grid sm:grid-cols-2 gap-4">
-                  <TextField
-                    label="Street number"
-                    variant="dark"
-                    error={errors.streetNo?.message}
-                    {...register('streetNo')}
-                  />
-                  <TextField
-                    label="Street name"
-                    variant="dark"
-                    error={errors.streetName?.message}
-                    {...register('streetName')}
-                  />
-                  <TextField label="Suburb" variant="dark" error={errors.suburb?.message} {...register('suburb')} />
-                  <TextField label="City" variant="dark" error={errors.city?.message} {...register('city')} />
-                  <TextField
-                    label="Province / state"
-                    variant="dark"
-                    error={errors.stateOrProvince?.message}
-                    {...register('stateOrProvince')}
-                  />
-                  <TextField
-                    label="Postal code"
-                    variant="dark"
-                    error={errors.postCode?.message}
-                    {...register('postCode')}
-                  />
-                </div>
+              <div className="mt-6 grid gap-5 sm:grid-cols-2">
+                <TextField label="Street number" variant="panel" error={errors.streetNo?.message} {...register('streetNo')} />
+                <TextField label="Street name" variant="panel" error={errors.streetName?.message} {...register('streetName')} />
+                <TextField label="Suburb" variant="panel" error={errors.suburb?.message} {...register('suburb')} />
+                <TextField label="City" variant="panel" error={errors.city?.message} {...register('city')} />
+                <label className="grid gap-2">
+                  <span className="font-manrope text-sm text-white">Province</span>
+                  <span className="relative">
+                    <select
+                      {...register('stateOrProvince')}
+                      className="font-manrope h-[52px] w-full appearance-none rounded-lg border border-transparent bg-[#302F35] px-4 pr-10 text-white focus:border-white/30 focus:outline-none"
+                    >
+                      <option value="">Select province</option>
+                      {provinceOptions.map((p) => (
+                        <option key={p} value={p}>{p}</option>
+                      ))}
+                    </select>
+                    <ChevronDown className="pointer-events-none absolute right-4 top-1/2 size-5 -translate-y-1/2 text-white" aria-hidden />
+                  </span>
+                  {errors.stateOrProvince && <span className="text-sm text-red-400">{errors.stateOrProvince.message}</span>}
+                </label>
+                <TextField label="Post code" variant="panel" error={errors.postCode?.message} {...register('postCode')} />
               </div>
 
-              {submitError && <p className="text-sm text-red-400">{submitError}</p>}
-              {success && <p className="font-manrope text-sm text-[#ABFF63]">Your details were saved.</p>}
+              {submitError && <p role="alert" className="text-center text-sm text-red-400">{submitError}</p>}
+              {success && <p role="status" className="font-manrope text-center text-sm text-[#ABFF63]">Your details were saved.</p>}
 
-              <div className="max-w-xs">
-                <Button type="submit" disabled={submitting} fullWidth className="h-11 text-sm">
+              <div className="font-manrope mt-2 flex justify-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => navigate('/dashboard/profile')}
+                  className="rounded-lg bg-[#2e2d33] px-5 py-3 text-sm font-bold text-white hover:bg-[#3a3940]"
+                >
+                  Back to Profile
+                </button>
+                <button
+                  type="submit"
+                  disabled={submitting}
+                  className="rounded-lg bg-[#BEFF6B] px-5 py-3 text-sm font-bold text-neutral-900 hover:bg-[#ABFF63] disabled:opacity-60"
+                >
                   {submitting ? 'Saving…' : 'Save changes'}
-                </Button>
+                </button>
               </div>
             </form>
           )}
         </div>
-      </div>
-      <Footer />
+      </main>
+
+      <DashboardFooter />
     </div>
   )
 }

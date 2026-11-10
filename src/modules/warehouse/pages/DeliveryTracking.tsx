@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
-import DashboardNavbar from '../../auth/components/DashboardNavbar'
-import Footer from '../../auth/components/Footer'
+import DashboardNav from '../../auth/components/dashboard/v2/DashboardNav'
+import DashboardFooter from '../../auth/components/dashboard/v2/DashboardFooter'
 import { userService } from '../../auth/services/userService'
 import { warehouseService } from '../services/warehouseService'
 import { getAxiosErrorMessage } from '../../../utils/errorMessage'
@@ -16,7 +16,6 @@ import {
   CheckCircle2,
   AlertCircle,
   Loader2,
-  ChevronLeft,
   ChevronDown,
   RefreshCw,
   X,
@@ -119,83 +118,60 @@ function getEventConfig(status: string) {
   )
 }
 
-function EventTypeBadge({ type }: { type: TrackingEventDTO['eventType'] }) {
-  const styles = {
-    INFO: 'bg-blue-400/10 text-blue-400',
-    SUCCESS: 'bg-lime-400/10 text-lime-400',
-    WARNING: 'bg-yellow-400/10 text-yellow-400',
-    ERROR: 'bg-red-400/10 text-red-400',
-  }
+const formatEventDate = (iso: string | undefined | null) => {
+  if (!iso) return '—'
+  const d = new Date(iso)
+  return isNaN(d.getTime()) ? '—' : d.toLocaleDateString('en-ZA', { day: '2-digit', month: '2-digit', year: 'numeric' }).replace(/-/g, '/')
+}
+
+function TimelineEvent({ event }: { event: TrackingEventDTO }) {
+  const config = getEventConfig(event.status)
+  const showLocation = event.location && event.location !== 'Online'
+
   return (
-    <span className={`text-[10px] uppercase tracking-wider font-bold px-2 py-0.5 rounded-full ${styles[type]}`}>
-      {type}
-    </span>
+    <li className="font-manrope flex items-center justify-between gap-6 px-4 py-3.5">
+      <div className="min-w-0">
+        <div className="font-bold text-white">{config.label}</div>
+        <p className="text-neutral-400">{event.description}</p>
+        {showLocation && (
+          <p className="text-xs text-neutral-400">
+            {event.location}
+            {event.locationCode && event.locationCode !== 'WEB' && ` (${event.locationCode})`}
+          </p>
+        )}
+        {event.courierName && (
+          <p className="text-xs text-neutral-400">
+            {event.courierName}
+            {event.trackingUrl && (
+              <>
+                {' · '}
+                <a href={event.trackingUrl} target="_blank" rel="noopener noreferrer" className="text-[#ABFF63] hover:underline">
+                  Track
+                </a>
+              </>
+            )}
+          </p>
+        )}
+        {event.estimatedDeliveryWindow && (
+          <p className="text-xs text-neutral-400">Estimated: {event.estimatedDeliveryWindow}</p>
+        )}
+      </div>
+      <time dateTime={event.timestamp} className="shrink-0 text-white">{formatEventDate(event.timestamp)}</time>
+    </li>
   )
 }
 
-function TimelineEvent({ event, isLast }: { event: TrackingEventDTO; isLast: boolean }) {
-  const config = getEventConfig(event.status)
-
+function StatusPill({ status }: { status: string }) {
+  const delivered = status === 'DELIVERED'
   return (
-    <div className="relative flex gap-4">
-      {/* Timeline line */}
-      {!isLast && <div className="absolute left-[19px] top-8 bottom-0 w-px bg-neutral-700" />}
-
-      {/* Icon */}
-      <div className={`relative z-10 flex-shrink-0 w-10 h-10 rounded-full ${config.bg} flex items-center justify-center ${config.color}`}>
-        {config.icon}
-      </div>
-
-      {/* Content */}
-      <div className="flex-1 pb-8">
-        <div className="flex items-start justify-between gap-3">
-          <div>
-            <div className="flex items-center gap-2 mb-1">
-              <span className="font-grotesque font-semibold text-white text-sm">{config.label}</span>
-              <EventTypeBadge type={event.eventType} />
-            </div>
-            <p className="font-manrope text-neutral-400 text-sm">{event.description}</p>
-          </div>
-          <span className="font-manrope text-neutral-500 text-xs whitespace-nowrap flex-shrink-0">
-            {formatDate(event.timestamp)}
-          </span>
-        </div>
-
-        {event.location && event.location !== 'Online' && (
-          <div className="font-manrope flex items-center gap-1.5 mt-2 text-neutral-500 text-xs">
-            <MapPin className="w-3 h-3" />
-            <span>{event.location}</span>
-            {event.locationCode && event.locationCode !== 'WEB' && (
-              <span className="text-neutral-600">({event.locationCode})</span>
-            )}
-          </div>
-        )}
-
-        {event.courierName && (
-          <div className="font-manrope flex items-center gap-1.5 mt-1.5 text-neutral-500 text-xs">
-            <Truck className="w-3 h-3" />
-            <span>{event.courierName}</span>
-            {event.trackingUrl && (
-              <a
-                href={event.trackingUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-[#ABFF63] hover:underline"
-              >
-                Track →
-              </a>
-            )}
-          </div>
-        )}
-
-        {event.estimatedDeliveryWindow && (
-          <div className="font-manrope flex items-center gap-1.5 mt-1.5 text-neutral-500 text-xs">
-            <Clock className="w-3 h-3" />
-            <span>Estimated: {event.estimatedDeliveryWindow}</span>
-          </div>
-        )}
-      </div>
-    </div>
+    <span
+      className={`font-manrope inline-flex items-center gap-1 rounded-full px-3 py-1 text-[11px] font-bold uppercase text-neutral-900 ${
+        delivered ? 'bg-[#BEFF6B]' : 'bg-[#FDDA36]'
+      }`}
+    >
+      {delivered && <CheckCircle2 className="size-3" aria-hidden />}
+      {getEventConfig(status).label}
+    </span>
   )
 }
 
@@ -514,230 +490,147 @@ export default function DeliveryTracking() {
 
   const isDelivered = tracking?.currentStatus === 'DELIVERED'
 
+  const selectedSim = sims.find((x) => x.msisdn === selectedMsisdn)
+
   return (
-    <div className="min-h-screen bg-neutral-900">
-      <DashboardNavbar />
+    <div className="min-h-screen bg-[#1a1a1f] text-white">
+      <DashboardNav />
 
       {showPodForOrderId && (
         <PodModal orderId={showPodForOrderId} onClose={() => setShowPodForOrderId(null)} />
       )}
 
-      <main className="p-6 max-w-4xl mx-auto">
-        <button
-          onClick={() => navigate('/dashboard')}
-          className="mb-6 inline-flex items-center gap-2 text-neutral-400 hover:text-white transition-colors text-sm"
-        >
-          <ChevronLeft className="w-4 h-4" />
-          Back to Dashboard
-        </button>
-
-        <div className="mb-8 flex items-start justify-between gap-4">
-          <div>
-            <h1 className="text-white font-grotesque font-extrabold text-3xl sm:text-4xl">
-              Delivery Tracking
-            </h1>
-            <p className="font-manrope text-neutral-400 mt-2">Track your SIM card deliveries in real-time.</p>
-          </div>
-          <button
-            onClick={() => loadSimsWithTracking()}
-            disabled={loading}
-            className="inline-flex items-center gap-2 rounded-xl bg-neutral-800 border border-neutral-700 text-white text-sm font-semibold px-4 py-2.5 hover:bg-neutral-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex-shrink-0"
-          >
-            <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
-            Refresh
-          </button>
-        </div>
+      <main className="mx-auto max-w-3xl px-4 pb-10 pt-12 md:px-6">
+        <h1 className="font-manrope text-center text-4xl font-bold md:text-5xl">Track your SIM delivery</h1>
 
         {loading ? (
-          <div className="flex items-center justify-center py-20">
-            <Loader2 className="w-8 h-8 text-[#ABFF63] animate-spin" />
+          <div className="flex items-center justify-center py-20" role="status" aria-label="Loading">
+            <Loader2 className="size-8 animate-spin text-[#ABFF63]" />
           </div>
         ) : error && sims.length === 0 ? (
-          <div className="rounded-xl bg-red-500/10 border border-red-500/20 p-5">
-            <div className="flex items-center gap-3">
-              <AlertCircle className="w-5 h-5 text-red-400 flex-shrink-0" />
-              <p className="text-red-400 text-sm">{error}</p>
-            </div>
-          </div>
+          <p role="alert" className="font-manrope mt-12 rounded-lg bg-[#2e2d33] p-5 text-sm text-red-400">{error}</p>
         ) : sims.length === 0 ? (
-          <div className="rounded-2xl bg-neutral-800 border border-neutral-700 p-8 text-center">
-            <Truck className="w-12 h-12 text-neutral-600 mx-auto mb-4" />
-            <h3 className="font-grotesque text-white font-semibold text-lg">No SIMs for delivery</h3>
-            <p className="font-manrope text-neutral-400 text-sm mt-2">
+          <div className="font-manrope mt-12 rounded-lg bg-[#2e2d33] p-8 text-center">
+            <h2 className="text-lg font-bold">No SIMs for delivery</h2>
+            <p className="mt-2 text-sm text-neutral-400">
               You don&apos;t have any SIMs ordered for delivery. SIMs activated with an existing ICCID don&apos;t have delivery tracking.
             </p>
-            <button
-              onClick={() => navigate('/dashboard')}
-              className="mt-5 inline-flex items-center gap-2 rounded-xl bg-[#ABFF63] text-neutral-900 font-bold px-5 py-2.5 hover:brightness-95 transition"
-            >
-              Back to Dashboard
-            </button>
           </div>
         ) : (
           <>
-            {/* SIM Selector Dropdown */}
-            {sims.length >= 1 && (
-              <div className="mb-6 relative" ref={dropdownRef}>
-                <label className="font-manrope text-neutral-400 text-sm font-medium mb-2 block">
-                  {sims.length === 1 ? 'SIM' : 'Select SIM'}
-                </label>
-                <button
-                  onClick={() => setDropdownOpen((v) => !v)}
-                  className="relative w-full sm:w-auto min-w-[280px] flex items-center justify-between gap-4 rounded-xl bg-neutral-800 border border-neutral-700 px-4 py-3 text-left hover:border-neutral-600 transition-colors"
-                >
-                  <div className="flex items-center gap-3 min-w-0">
-                    <span className="inline-flex items-center justify-center size-8 rounded-lg bg-[#ABFF63]/10 text-[#ABFF63] text-xs font-bold">
-                      SIM
-                    </span>
-                    <div className="min-w-0">
-                      <p className="font-manrope text-white text-sm font-medium truncate">
-                        {sims.find((s) => s.msisdn === selectedMsisdn)?.name || selectedMsisdn}
-                      </p>
-                      <p className="text-neutral-500 text-xs font-mono">{selectedMsisdn}</p>
-                    </div>
-                  </div>
-                  <ChevronDown
-                    className={`w-4 h-4 text-neutral-400 flex-shrink-0 transition-transform ${
-                      dropdownOpen ? 'rotate-180' : ''
-                    }`}
-                  />
-                </button>
+            <div className="relative mt-12" ref={dropdownRef}>
+              <button
+                type="button"
+                disabled={sims.length < 2}
+                aria-haspopup="listbox"
+                aria-expanded={dropdownOpen}
+                onClick={() => setDropdownOpen((v) => !v)}
+                className="font-manrope flex w-full items-center justify-between gap-4 rounded-lg bg-[#2e2d33] px-4 py-3.5 text-left disabled:cursor-default"
+              >
+                <span className="flex min-w-0 items-center gap-4">
+                  <img src={`${import.meta.env.BASE_URL}images/plan_lime.svg`} alt="" className="size-10 shrink-0" />
+                  <span className="min-w-0">
+                    <span className="block truncate text-xl font-bold">{selectedSim?.name || selectedMsisdn}</span>
+                    <span className="block text-neutral-400">{selectedMsisdn}</span>
+                  </span>
+                </span>
+                <span className="flex shrink-0 items-center gap-4">
+                  {tracking && <StatusPill status={tracking.currentStatus} />}
+                  {sims.length > 1 && (
+                    <ChevronDown className={`size-6 transition-transform ${dropdownOpen ? 'rotate-180' : ''}`} aria-hidden />
+                  )}
+                </span>
+              </button>
 
-                {dropdownOpen && (
-                  <div className="absolute z-50 mt-2 w-full sm:w-auto min-w-[280px] rounded-xl bg-neutral-800 border border-neutral-700 shadow-xl overflow-hidden">
-                    {sims.map((sim) => (
+              {dropdownOpen && (
+                <ul role="listbox" aria-label="Select SIM" className="absolute z-20 mt-2 w-full overflow-hidden rounded-lg border border-white/10 bg-[#2e2d33] shadow-xl">
+                  {sims.map((sim) => (
+                    <li key={sim.msisdn} role="option" aria-selected={selectedMsisdn === sim.msisdn}>
                       <button
-                        key={sim.msisdn}
+                        type="button"
                         onClick={() => handleSelectSim(sim.msisdn)}
-                        className={`w-full flex items-center gap-3 px-4 py-3 text-left transition-colors ${
-                          selectedMsisdn === sim.msisdn
-                            ? 'bg-[#ABFF63]/10'
-                            : 'hover:bg-neutral-700/50'
+                        className={`font-manrope w-full px-4 py-3 text-left hover:bg-white/10 ${
+                          selectedMsisdn === sim.msisdn ? 'text-[#ABFF63]' : 'text-white'
                         }`}
                       >
-                        <span
-                          className={`inline-flex items-center justify-center size-8 rounded-lg text-xs font-bold ${
-                            selectedMsisdn === sim.msisdn
-                              ? 'bg-[#ABFF63] text-neutral-900'
-                              : 'bg-neutral-700 text-neutral-400'
-                          }`}
-                        >
-                          {sim.msisdn === selectedMsisdn ? '✓' : 'SIM'}
-                        </span>
-                        <div className="min-w-0">
-                          <p
-                            className={`text-sm font-medium truncate ${
-                              selectedMsisdn === sim.msisdn ? 'text-[#ABFF63]' : 'text-white'
-                            }`}
-                          >
-                            {sim.name}
-                          </p>
-                          <p className="text-neutral-500 text-xs font-mono">{sim.msisdn}</p>
-                        </div>
+                        <span className="block font-bold">{sim.name}</span>
+                        <span className="block text-sm text-neutral-400">{sim.msisdn}</span>
                       </button>
-                    ))}
-                  </div>
-                )}
-              </div>
-            )}
-
-            {/* Tracking Card */}
-            <div className="rounded-2xl bg-neutral-800 border border-neutral-700 overflow-hidden">
-              {!tracking ? (
-                <div className="p-8 text-center">
-                  <Truck className="w-12 h-12 text-neutral-600 mx-auto mb-4" />
-                  <h3 className="font-grotesque text-white font-semibold text-lg">No tracking available</h3>
-                  <p className="font-manrope text-neutral-400 text-sm mt-2">
-                    There are no delivery records for this SIM yet.
-                  </p>
-                </div>
-              ) : (
-                <>
-                  {/* Header */}
-                  <div className="p-5 border-b border-neutral-700">
-                    <div className="flex items-start justify-between gap-4">
-                      <div>
-                        <div className="flex items-center gap-2 mb-1">
-                          <span className="font-manrope text-neutral-500 text-xs">Order</span>
-                          <span className="text-white font-mono text-sm">#{tracking.orderId}</span>
-                          {tracking.trackingNumber && (
-                            <span className="font-manrope text-neutral-500 text-xs">
-                              • {tracking.trackingNumber}
-                            </span>
-                          )}
-                        </div>
-                        <div className="flex items-center gap-2 mt-2">
-                          {(() => {
-                            const config = getEventConfig(tracking.currentStatus)
-                            return (
-                              <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold ${config.bg} ${config.color}`}>
-                                {config.icon}
-                                {config.label}
-                              </span>
-                            )
-                          })()}
-                          {tracking.estimatedDeliveryDate && !isDelivered && (
-                            <span className="font-manrope text-neutral-500 text-xs">
-                              Est. {formatDate(tracking.estimatedDeliveryDate)}
-                            </span>
-                          )}
-                        </div>
-                      </div>
-
-                      {isDelivered && (
-                        <button
-                          onClick={() => setShowPodForOrderId(tracking.orderId)}
-                          className="inline-flex items-center gap-2 rounded-xl bg-neutral-700 text-white text-xs font-semibold px-3 py-2 hover:bg-neutral-600 transition-colors flex-shrink-0"
-                        >
-                          <Signature className="w-3.5 h-3.5" />
-                          View POD
-                        </button>
-                      )}
-                    </div>
-                  </div>
-
-                  {/* Timeline */}
-                  <div className="p-5">
-                    {tracking.currentStatus === 'PAYMENT_RECEIVED' && (
-                      <div className="mb-5 rounded-xl bg-blue-400/10 border border-blue-400/20 p-4">
-                        <div className="flex items-start gap-3">
-                          <Package className="w-5 h-5 text-blue-400 flex-shrink-0 mt-0.5" />
-                          <div>
-                            <p className="font-manrope text-blue-400 text-sm font-medium">
-                              Your order is being processed
-                            </p>
-                            <p className="font-manrope text-blue-400/70 text-xs mt-1">
-                              Tracking details will appear here once your SIM is dispatched from our warehouse.
-                              Click Refresh to check for updates.
-                            </p>
-                          </div>
-                        </div>
-                      </div>
-                    )}
-                    {tracking.events.length === 0 ? (
-                      <p className="font-manrope text-neutral-500 text-sm text-center py-8">
-                        No tracking events available yet.
-                      </p>
-                    ) : (
-                      <div>
-                        {tracking.events.map((event, index) => (
-                          <TimelineEvent
-                            key={event.eventId}
-                            event={event}
-                            isLast={index === tracking.events.length - 1}
-                          />
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                </>
+                    </li>
+                  ))}
+                </ul>
               )}
             </div>
+
+            <section aria-label="Order tracking" className="mt-6 overflow-hidden rounded-lg bg-[#2e2d33]">
+              {!tracking ? (
+                <p className="font-manrope p-8 text-center text-neutral-400">There are no delivery records for this SIM yet.</p>
+              ) : (
+                <>
+                  <div className="font-manrope flex items-center justify-between gap-4 border-b border-white/10 px-4 py-3">
+                    <p className="flex flex-wrap items-baseline gap-x-3 text-xl">
+                      <span>Order</span>
+                      <span className="font-bold">#{tracking.orderId}</span>
+                      {tracking.trackingNumber && (
+                        <span className="text-sm font-bold text-neutral-400">• {tracking.trackingNumber}</span>
+                      )}
+                    </p>
+                    {isDelivered && (
+                      <button
+                        type="button"
+                        onClick={() => setShowPodForOrderId(tracking.orderId)}
+                        className="shrink-0 rounded-lg bg-[#1a1a1f] px-4 py-2.5 text-sm font-bold hover:bg-black"
+                      >
+                        View POD
+                      </button>
+                    )}
+                  </div>
+
+                  {tracking.currentStatus === 'PAYMENT_RECEIVED' && (
+                    <p className="font-manrope border-b border-white/10 px-4 py-3 text-sm text-neutral-300">
+                      Your order is being processed. Tracking details will appear once your SIM is dispatched.
+                      {tracking.estimatedDeliveryDate && ` Estimated delivery: ${formatEventDate(tracking.estimatedDeliveryDate)}.`}
+                    </p>
+                  )}
+
+                  {tracking.events.length === 0 ? (
+                    <p className="font-manrope p-8 text-center text-sm text-neutral-400">No tracking events available yet.</p>
+                  ) : (
+                    <ul>
+                      {tracking.events.map((event) => (
+                        <TimelineEvent key={event.eventId} event={event} />
+                      ))}
+                    </ul>
+                  )}
+                </>
+              )}
+            </section>
+
+            {error && <p role="alert" className="font-manrope mt-4 text-center text-sm text-red-400">{error}</p>}
           </>
         )}
+
+        <div className="font-manrope mt-10 flex justify-center gap-3">
+          <button
+            type="button"
+            onClick={() => navigate('/dashboard')}
+            className="rounded-lg bg-[#2e2d33] px-5 py-3 text-sm font-bold hover:bg-[#3a3940]"
+          >
+            Back to Dashboard
+          </button>
+          <button
+            type="button"
+            onClick={() => loadSimsWithTracking()}
+            disabled={loading}
+            className="inline-flex items-center gap-2 rounded-lg bg-[#2e2d33] px-5 py-3 text-sm font-bold hover:bg-[#3a3940] disabled:opacity-50"
+          >
+            <RefreshCw className={`size-4 ${loading ? 'animate-spin' : ''}`} aria-hidden />
+            Refresh
+          </button>
+        </div>
       </main>
 
-      <Footer />
+      <DashboardFooter />
     </div>
   )
 }
