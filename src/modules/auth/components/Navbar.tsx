@@ -1,6 +1,9 @@
 import { useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router'
 import { onAuthStateChanged } from 'firebase/auth'
+import { ShoppingCart } from 'lucide-react'
+import { configurePathForPlan } from '../../catalog/stubs/publicPlans'
+import { usePackageSelectionStore } from '../flow/packageSelectionStore'
 import { auth } from '../../../config/firebase'
 
 const navLinks = [
@@ -31,6 +34,7 @@ export default function Navbar() {
   const [isLoggedIn, setIsLoggedIn] = useState(false)
   const [scrolled, setScrolled] = useState(false)
   const { pathname, hash } = useLocation()
+  const { selection } = usePackageSelectionStore()
 
   useEffect(() => {
     const onHash = (e: MouseEvent) => {
@@ -89,6 +93,15 @@ export default function Navbar() {
           </ul>
 
           <div className="flex items-center gap-3 justify-self-end">
+            {selection?.inCart && (
+              <Link
+                to={configurePathForPlan(selection.planId)}
+                aria-label="Cart: 1 plan"
+                className="inline-flex size-10 items-center justify-center rounded-lg text-white/80 hover:bg-white/10 hover:text-white transition-colors"
+              >
+                <ShoppingCart className="size-5" aria-hidden />
+              </Link>
+            )}
             <div className="hidden md:flex items-center gap-3">
               {isLoggedIn ? (
                 <Link to="/dashboard" className={registerBtn}>Dashboard</Link>

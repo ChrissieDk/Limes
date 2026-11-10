@@ -19,6 +19,7 @@ const Contact = lazy(() => import('./modules/auth/pages/Contact'))
 const HowItWorks = lazy(() => import('./modules/auth/pages/HowItWorks'))
 const PartnersPage = lazy(() => import('./modules/auth/pages/PartnersPage'))
 const SubscriptionsPage = lazy(() => import('./modules/auth/pages/SubscriptionsPage'))
+const SimConfigurationPage = lazy(() => import('./modules/auth/pages/SimConfigurationPage'))
 const HowToHub = lazy(() => import('./modules/auth/pages/HowToHub'))
 const HowToJoinPage = lazy(() => import('./modules/auth/pages/HowToJoinPage'))
 const HowToActivate = lazy(() => import('./modules/auth/pages/HowToActivate'))
@@ -58,6 +59,10 @@ const router = sentryCreateBrowserRouter(
         {
           path: '/subscriptions',
           element: <SubscriptionsPage />,
+        },
+        {
+          path: '/subscriptions/:planId/configure',
+          element: <SimConfigurationPage />,
         },
         {
           path: '/partners',

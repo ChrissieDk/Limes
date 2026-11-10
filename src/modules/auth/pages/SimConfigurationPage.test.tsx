@@ -1,0 +1,136 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { createMemoryRouter, RouterProvider } from 'react-router'
+import SimConfigurationPage from './SimConfigurationPage'
+import { clearPackageSelection, getPackageSelection } from '../flow/packageSelectionStore'
+
+vi.mock('../components/Navbar', () => ({ default: () => <nav /> }))
+vi.mock('../components/Footer', () => ({ default: () => <footer /> }))
+
+function renderAt(path: string) {
+  const router = createMemoryRouter(
+    [
+      { path: '/subscriptions/:planId/configure', element: <SimConfigurationPage /> },
+      { path: '/subscriptions', element: <div>All subscriptions</div> },
+      { path: '/register', element: <div>Register page</div> },
+      { path: '/signin', element: <div>Signin page</div> },
+    ],
+    { initialEntries: [path] },
+  )
+  render(<RouterProvider router={router} />)
+  return router
+}
+
+describe('SimConfigurationPage', () => {
+  beforeEach(() => {
+    sessionStorage.clear()
+    clearPackageSelection()
+  })
+  afterEach(() => vi.useRealTimers())
+
+  it('shows the plan summary and keeps Continue disabled until an option is chosen', async () => {
+    renderAt('/subscriptions/limes130/configure')
+    expect(await screen.findByText(/for Limes130/)).toBeInTheDocument()
+    expect(screen.getByText('R130 airtime')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Continue' })).toBeDisabled()
+  })
+
+  it('redirects unknown plans to /subscriptions', async () => {
+    renderAt('/subscriptions/unknown/configure')
+    expect(await screen.findByText('All subscriptions')).toBeInTheDocument()
+  })
+
+  it('reveals the ICCID field and gates Continue on format', async () => {
+    const user = userEvent.setup()
+    renderAt('/subscriptions/limes130/configure')
+    await user.click(await screen.findByRole('radio', { name: /already have a physical Limes SIM/i }))
+    const input = screen.getByLabelText(/ICCID/i)
+    expect(screen.getByRole('button', { name: 'Continue' })).toBeDisabled()
+    await user.type(input, '8927078220008762165')
+    expect(screen.getByRole('button', { name: 'Continue' })).toBeEnabled()
+  })
+
+  it('shows an error for a reserved SIM and does not persist', async () => {
+    const user = userEvent.setup()
+    renderAt('/subscriptions/limes130/configure')
+    await user.click(await screen.findByRole('radio', { name: /already have a physical Limes SIM/i }))
+    await user.type(screen.getByLabelText(/ICCID/i), '8927078220008760000')
+    await user.click(screen.getByRole('button', { name: 'Continue' }))
+    expect(await screen.findByRole('alert')).toHaveTextContent(/already been activated/i)
+    expect(getPackageSelection()).toBeNull()
+  })
+
+  async function chooseValidHasSim(user: ReturnType<typeof userEvent.setup>) {
+    await user.click(await screen.findByRole('radio', { name: /already have a physical Limes SIM/i }))
+    await user.type(screen.getByLabelText(/ICCID/i), '8927078220008762165')
+    await user.click(screen.getByRole('button', { name: 'Continue' }))
+    return screen.findByRole('dialog', { name: 'Add to cart?' })
+  }
+
+  it('opens the Add to cart sheet for a valid SIM without saving yet', async () => {
+    const user = userEvent.setup()
+    renderAt('/subscriptions/limes130/configure')
+    const sheet = await chooseValidHasSim(user)
+    expect(sheet).toHaveTextContent('Limes130')
+    expect(sheet).toHaveTextContent('Monthly subscription')
+    expect(getPackageSelection()).toBeNull()
+  })
+
+  it('Cancel closes the sheet and saves nothing', async () => {
+    const user = userEvent.setup()
+    renderAt('/subscriptions/limes130/configure')
+    await chooseValidHasSim(user)
+    await user.click(screen.getByRole('button', { name: /Cancel/ }))
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(getPackageSelection()).toBeNull()
+  })
+
+  it('Escape closes the sheet', async () => {
+    const user = userEvent.setup()
+    renderAt('/subscriptions/limes130/configure')
+    await chooseValidHasSim(user)
+    await user.keyboard('{Escape}')
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  })
+
+  it('"Create an account later" adds to the cart and stays on the page', async () => {
+    const user = userEvent.setup()
+    renderAt('/subscriptions/limes130/configure')
+    await chooseValidHasSim(user)
+    await user.click(screen.getByRole('button', { name: 'Create an account later' }))
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(screen.getByText(/for Limes130/)).toBeInTheDocument()
+    expect(getPackageSelection()).toEqual({
+      planId: 'limes130',
+      simOption: 'has-sim',
+      iccid: '8927078220008762165',
+      inCart: true,
+    })
+  })
+
+  it('"Create an account" saves the draft and goes to register', async () => {
+    const user = userEvent.setup()
+    renderAt('/subscriptions/limes130/configure')
+    await chooseValidHasSim(user)
+    await user.click(screen.getByRole('button', { name: 'Create an account' }))
+    expect(await screen.findByText('Register page')).toBeInTheDocument()
+    expect(getPackageSelection()).toEqual({ planId: 'limes130', simOption: 'has-sim', iccid: '8927078220008762165' })
+  })
+
+  it('"Log in" saves the draft and goes to sign in', async () => {
+    const user = userEvent.setup()
+    renderAt('/subscriptions/limes130/configure')
+    await chooseValidHasSim(user)
+    await user.click(screen.getByRole('button', { name: 'Log in' }))
+    expect(await screen.findByText('Signin page')).toBeInTheDocument()
+  })
+
+  it('opens the sheet for eSIM without needing an ICCID', async () => {
+    const user = userEvent.setup()
+    renderAt('/subscriptions/limes35/configure')
+    await user.click(await screen.findByRole('radio', { name: /Limes eSIM/i }))
+    await user.click(screen.getByRole('button', { name: 'Continue' }))
+    expect(await screen.findByRole('dialog', { name: 'Add to cart?' })).toBeInTheDocument()
+  })
+})

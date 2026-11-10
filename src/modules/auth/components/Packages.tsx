@@ -1,48 +1,13 @@
 import { Link } from 'react-router'
-import { useAuthLandingCtaPath } from '../hooks/useAuthLandingCtaPath'
+import { configurePathForPlan, formatRands, publicPlansSync, type PublicPlan } from '../../catalog/stubs/publicPlans'
 
 const base = import.meta.env.BASE_URL
 const featureIcon = `${base}images/plan_pink.png`
 
-type Feature = {
-  label: string
-  duration: string
-}
-
-type Plan = {
-  name: string
-  badge: string
-  badgeTone: 'lime' | 'pink'
-  features: Feature[]
-  price: string
-}
-
-const plans: Plan[] = [
-  {
-    name: 'Limes35',
-    badge: '20% MORE AIRTIME • 20%',
-    badgeTone: 'lime',
-    features: [{ label: 'R35 airtime', duration: '30 days' }],
-    price: 'R29',
-  },
-  {
-    name: 'Limes130',
-    badge: '30% MORE AIRTIME • 30%',
-    badgeTone: 'lime',
-    features: [{ label: 'R130 airtime', duration: '30 days' }],
-    price: 'R99',
-  },
-  {
-    name: 'LimesUnlimited',
-    badge: '% BEST VALUE',
-    badgeTone: 'pink',
-    features: [
-      { label: 'Unlimited voice', duration: '30 days' },
-      { label: '10GB data', duration: '30 days' },
-    ],
-    price: 'R399',
-  },
-]
+const featuredPlanIds = ['limes35', 'limes130', 'unlimited']
+const plans = featuredPlanIds
+  .map((id) => publicPlansSync.get(id))
+  .filter((plan): plan is PublicPlan => plan !== null)
 
 function Badge({ label, tone }: { label: string; tone: 'lime' | 'pink' }) {
   return (
@@ -57,8 +22,6 @@ function Badge({ label, tone }: { label: string; tone: 'lime' | 'pink' }) {
 }
 
 export default function Packages() {
-  const buyPath = useAuthLandingCtaPath('/signup')
-
   return (
     <section id="packages" className="scroll-mt-24 px-6 py-16 md:py-20">
       <div className="mx-auto max-w-6xl">
@@ -85,7 +48,7 @@ export default function Packages() {
                 <h3 className="font-manrope text-[28px] leading-none font-bold! tracking-tight text-white">
                   {plan.name}
                 </h3>
-                <Badge label={plan.badge} tone={plan.badgeTone} />
+                {plan.badge && <Badge label={plan.badge.label} tone={plan.badge.tone} />}
               </div>
 
               <div className="mt-6 flex flex-1 flex-col gap-2.5">
@@ -101,10 +64,10 @@ export default function Packages() {
               </div>
 
               <Link
-                to={buyPath}
+                to={configurePathForPlan(plan.id)}
                 className="mt-6 inline-flex h-11 items-center justify-center rounded-xl bg-white font-manrope text-sm font-medium text-neutral-900 transition-colors hover:bg-neutral-100"
               >
-                Buy for {plan.price}
+                Buy for {formatRands(plan.priceCents)}
               </Link>
             </article>
           ))}

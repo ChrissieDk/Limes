@@ -1,7 +1,7 @@
 import axios from 'axios'
 import { apiClient } from '../../../config/api'
 
-interface SimInventoryRecord {
+export interface SimInventoryRecord {
   simType: string
   iccid: string
   imsi: string
@@ -28,7 +28,7 @@ export type SimCheckOutcome =
   | { ok: false; status: 'SERVER_ERROR'; message: string }
   | { ok: false; status: 'UNKNOWN_ERROR'; message: string }
 
-const MESSAGES = {
+export const SIM_CHECK_MESSAGES = {
   RESERVED:
     'This SIM has already been activated and is linked to another account. If you believe this is a mistake, please contact our support team.',
   NOT_FOUND:
@@ -53,18 +53,18 @@ export const inventoryService = {
   async checkSim(iccid: string): Promise<SimCheckOutcome> {
     const trimmed = iccid.trim()
     if (!trimmed) {
-      return { ok: false, status: 'NOT_FOUND', message: MESSAGES.NOT_FOUND }
+      return { ok: false, status: 'NOT_FOUND', message: SIM_CHECK_MESSAGES.NOT_FOUND }
     }
 
     try {
       const { data } = await apiClient.get<unknown>(`/resources/inventory/sim/${trimmed}`)
 
       if (!isSimInventoryRecord(data)) {
-        return { ok: false, status: 'INVALID_RESPONSE', message: MESSAGES.INVALID_RESPONSE }
+        return { ok: false, status: 'INVALID_RESPONSE', message: SIM_CHECK_MESSAGES.INVALID_RESPONSE }
       }
 
       if (data.status === 'RESERVED') {
-        return { ok: false, status: 'RESERVED', message: MESSAGES.RESERVED }
+        return { ok: false, status: 'RESERVED', message: SIM_CHECK_MESSAGES.RESERVED }
       }
 
       if (data.status === 'AVAILABLE' || data.isAvailable === true) {
@@ -75,23 +75,23 @@ export const inventoryService = {
       return {
         ok: false,
         status: 'RESERVED',
-        message: MESSAGES.RESERVED,
+        message: SIM_CHECK_MESSAGES.RESERVED,
       }
     } catch (err) {
       if (axios.isAxiosError(err)) {
         if (err.response?.status === 404) {
-          return { ok: false, status: 'NOT_FOUND', message: MESSAGES.NOT_FOUND }
+          return { ok: false, status: 'NOT_FOUND', message: SIM_CHECK_MESSAGES.NOT_FOUND }
         }
         if (!err.response) {
           // Network error (no response received)
-          return { ok: false, status: 'NETWORK_ERROR', message: MESSAGES.NETWORK_ERROR }
+          return { ok: false, status: 'NETWORK_ERROR', message: SIM_CHECK_MESSAGES.NETWORK_ERROR }
         }
         if (err.response.status >= 500) {
-          return { ok: false, status: 'SERVER_ERROR', message: MESSAGES.SERVER_ERROR }
+          return { ok: false, status: 'SERVER_ERROR', message: SIM_CHECK_MESSAGES.SERVER_ERROR }
         }
       }
 
-      return { ok: false, status: 'UNKNOWN_ERROR', message: MESSAGES.UNKNOWN_ERROR }
+      return { ok: false, status: 'UNKNOWN_ERROR', message: SIM_CHECK_MESSAGES.UNKNOWN_ERROR }
     }
   },
 
