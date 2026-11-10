@@ -20,6 +20,10 @@ const HowItWorks = lazy(() => import('./modules/auth/pages/HowItWorks'))
 const PartnersPage = lazy(() => import('./modules/auth/pages/PartnersPage'))
 const SubscriptionsPage = lazy(() => import('./modules/auth/pages/SubscriptionsPage'))
 const SimConfigurationPage = lazy(() => import('./modules/auth/pages/SimConfigurationPage'))
+const CartPage = lazy(() => import('./modules/auth/pages/CartPage'))
+const DetailsPage = lazy(() => import('./modules/auth/pages/DetailsPage'))
+const DocumentsPage = lazy(() => import('./modules/auth/pages/DocumentsPage'))
+const CheckoutPage = lazy(() => import('./modules/auth/pages/CheckoutPage'))
 const HowToHub = lazy(() => import('./modules/auth/pages/HowToHub'))
 const HowToJoinPage = lazy(() => import('./modules/auth/pages/HowToJoinPage'))
 const HowToActivate = lazy(() => import('./modules/auth/pages/HowToActivate'))
@@ -63,6 +67,22 @@ const router = sentryCreateBrowserRouter(
         {
           path: '/subscriptions/:planId/configure',
           element: <SimConfigurationPage />,
+        },
+        {
+          path: '/cart',
+          element: <CartPage />,
+        },
+        {
+          path: '/your-details',
+          element: <DetailsPage />,
+        },
+        {
+          path: '/upload-documents',
+          element: <DocumentsPage />,
+        },
+        {
+          path: '/checkout',
+          element: <CheckoutPage />,
         },
         {
           path: '/partners',
