@@ -7,7 +7,8 @@ import { auth } from '../../../config/firebase'
 
 const navLinks = [
   { href: '/', label: 'Home', activeBg: 'bg-pink-300' },
-  { href: '/how-it-works', label: 'How Limes Works', isRoute: true, activeBg: 'bg-[#ABFF63]' },
+  // Temporarily hidden from the navbar; the /how-it-works route still exists.
+  // { href: '/how-it-works', label: 'How Limes Works', isRoute: true, activeBg: 'bg-[#ABFF63]' },
   { href: '/subscriptions', label: 'Subscriptions', isRoute: true, activeBg: 'bg-[#ABFF63]' },
   { href: '/partners', label: 'For Businesses', isRoute: true, activeBg: 'bg-[#5BA0FF]' },
   { href: '/contact', label: 'Contact', isRoute: true, activeBg: 'bg-purple-300' },

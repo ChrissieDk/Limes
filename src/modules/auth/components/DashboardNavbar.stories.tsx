@@ -6,9 +6,9 @@ const meta = {
   title: 'Dashboard/DashboardNavbar',
   component: DashboardNavbar,
   parameters: designerMeta({
-    subtitle: 'Logged-in top bar',
+    subtitle: 'Legacy logged-in top bar (unused)',
     purpose:
-      'Navigation once the customer is in the product: logo, dashboard links, and account. Auth is logged-out in Storybook, so you are seeing the guest-safe chrome.',
+      'No longer rendered: dashboard pages now use DashboardNav. Kept for reference. Navigation once the customer is in the product: logo, dashboard links, and account. Auth is logged-out in Storybook, so you are seeing the guest-safe chrome.',
     states: 'Default.',
     usage: 'Full width at the top of every dashboard page. Do not place page titles in this bar.',
     fullBleed: true,

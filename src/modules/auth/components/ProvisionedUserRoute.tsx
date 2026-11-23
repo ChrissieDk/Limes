@@ -23,13 +23,13 @@ export default function ProvisionedUserRoute({ children }: Props) {
         const user = await userService.getCurrentUser()
         if (cancelled) return
         if (!hasPendingPackage && !userHasProvisionedSim(user)) {
-          navigate('/dashboard/packages', { replace: true })
+          navigate('/subscriptions', { replace: true })
           return
         }
         if (!cancelled) setAllowed(true)
       } catch {
         if (cancelled) return
-        navigate('/dashboard/packages', { replace: true })
+        navigate('/subscriptions', { replace: true })
       }
     }
 

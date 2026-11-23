@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router';
-import DashboardNavbar from '../components/DashboardNavbar';
-import Footer from '../components/Footer';
+import DashboardNav from '../components/dashboard/v2/DashboardNav'
+
+import DashboardFooter from '../components/dashboard/v2/DashboardFooter';
 import { paymentService } from '../../payment/services/paymentService';
 import { SubscriptionCardSkeleton } from '../components/dashboard/SkeletonLoaders';
 import { formatDate } from '../../../utils/dateFormat';
@@ -155,7 +156,7 @@ function Subscriptions() {
 
   return (
     <div className="min-h-screen bg-neutral-900 text-white">
-      <DashboardNavbar />
+      <DashboardNav />
       
       <div className="max-w-6xl mx-auto px-4 sm:px-6 py-10">
         <div className="mb-10">
@@ -231,7 +232,7 @@ function Subscriptions() {
                 You don't have any active recurring subscriptions yet.
               </p>
               <button
-                onClick={() => navigate('/dashboard/packages')}
+                onClick={() => navigate('/subscriptions')}
                 className="w-full inline-flex items-center justify-center rounded-2xl bg-[#ABFF63] text-neutral-900 h-12 text-sm font-semibold hover:brightness-95 transition"
               >
                 Browse subscriptions
@@ -248,7 +249,7 @@ function Subscriptions() {
               <p className="font-manrope text-neutral-400 text-sm mt-3">
                 To view or purchase new subscriptions,{' '}
                 <button
-                  onClick={() => navigate('/dashboard/packages')}
+                  onClick={() => navigate('/subscriptions')}
                   className="text-[#ABFF63] hover:underline"
                 >
                   view our subscriptions
@@ -503,7 +504,7 @@ function Subscriptions() {
           </div>
         </div>
       )}
-      <Footer />
+      <DashboardFooter />
     </div>
   );
 }

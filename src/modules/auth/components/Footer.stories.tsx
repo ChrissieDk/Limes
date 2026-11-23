@@ -8,9 +8,9 @@ const meta = {
   parameters: designerMeta({
     subtitle: 'Site-wide footer',
     purpose:
-      'Closes every marketing page: legal links, product links, and brand mark. Quiet, not a second hero.',
+      'Closes every marketing page: brand mark and contact details, Quick Links that mirror the main navbar (Home, Subscriptions, For Businesses, Contact), legal links and socials. Quiet, not a second hero.',
     states: 'Default.',
-    usage: 'Full width. Keep link groups scannable; do not add a competing CTA here.',
+    usage: 'Full width. Keep Quick Links in step with Navbar.tsx; do not add a competing CTA here.',
     fullBleed: true,
   }),
 } satisfies Meta<typeof Footer>;

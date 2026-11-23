@@ -6,7 +6,7 @@ import { API_TIMEOUT_MS } from '../constants/api'
 
 const isDev = import.meta.env.DEV
 const apiUrl = import.meta.env.VITE_API_URL
-const STAGING_URL = 'https://limes-staging.up.railway.app'
+const STAGING_URL = 'https://api-staging.limes.network'
 
 // Fallback to staging URL when VITE_API_URL is not set.
 // Production builds should set VITE_API_URL in the deployment platform (e.g. Vercel).
@@ -21,8 +21,11 @@ try {
   // ignore
 }
 
+/** Shared by the authenticated and the public (pre-login) clients. Dev goes through the Vite proxy. */
+export const API_BASE_URL = isDev ? '/api' : `${resolvedApiUrl}/api`
+
 export const apiClient = axios.create({
-  baseURL: isDev ? '/api' : `${resolvedApiUrl}/api`,
+  baseURL: API_BASE_URL,
   timeout: API_TIMEOUT_MS,
   headers: {
     'Content-Type': 'application/json',

@@ -8,6 +8,24 @@ import { clearPackageSelection, getPackageSelection } from '../flow/packageSelec
 vi.mock('../components/Navbar', () => ({ default: () => <nav /> }))
 vi.mock('../components/Footer', () => ({ default: () => <footer /> }))
 
+// The real check calls the API under a Turnstile-backed session; here only the page's reaction to each outcome matters.
+vi.mock('../../inventory/stubs/publicSimCheck', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../../inventory/stubs/publicSimCheck')>()
+  const { SIM_CHECK_MESSAGES } = await import('../../inventory/services/inventoryService')
+  return {
+    ...actual,
+    checkSimPublic: vi.fn(async (iccid: string) =>
+      iccid.endsWith('0000')
+        ? { ok: false, status: 'RESERVED', message: SIM_CHECK_MESSAGES.RESERVED }
+        : {
+            ok: true,
+            status: 'AVAILABLE',
+            record: { simType: 'PHYSICAL', iccid, imsi: '', status: 'AVAILABLE', isAvailable: true },
+          },
+    ),
+  }
+})
+
 function renderAt(path: string) {
   const router = createMemoryRouter(
     [

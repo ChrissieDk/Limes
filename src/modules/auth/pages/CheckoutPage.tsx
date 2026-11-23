@@ -1,9 +1,11 @@
 import { useEffect, useId, useState } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router'
 import clsx from 'classnames'
+import { useAuthState } from '../hooks/useAuthState'
 import Navbar from '../components/Navbar'
 import Footer from '../components/Footer'
-import { formatRands, getPublicPlan, type PublicPlan } from '../../catalog/stubs/publicPlans'
+import { formatRands, type PublicPlan } from '../../catalog/stubs/publicPlans'
+import { getPlanForFlow } from '../flow/planLookup'
 import { usePackageSelectionStore, type PaymentMethod } from '../flow/packageSelectionStore'
 import { buildCartTotals } from '../flow/cartPricing'
 import { getDetailsDraft } from '../flow/detailsDraftStore'
@@ -13,6 +15,9 @@ export const CHECKOUT_PATH = '/checkout'
 export const CHECKOUT_BACK_PATH = '/upload-documents'
 /** Placeholder until the post-checkout step (account creation, then payment) is designed. */
 export const CHECKOUT_NEXT_STEP_PATH = '/register'
+/** Signed-in customers skip details/RICA, so they go back to the cart and, once paid, to the dashboard. */
+export const CHECKOUT_BACK_PATH_SIGNED_IN = '/cart'
+export const CHECKOUT_NEXT_STEP_PATH_SIGNED_IN = '/dashboard'
 export const DEFAULT_PAYMENT_METHOD: PaymentMethod = 'apple-pay'
 
 const base = import.meta.env.BASE_URL
@@ -32,6 +37,7 @@ function formatShippingAddress(): string | null {
 
 export default function CheckoutPage() {
   const navigate = useNavigate()
+  const { user } = useAuthState()
   const { selection, save } = usePackageSelectionStore()
   const groupId = useId()
   const [plan, setPlan] = useState<PublicPlan | null | undefined>(undefined)
@@ -40,7 +46,7 @@ export default function CheckoutPage() {
   useEffect(() => {
     if (!planId) return
     let cancelled = false
-    getPublicPlan(planId).then((result) => {
+    getPlanForFlow(planId).then((result) => {
       if (!cancelled) setPlan(result)
     })
     return () => {
@@ -63,7 +69,7 @@ export default function CheckoutPage() {
 
   const handleContinue = () => {
     save({ ...selection, paymentMethod })
-    navigate(CHECKOUT_NEXT_STEP_PATH)
+    navigate(user ? CHECKOUT_NEXT_STEP_PATH_SIGNED_IN : CHECKOUT_NEXT_STEP_PATH)
   }
 
   return (
@@ -193,7 +199,7 @@ export default function CheckoutPage() {
 
             <div className="mt-10 flex items-center justify-center gap-3">
               <Link
-                to={CHECKOUT_BACK_PATH}
+                to={user ? CHECKOUT_BACK_PATH_SIGNED_IN : CHECKOUT_BACK_PATH}
                 className="inline-flex h-10 items-center justify-center rounded-lg bg-[#26252C] px-5 font-manrope text-sm font-bold text-white transition-colors hover:bg-[#302F35] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#ABFF63]"
               >
                 Back

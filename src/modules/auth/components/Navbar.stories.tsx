@@ -9,7 +9,7 @@ const meta = {
     subtitle: 'Marketing site header',
     purpose:
       'Public navigation: logo, product links, and sign-in / join. Storybook reports logged-out, which is the guest homepage treatment.',
-    states: 'Logged out, plus one story per active link: Home pink, How Limes Works and Subscriptions green, For Businesses blue, Contact purple.',
+    states: 'Logged out, plus one story per active link: Home pink, Subscriptions green, For Businesses blue, Contact purple. How Limes Works is temporarily hidden from the bar.',
     usage: 'Full-bleed on marketing pages. Keep the primary join action visually louder than sign in.',
     fullBleed: true,
   }),
@@ -27,7 +27,6 @@ const activeStory = (route: string, text: string): Story => ({
 });
 
 export const ActiveHome: Story = activeStory('/', 'Home active: pink pill.');
-export const ActiveHowItWorks: Story = activeStory('/how-it-works', 'How Limes Works active: green pill.');
 export const ActiveSubscriptions: Story = activeStory('/subscriptions', 'Subscriptions active: green pill.');
 export const ActiveForBusinesses: Story = activeStory('/partners', 'For Businesses active: blue pill.');
 export const ActiveContact: Story = activeStory('/contact', 'Contact active: purple pill.');

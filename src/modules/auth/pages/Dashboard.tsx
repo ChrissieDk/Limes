@@ -6,7 +6,6 @@ import ShippingModal from '../components/ShippingModal';
 import ChoosePackageModal from '../components/ChoosePackageModal';
 import { subscriptionService } from '../../subscription/services/subscriptionService';
 import type { SimCard as SimCardModel } from '../components/dashboard/dashboardTypes.ts';
-import { TransactionsModal } from '../components/dashboard/TransactionsComponents.tsx';
 import DashboardNav from '../components/dashboard/v2/DashboardNav';
 import DashboardFooter from '../components/dashboard/v2/DashboardFooter';
 import LineSwitcher from '../components/dashboard/v2/LineSwitcher';
@@ -26,7 +25,6 @@ function Dashboard() {
   const [modalSim, setModalSim] = useState<SimCardModel | null>(null);
   const [shippingModalOpen, setShippingModalOpen] = useState(false);
   const [choosePackageModalOpen, setChoosePackageModalOpen] = useState(false);
-  const [transactionsModalOpen, setTransactionsModalOpen] = useState(false);
   const [portNumberModalOpen, setPortNumberModalOpen] = useState(false);
   // const [switchToContractModalOpen, setSwitchToContractModalOpen] = useState(false);
   const [activatingSim, setActivatingSim] = useState<string | null>(null);
@@ -45,7 +43,6 @@ function Dashboard() {
     simCards,
     setSimCards,
     balancesLoading,
-    transactions,
     customerAddress,
     customerEmail,
     customerName,
@@ -284,7 +281,6 @@ function Dashboard() {
             <BalancesPanel
               sim={currentSim}
               onBuy={() => { setModalSim(currentSim); setModalOpen(true); }}
-              onOpenStatement={() => setTransactionsModalOpen(true)}
             />
 
             <section className="font-manrope flex items-center justify-between gap-4 rounded-xl bg-[#2e2d33] px-4 py-3 text-white">
@@ -302,11 +298,6 @@ function Dashboard() {
         )}
       </main>
 
-      <TransactionsModal
-        open={transactionsModalOpen}
-        onClose={() => setTransactionsModalOpen(false)}
-        transactions={transactions}
-      />
       <DashboardFooter />
     </div>
   );

@@ -1,0 +1,52 @@
+import { useState } from 'react'
+import { useNavigate } from 'react-router'
+import { signOut } from 'firebase/auth'
+import { auth } from '../../../config/firebase'
+import { firebaseAuthService, type SocialProvider } from '../services/firebaseAuthService'
+import { userService } from '../services/userService'
+import { getFirebaseAuthErrorMessage, getFirebaseAuthErrorCode } from '../utils/firebaseAuthErrorMessage'
+import { getPostAuthRedirectPath } from '../utils/getPostAuthRedirect'
+import { getAxiosErrorMessage } from '../../../utils/errorMessage'
+
+const SILENT_CODES = new Set(['auth/popup-closed-by-user', 'auth/cancelled-popup-request'])
+
+/** Signs in (or registers) with a social provider, then routes like email/password sign-in does. */
+export function useSocialAuth() {
+  const navigate = useNavigate()
+  const [pendingProvider, setPendingProvider] = useState<SocialProvider | null>(null)
+  const [error, setError] = useState<string | null>(null)
+
+  const start = async (provider: SocialProvider) => {
+    if (pendingProvider) return
+    setError(null)
+    setPendingProvider(provider)
+    try {
+      const { user } = await firebaseAuthService.signInWithSocial(provider)
+
+      if (!(await userService.hasAccount())) {
+        const email = user.email ?? user.providerData.find((p) => p.email)?.email
+        if (!email) {
+          await signOut(auth)
+          setError('We could not get an email address from that account. Please register with your email instead.')
+          return
+        }
+        const [firstName = '', ...rest] = (user.displayName ?? '').trim().split(/\s+/)
+        await userService.registerUser({
+          emailAddress: email,
+          firstName: firstName || email.split('@')[0],
+          lastName: rest.join(' ') || 'User',
+        })
+      }
+
+      navigate(await getPostAuthRedirectPath())
+    } catch (err: unknown) {
+      const code = getFirebaseAuthErrorCode(err)
+      if (code && SILENT_CODES.has(code)) return
+      setError(code ? getFirebaseAuthErrorMessage(err, 'signUp') : getAxiosErrorMessage(err, 'Failed to sign up'))
+    } finally {
+      setPendingProvider(null)
+    }
+  }
+
+  return { start, pendingProvider, error }
+}

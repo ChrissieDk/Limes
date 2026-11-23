@@ -2,11 +2,9 @@ import { Link } from 'react-router'
 
 const quickLinks = [
   { label: 'Home', to: '/' },
-  { label: 'How Limes Works', to: '/how-it-works' },
   { label: 'Subscriptions', to: '/subscriptions' },
   { label: 'For Businesses', to: '/partners' },
   { label: 'Contact', to: '/contact' },
-  { label: 'FAQs', to: '/faqs' },
 ]
 
 export default function DashboardFooter() {

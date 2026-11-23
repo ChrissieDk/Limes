@@ -1,14 +1,19 @@
 import { useEffect, useState } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router'
 import { Pencil } from 'lucide-react'
+import { useAuthState } from '../hooks/useAuthState'
 import Navbar from '../components/Navbar'
 import Footer from '../components/Footer'
 import { SHIPPING_COST_CENTS } from '../../../constants/shipping'
-import { configurePathForPlan, formatRands, getPublicPlan, type PublicPlan } from '../../catalog/stubs/publicPlans'
+import { configurePathForPlan, formatRands, type PublicPlan } from '../../catalog/stubs/publicPlans'
+import { getPlanForFlow } from '../flow/planLookup'
+import { CUSTOM_PLAN_BUILDER_PATH, CUSTOM_PLAN_ID } from '../flow/customPlanStore'
 import { usePackageSelectionStore } from '../flow/packageSelectionStore'
 import { buildCartTotals } from '../flow/cartPricing'
 
 export const CART_NEXT_STEP_PATH = '/your-details'
+/** Signed-in customers adding a SIM already have details and RICA on file, so they go straight to payment. */
+export const CART_NEXT_STEP_PATH_SIGNED_IN = '/checkout'
 
 const base = import.meta.env.BASE_URL
 const planIcon = `${base}images/plan_pink.png`
@@ -27,6 +32,7 @@ function EditLink({ to, label }: { to: string; label: string }) {
 
 export default function CartPage() {
   const navigate = useNavigate()
+  const { user } = useAuthState()
   const { selection } = usePackageSelectionStore()
   const [plan, setPlan] = useState<PublicPlan | null | undefined>(undefined)
   const planId = selection?.planId
@@ -34,7 +40,7 @@ export default function CartPage() {
   useEffect(() => {
     if (!planId) return
     let cancelled = false
-    getPublicPlan(planId).then((result) => {
+    getPlanForFlow(planId).then((result) => {
       if (!cancelled) setPlan(result)
     })
     return () => {
@@ -79,7 +85,7 @@ export default function CartPage() {
                     <p className="font-manrope text-xs text-neutral-400">Monthly subscription</p>
                   </div>
                   <p className="font-manrope text-base font-bold text-white">{formatRands(totals.planCents)}</p>
-                  <EditLink to="/subscriptions" label={`Change plan (currently ${plan.name})`} />
+                  <EditLink to={plan.id === CUSTOM_PLAN_ID ? CUSTOM_PLAN_BUILDER_PATH : '/subscriptions'} label={`Change plan (currently ${plan.name})`} />
                 </li>
 
                 <li className="flex items-center gap-3">
@@ -138,7 +144,7 @@ export default function CartPage() {
               </Link>
               <button
                 type="button"
-                onClick={() => navigate(CART_NEXT_STEP_PATH)}
+                onClick={() => navigate(user ? CART_NEXT_STEP_PATH_SIGNED_IN : CART_NEXT_STEP_PATH)}
                 className="inline-flex h-10 items-center justify-center rounded-lg bg-[#ABFF63] px-5 font-manrope text-sm font-bold text-black transition-colors hover:bg-[#99FF4D] focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
               >
                 Continue

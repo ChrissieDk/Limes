@@ -4,7 +4,7 @@ import { auth } from '../../../config/firebase'
 
 export type AuthLandingGuestPath = '/signin' | '/signup'
 
-const authenticatedLandingCtaPath = '/dashboard/packages'
+const authenticatedLandingCtaPath = '/subscriptions'
 
 export function useAuthLandingCtaPath(guestPath: AuthLandingGuestPath): string {
   const [path, setPath] = useState<string>(() => (auth.currentUser ? authenticatedLandingCtaPath : guestPath))

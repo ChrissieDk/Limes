@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
-import { ArrowRight, ChevronDown, Lock, Pencil, Zap } from 'lucide-react'
+import { ArrowRight, ChevronDown, Lock, LogOut, Pencil, Zap } from 'lucide-react'
+import { signOut } from 'firebase/auth'
+import { auth } from '../../../config/firebase'
 import DashboardNav from '../components/dashboard/v2/DashboardNav'
 import DashboardFooter from '../components/dashboard/v2/DashboardFooter'
 import TopUpModal from '../components/TopUpModal'
@@ -44,7 +46,7 @@ function ManageMenu() {
   }, [open])
 
   const items = [
-    { label: 'Change subscription', to: '/dashboard/packages' },
+    { label: 'Change subscription', to: '/subscriptions' },
     { label: 'Cancel subscription', to: '/dashboard/subscriptions' },
   ]
 
@@ -116,6 +118,14 @@ export default function Profile() {
     }
   }, [])
 
+  const handleLogout = async () => {
+    try {
+      await signOut(auth)
+    } finally {
+      navigate('/signin')
+    }
+  }
+
   const firstName = customerName.trim().split(' ')[0]
   const monthlyTotal = subs.reduce((sum, s) => sum + s.amountInRands, 0)
   const phoneNumbers = simCards.map((s) => s.phoneNumber)
@@ -173,7 +183,7 @@ export default function Profile() {
                 <p className="text-neutral-300">You have no active subscriptions.</p>
                 <button
                   type="button"
-                  onClick={() => navigate('/dashboard/packages')}
+                  onClick={() => navigate('/subscriptions')}
                   className="mt-3 text-sm font-bold text-[#ABFF63] hover:underline"
                 >
                   Browse subscriptions
@@ -221,6 +231,16 @@ export default function Profile() {
             </div>
           </div>
         </section>
+
+        <div className="mt-12 flex justify-center">
+          <button
+            type="button"
+            onClick={handleLogout}
+            className="font-manrope inline-flex items-center gap-2 rounded-lg bg-[#2e2d33] px-5 py-3 text-sm font-bold hover:bg-[#3a3940]"
+          >
+            <LogOut className="size-4" aria-hidden /> Log out
+          </button>
+        </div>
       </main>
 
       <DashboardFooter />

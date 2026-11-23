@@ -36,7 +36,7 @@ describe('useAuthLandingCtaPath', () => {
     const { result } = renderHook(() => useAuthLandingCtaPath('/signin'))
 
     await waitFor(() => {
-      expect(result.current).toBe('/dashboard/packages')
+      expect(result.current).toBe('/subscriptions')
     })
   })
 
@@ -50,7 +50,7 @@ describe('useAuthLandingCtaPath', () => {
     const { result } = renderHook(() => useAuthLandingCtaPath('/signin'))
 
     act(() => callback?.({ uid: 'user-1' }))
-    await waitFor(() => expect(result.current).toBe('/dashboard/packages'))
+    await waitFor(() => expect(result.current).toBe('/subscriptions'))
 
     act(() => callback?.(null))
     await waitFor(() => expect(result.current).toBe('/signin'))

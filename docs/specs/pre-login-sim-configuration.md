@@ -16,7 +16,7 @@ A public screen at `/subscriptions/:planId/configure` that shows the chosen plan
 
 ## Scope
 ### In scope
-- Route, page, stubbed public plan lookup and ICCID check, session-persisted selection, entry-point CTAs, navbar cart icon.
+- Route, page, stubbed public plan lookup, real ICCID check, session-persisted selection, entry-point CTAs, navbar cart icon.
 - Full flow for "I already have a physical Limes SIM". eSIM and physical options are selectable and persisted only.
 
 ### Non-goals
@@ -36,7 +36,9 @@ A public screen at `/subscriptions/:planId/configure` that shows the chosen plan
 - [x] Radio group is keyboard operable; errors use `role="alert"`.
 
 ## Interfaces and data
-- `PublicPlan` (`src/modules/catalog/stubs/publicPlans.ts`) and `checkSimPublic` (`src/modules/inventory/stubs/publicSimCheck.ts`) are STUBS; the real versions are the unauthenticated catalogue and `GET /resources/inventory/sim/{iccid}`.
+- `PublicPlan` (`src/modules/catalog/stubs/publicPlans.ts`) is still a STUB; the real source is `GET /api/public/catalog/plans` (staging returns 500 until `signup_plans`/`signup_fees` are seeded).
+- `checkSimPublic` (`src/modules/inventory/stubs/publicSimCheck.ts`) is real: `POST /api/public/sims/availability` `{ iccid }` -> `{ status: AVAILABLE | RESERVED | NOT_FOUND }`, sent with `X-Signup-Session`.
+- Guest session (`src/modules/auth/flow/signupSession.ts`): `POST /api/public/signup-sessions` with a Turnstile token (`turnstile.ts`, site key `VITE_TURNSTILE_SITE_KEY`) returns `{ sessionToken, expiresAt }`; kept in `sessionStorage['limes_signup_session']`, re-created once on `401 SESSION_REQUIRED`. Public calls use `publicApiClient` (no auth header, no request logging).
 - Selection: `sessionStorage['limes_package_selection']` = `{ planId, simOption: 'esim'|'physical'|'has-sim', iccid? }`. Maps to existing `simStatus` / `simPackageProductId` (`CONTRACT_SA` / `CONTRACT_SOA`).
 
 ## Security and privacy
@@ -54,7 +56,7 @@ A public screen at `/subscriptions/:planId/configure` that shows the chosen plan
 - Entry CTAs now link to the new route; rollback by reverting the CTA links.
 
 ## Open questions
-- Real unauthenticated endpoints and rate limiting.
+- Real plan catalogue wiring (needs seeded staging data); details/draft endpoints and claiming the session after login (backend not built yet).
 - eSIM compatibility check and flow; physical SIM flow.
 - Next step after Continue.
 

@@ -6,7 +6,8 @@ import Navbar from '../components/Navbar'
 import Footer from '../components/Footer'
 import TextField from '../components/TextField'
 import { SHIPPING_COST_RANDS, SIM_CARD_COST_RANDS } from '../../../constants/shipping'
-import { formatRands, getPublicPlan, type PublicPlan } from '../../catalog/stubs/publicPlans'
+import { formatRands, type PublicPlan } from '../../catalog/stubs/publicPlans'
+import { getPlanForFlow } from '../flow/planLookup'
 import { checkSimPublic, isValidIccidFormat, normalizeIccid } from '../../inventory/stubs/publicSimCheck'
 import AddToCartSheet from '../components/AddToCartSheet'
 import EsimCompatibilitySheet from '../components/EsimCompatibilitySheet'
@@ -104,7 +105,7 @@ export default function SimConfigurationPage() {
 
   useEffect(() => {
     let cancelled = false
-    getPublicPlan(planId).then((result) => {
+    getPlanForFlow(planId).then((result) => {
       if (!cancelled) setPlan(result)
     })
     return () => {

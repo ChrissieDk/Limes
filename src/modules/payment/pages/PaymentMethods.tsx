@@ -1,7 +1,8 @@
 import { ArrowLeft, Lock, Zap } from 'lucide-react'
 import { useNavigate } from 'react-router'
-import DashboardNavbar from '../../auth/components/DashboardNavbar'
-import Footer from '../../auth/components/Footer'
+import DashboardNav from '../../auth/components/dashboard/v2/DashboardNav'
+
+import DashboardFooter from '../../auth/components/dashboard/v2/DashboardFooter'
 import SavedCards from '../components/SavedCards'
 
 export default function PaymentMethodsPage() {
@@ -9,7 +10,7 @@ export default function PaymentMethodsPage() {
 
   return (
     <div className="min-h-screen bg-neutral-900">
-      <DashboardNavbar />
+      <DashboardNav />
 
       <div className="mx-auto max-w-6xl px-4 sm:px-6 py-10">
         {/* Header */}
@@ -75,7 +76,7 @@ export default function PaymentMethodsPage() {
           </div>
         </div>
       </div>
-      <Footer />
+      <DashboardFooter />
     </div>
   )
 }

@@ -1,7 +1,17 @@
 import { useState } from 'react'
-import { Link } from 'react-router'
-import { useAuthLandingCtaPath } from '../hooks/useAuthLandingCtaPath'
-import { getServiceDisplayValue, isServiceAvailable } from '../../payment/utils/dynamicPricing'
+import { useNavigate } from 'react-router'
+import { configurePathForPlan } from '../../catalog/stubs/publicPlans'
+import { CUSTOM_PLAN_ID, getCustomPlan, saveCustomPlan } from '../flow/customPlanStore'
+import {
+  formatUnits,
+  inferDataUnit,
+  parseServiceInput,
+  preferredDataUnit,
+  randsForServiceUnits,
+  unitsForRands,
+  type DataUnit,
+} from '../utils/planBuilderInput'
+import { isServiceAvailable } from '../../payment/utils/dynamicPricing'
 import type { ServiceType } from '../../payment/config/ratingTable'
 import type { PackageType } from '../../payment/config/ratingTable'
 
@@ -13,7 +23,7 @@ type Props = {
 }
 
 export default function WhyChoose({ sectionId = 'why', title = 'Build out your plan' }: Props) {
-  const ctaPath = useAuthLandingCtaPath('/signup')
+  const navigate = useNavigate()
   const packageType: PackageType = 'prepaid'
 
   const serviceEnabled: Readonly<Record<ServiceType, boolean>> = {
@@ -28,13 +38,16 @@ export default function WhyChoose({ sectionId = 'why', title = 'Build out your p
   type AllocationKey = 'data' | 'airtime' | 'sms' | 'voice' | 'whatsapp'
   type Allocation = Record<AllocationKey, number>
 
-  const [allocation, setAllocation] = useState<Allocation>({
-    data: 100,
-    airtime: 30,
-    sms: 10,
-    voice: 10,
-    whatsapp: 10,
-  })
+  const [allocation, setAllocation] = useState<Allocation>(
+    () =>
+      getCustomPlan() ?? {
+        data: 100,
+        airtime: 30,
+        sms: 10,
+        voice: 10,
+        whatsapp: 10,
+      },
+  )
 
   const clampRands = (value: number) => Math.max(0, Math.min(1000, Math.round(value)))
 
@@ -46,32 +59,31 @@ export default function WhyChoose({ sectionId = 'why', title = 'Build out your p
     setRands(key, allocation[key] + delta)
   }
 
-  const parseRandsInput = (raw: string): number => {
-    const onlyDigits = raw.replace(/[^\d]/g, '')
-    return onlyDigits.length === 0 ? 0 : Number.parseInt(onlyDigits, 10)
-  }
+  // Typed edits ("2", "500", "1.5gb") are kept as a draft while typing and applied on blur/Enter.
+  const [drafts, setDrafts] = useState<Partial<Record<AllocationKey, string>>>({})
+  const [dataUnits, setDataUnits] = useState<Record<'data' | 'whatsapp', DataUnit>>(() => ({
+    data: preferredDataUnit(unitsForRands('DATA', allocation.data)),
+    whatsapp: preferredDataUnit(unitsForRands('WHATSAPP', allocation.whatsapp)),
+  }))
 
-  const getDisplay = (serviceType: ServiceType, rands: number): string => {
-    if (!serviceEnabled[serviceType]) return 'Not available yet'
-    if (!isServiceAvailable(serviceType, packageType)) return 'Not available yet'
+  const isDataKey = (key: AllocationKey): key is 'data' | 'whatsapp' => key === 'data' || key === 'whatsapp'
 
-    const display = getServiceDisplayValue(serviceType, rands, packageType)
-    if (!display) return 'Not available yet'
-
-    if (serviceType === 'AIRTIME') return display.replace(/\s*airtime$/i, '')
-    return display
-  }
-
-  const getStepperValue = (serviceType: ServiceType, rands: number): string => {
-    if (serviceType === 'AIRTIME') return `R${rands}`
-
-    const display = getDisplay(serviceType, rands)
-    if (serviceType === 'DATA' || serviceType === 'WHATSAPP') {
-      return display.replace(/\s+/g, '').replace(/\.0GB/i, 'GB')
+  const commitDraft = (key: AllocationKey, serviceType: ServiceType) => {
+    const draft = drafts[key]
+    setDrafts((prev) => ({ ...prev, [key]: undefined }))
+    if (draft === undefined) return
+    const units = parseServiceInput(serviceType, draft)
+    if (units === null) return // Not understood: keep the previous value.
+    if (isDataKey(key)) {
+      const unit = inferDataUnit(draft)
+      if (unit) setDataUnits((prev) => ({ ...prev, [key]: unit }))
     }
-    if (serviceType === 'VOICE') return display.replace(/\s*min/i, '').trim()
-    if (serviceType === 'SMS') return display.replace(/\s*SMS/i, '').trim()
-    return display
+    setRands(key, randsForServiceUnits(serviceType, units))
+  }
+
+  const fieldValue = (key: AllocationKey, serviceType: ServiceType, rands: number): string => {
+    if (serviceType === 'AIRTIME') return `R${rands}`
+    return formatUnits(serviceType, unitsForRands(serviceType, rands), isDataKey(key) ? dataUnits[key] : undefined)
   }
 
   const lineItems = [
@@ -84,6 +96,7 @@ export default function WhyChoose({ sectionId = 'why', title = 'Build out your p
       bgClass: 'bg-[#ABFF63]',
       step: 5,
       wide: true,
+      unitLabel: null,
     },
     {
       key: 'data' as const,
@@ -94,6 +107,7 @@ export default function WhyChoose({ sectionId = 'why', title = 'Build out your p
       bgClass: 'bg-[#FDDA36]',
       step: 5,
       wide: false,
+      unitLabel: null,
     },
     {
       key: 'sms' as const,
@@ -104,6 +118,7 @@ export default function WhyChoose({ sectionId = 'why', title = 'Build out your p
       bgClass: 'bg-[#629BFC]',
       step: 5,
       wide: false,
+      unitLabel: 'SMS',
     },
     {
       key: 'voice' as const,
@@ -114,6 +129,7 @@ export default function WhyChoose({ sectionId = 'why', title = 'Build out your p
       bgClass: 'bg-pink-300',
       step: 5,
       wide: false,
+      unitLabel: 'min',
     },
     {
       key: 'whatsapp' as const,
@@ -124,6 +140,7 @@ export default function WhyChoose({ sectionId = 'why', title = 'Build out your p
       bgClass: 'bg-[#CDA7FC]',
       step: 5,
       wide: false,
+      unitLabel: null,
     },
   ]
 
@@ -149,7 +166,6 @@ export default function WhyChoose({ sectionId = 'why', title = 'Build out your p
             {lineItems.map((item) => {
               const enabled = serviceEnabled[item.serviceType] && isServiceAvailable(item.serviceType, packageType)
               const rands = allocation[item.key]
-              const stepperValue = getStepperValue(item.serviceType, rands)
               const isAirtime = item.key === 'airtime'
 
               return (
@@ -168,8 +184,8 @@ export default function WhyChoose({ sectionId = 'why', title = 'Build out your p
                   </div>
 
                   <div
-                    className={`flex h-12 shrink-0 items-center rounded-md bg-white/70 sm:h-14 ${enabled ? '' : 'opacity-70'} ${
-                      item.wide ? 'w-[min(52%,340px)]' : 'w-[min(48%,188px)]'
+                    className={`flex h-16 shrink-0 items-center rounded-md bg-white/70 ${enabled ? '' : 'opacity-70'} ${
+                      item.wide ? 'w-[min(52%,340px)]' : 'w-[min(52%,200px)]'
                     }`}
                   >
                     <button
@@ -177,30 +193,62 @@ export default function WhyChoose({ sectionId = 'why', title = 'Build out your p
                       aria-label={`Decrease ${item.label}`}
                       disabled={!enabled}
                       onClick={() => adjustRands(item.key, -item.step)}
-                      className="grid h-full w-12 place-items-center font-manrope text-4xl font-medium leading-none text-neutral-900 disabled:cursor-not-allowed disabled:opacity-60 sm:w-14 sm:text-5xl"
+                      className="grid h-full w-10 shrink-0 place-items-center font-manrope text-3xl font-medium leading-none text-neutral-900 disabled:cursor-not-allowed disabled:opacity-60 sm:w-12 sm:text-4xl"
                     >
                       −
                     </button>
-                    <div className="flex min-w-0 flex-1 items-center justify-center px-1">
-                      {isAirtime ? (
-                        <>
-                          <label className="sr-only" htmlFor={`plan-${item.key}`}>
-                            {item.label} amount in rands
-                          </label>
-                          <input
-                            id={`plan-${item.key}`}
-                            type="text"
-                            inputMode="numeric"
-                            value={`R${rands}`}
-                            onChange={(e) => setRands(item.key, parseRandsInput(e.target.value))}
-                            disabled={!enabled}
-                            className="w-full border-0 bg-transparent p-0 text-center font-manrope text-[26px] font-bold! leading-none text-neutral-900 outline-none disabled:opacity-60 sm:text-[28px]"
-                          />
-                        </>
+                    <div className="flex min-w-0 flex-1 flex-col items-center justify-center gap-1">
+                      <label className="sr-only" htmlFor={`plan-${item.key}`}>
+                        {isAirtime
+                          ? `${item.label} amount in rands`
+                          : isDataKey(item.key)
+                            ? `${item.label} amount in ${dataUnits[item.key]}`
+                            : `${item.label} amount in ${item.unitLabel}`}
+                      </label>
+                      <input
+                        id={`plan-${item.key}`}
+                        type="text"
+                        inputMode={isAirtime ? 'numeric' : 'decimal'}
+                        value={drafts[item.key] ?? fieldValue(item.key, item.serviceType, rands)}
+                        onFocus={(e) => e.target.select()}
+                        onChange={(e) => setDrafts((prev) => ({ ...prev, [item.key]: e.target.value }))}
+                        onBlur={() => commitDraft(item.key, item.serviceType)}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter') e.currentTarget.blur()
+                          if (e.key === 'Escape') {
+                            setDrafts((prev) => ({ ...prev, [item.key]: undefined }))
+                          }
+                        }}
+                        disabled={!enabled}
+                        className="w-full min-w-0 border-0 bg-transparent p-0 text-center font-manrope text-2xl font-bold! leading-none text-neutral-900 outline-none focus:rounded focus:bg-white/60 disabled:opacity-60"
+                      />
+                      {isDataKey(item.key) ? (
+                        <div role="group" aria-label={`${item.label} unit`} className="flex rounded-full bg-neutral-900/10 p-0.5">
+                          {(['MB', 'GB'] as const).map((unit) => {
+                            const key = item.key as 'data' | 'whatsapp'
+                            const selected = dataUnits[key] === unit
+                            return (
+                              <button
+                                key={unit}
+                                type="button"
+                                aria-pressed={selected}
+                                disabled={!enabled}
+                                onClick={() => setDataUnits((prev) => ({ ...prev, [key]: unit }))}
+                                className={`rounded-full px-2 font-manrope text-[11px] font-bold leading-4 ${
+                                  selected ? 'bg-neutral-900 text-white' : 'text-neutral-900/70 hover:text-neutral-900'
+                                }`}
+                              >
+                                {unit}
+                              </button>
+                            )
+                          })}
+                        </div>
                       ) : (
-                        <span className="font-manrope text-[26px] font-bold! leading-none text-neutral-900 sm:text-[28px]">
-                          {stepperValue}
-                        </span>
+                        item.unitLabel && (
+                          <span className="font-manrope text-[11px] font-bold leading-4 text-neutral-900/70" aria-hidden>
+                            {item.unitLabel}
+                          </span>
+                        )
                       )}
                     </div>
                     <button
@@ -208,7 +256,7 @@ export default function WhyChoose({ sectionId = 'why', title = 'Build out your p
                       aria-label={`Increase ${item.label}`}
                       disabled={!enabled}
                       onClick={() => adjustRands(item.key, item.step)}
-                      className="grid h-full w-12 place-items-center font-manrope text-4xl font-medium leading-none text-neutral-900 disabled:cursor-not-allowed disabled:opacity-60 sm:w-14 sm:text-5xl"
+                      className="grid h-full w-10 shrink-0 place-items-center font-manrope text-3xl font-medium leading-none text-neutral-900 disabled:cursor-not-allowed disabled:opacity-60 sm:w-12 sm:text-4xl"
                     >
                       +
                     </button>
@@ -246,12 +294,17 @@ export default function WhyChoose({ sectionId = 'why', title = 'Build out your p
             </div>
 
             <div className="mt-4 flex justify-center">
-              <Link
-                to={ctaPath}
-                className="inline-flex h-10 items-center justify-center rounded-lg bg-[#ABFF63] px-5 font-manrope text-sm font-semibold text-neutral-900 transition-colors hover:bg-[#99FF4D]"
+              <button
+                type="button"
+                disabled={totalRands === 0}
+                onClick={() => {
+                  saveCustomPlan(allocation)
+                  navigate(configurePathForPlan(CUSTOM_PLAN_ID))
+                }}
+                className="inline-flex h-10 items-center justify-center rounded-lg bg-[#ABFF63] px-5 font-manrope text-sm font-semibold text-neutral-900 transition-colors hover:bg-[#99FF4D] disabled:cursor-not-allowed disabled:opacity-50"
               >
                 Buy now
-              </Link>
+              </button>
             </div>
           </aside>
         </div>

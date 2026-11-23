@@ -6,6 +6,8 @@ import CheckoutPage from './CheckoutPage'
 import { clearPackageSelection, getPackageSelection, savePackageSelection } from '../flow/packageSelectionStore'
 import { clearDetailsDraft, saveDetailsDraft } from '../flow/detailsDraftStore'
 
+const mockAuth = vi.hoisted(() => ({ user: null as { uid: string } | null }))
+vi.mock('../hooks/useAuthState', () => ({ useAuthState: () => ({ ready: true, user: mockAuth.user }) }))
 vi.mock('../components/Navbar', () => ({ default: () => <nav /> }))
 vi.mock('../components/Footer', () => ({ default: () => <footer /> }))
 
@@ -17,6 +19,8 @@ function renderPage() {
       { path: '/upload-documents', element: <div>Documents page</div> },
       { path: '/your-details', element: <div>Details page</div> },
       { path: '/register', element: <div>Register page</div> },
+      { path: '/dashboard', element: <div>Dashboard page</div> },
+      { path: '/cart', element: <div>Cart page</div> },
     ],
     { initialEntries: ['/checkout'] },
   )
@@ -27,6 +31,7 @@ describe('CheckoutPage', () => {
   beforeEach(() => {
     sessionStorage.clear()
     clearPackageSelection()
+    mockAuth.user = null
     clearDetailsDraft()
   })
 
@@ -79,5 +84,15 @@ describe('CheckoutPage', () => {
     await user.click(await screen.findByRole('button', { name: 'Continue' }))
     expect(await screen.findByText('Register page')).toBeInTheDocument()
     expect(getPackageSelection()?.paymentMethod).toBe('apple-pay')
+  })
+
+  it('signed-in customers go back to the cart and on to the dashboard', async () => {
+    const user = userEvent.setup()
+    mockAuth.user = { uid: 'u1' }
+    savePackageSelection({ planId: 'limes130', simOption: 'has-sim', iccid: '8927078220008762165', inCart: true })
+    renderPage()
+    expect(await screen.findByRole('link', { name: 'Back' })).toHaveAttribute('href', '/cart')
+    await user.click(screen.getByRole('button', { name: 'Continue' }))
+    expect(await screen.findByText('Dashboard page')).toBeInTheDocument()
   })
 })

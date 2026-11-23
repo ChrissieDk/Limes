@@ -25,7 +25,7 @@ function loadSentryEnv(): Record<string, string> {
 export default defineConfig(({ mode }) => {
   // Load env file based on `mode` in the current working directory.
   const env = loadEnv(mode, process.cwd(), '')
-  const apiUrl = env.VITE_API_URL || 'https://limes-staging.up.railway.app'
+  const apiUrl = env.VITE_API_URL || 'https://api-staging.limes.network'
 
   const sentryEnv = loadSentryEnv()
   const hasSentryConfig =

@@ -6,14 +6,14 @@ import { userHasProvisionedSim } from './userProvisioning'
  * the appropriate post-auth redirect path.
  *
  * Has SIM  → /dashboard
- * No SIM   → /dashboard/packages
- * Error    → /dashboard/packages (safe fallback)
+ * No SIM   → /subscriptions
+ * Error    → /subscriptions (safe fallback)
  */
 export async function getPostAuthRedirectPath(): Promise<string> {
   try {
     const user = await userService.getCurrentUser()
-    return userHasProvisionedSim(user) ? '/dashboard' : '/dashboard/packages'
+    return userHasProvisionedSim(user) ? '/dashboard' : '/subscriptions'
   } catch {
-    return '/dashboard/packages'
+    return '/subscriptions'
   }
 }

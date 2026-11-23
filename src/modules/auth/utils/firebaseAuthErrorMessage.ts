@@ -46,6 +46,7 @@ const STATIC_MESSAGES: Record<string, string> = {
   'auth/credential-already-in-use': 'This sign-in method is already linked to another account.',
   'auth/account-exists-with-different-credential': 'An account already exists with this email using a different sign-in method.',
   'auth/popup-closed-by-user': 'The sign-in window was closed before finishing. Please try again.',
+  'auth/popup-blocked': 'Your browser blocked the sign-in window. Allow pop-ups for this site and try again.',
   'auth/cancelled-popup-request': 'Only one sign-in popup can be open at a time. Please try again.',
 }
 

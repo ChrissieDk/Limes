@@ -4,7 +4,10 @@ import userEvent from '@testing-library/user-event'
 import { createMemoryRouter, RouterProvider } from 'react-router'
 import CartPage from './CartPage'
 import { clearPackageSelection, savePackageSelection } from '../flow/packageSelectionStore'
+import { clearCustomPlan, saveCustomPlan } from '../flow/customPlanStore'
 
+const mockAuth = vi.hoisted(() => ({ user: null as { uid: string } | null }))
+vi.mock('../hooks/useAuthState', () => ({ useAuthState: () => ({ ready: true, user: mockAuth.user }) }))
 vi.mock('../components/Navbar', () => ({ default: () => <nav /> }))
 vi.mock('../components/Footer', () => ({ default: () => <footer /> }))
 
@@ -15,6 +18,7 @@ function renderCart() {
       { path: '/subscriptions', element: <div>All subscriptions</div> },
       { path: '/subscriptions/:planId/configure', element: <div>Configure page</div> },
       { path: '/your-details', element: <div>Details page</div> },
+      { path: '/checkout', element: <div>Checkout page</div> },
     ],
     { initialEntries: ['/cart'] },
   )
@@ -25,6 +29,8 @@ describe('CartPage', () => {
   beforeEach(() => {
     sessionStorage.clear()
     clearPackageSelection()
+    mockAuth.user = null
+    clearCustomPlan()
   })
 
   it('redirects to /subscriptions when the cart is empty', async () => {
@@ -65,5 +71,37 @@ describe('CartPage', () => {
     renderCart()
     await user.click(await screen.findByRole('button', { name: 'Continue' }))
     expect(await screen.findByText('Details page')).toBeInTheDocument()
+  })
+
+  it('Continue goes to details for guests', async () => {
+    const user = userEvent.setup()
+    savePackageSelection({ planId: 'limes130', simOption: 'physical', inCart: true })
+    renderCart()
+    await user.click(await screen.findByRole('button', { name: 'Continue' }))
+    expect(await screen.findByText('Details page')).toBeInTheDocument()
+  })
+
+  it('Continue skips details and documents for signed-in customers', async () => {
+    const user = userEvent.setup()
+    mockAuth.user = { uid: 'u1' }
+    savePackageSelection({ planId: 'limes130', simOption: 'physical', inCart: true })
+    renderCart()
+    await user.click(await screen.findByRole('button', { name: 'Continue' }))
+    expect(await screen.findByText('Checkout page')).toBeInTheDocument()
+  })
+
+  it('shows a built plan with the builder total and links back to the builder', async () => {
+    saveCustomPlan({ airtime: 30, data: 100, sms: 10, voice: 10, whatsapp: 0 })
+    savePackageSelection({ planId: 'custom', simOption: 'esim', inCart: true })
+    renderCart()
+    expect(await screen.findByText('Your own plan')).toBeInTheDocument()
+    expect(screen.getByTestId('monthly-total')).toHaveTextContent('R150')
+    expect(screen.getByRole('link', { name: /Change plan/ })).toHaveAttribute('href', '/subscriptions#build')
+  })
+
+  it('redirects when the built plan is missing', async () => {
+    savePackageSelection({ planId: 'custom', simOption: 'esim', inCart: true })
+    renderCart()
+    expect(await screen.findByText('All subscriptions')).toBeInTheDocument()
   })
 })

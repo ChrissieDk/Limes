@@ -1,6 +1,7 @@
 import { type ReactNode } from 'react'
-import DashboardNavbar from '../components/DashboardNavbar'
-import Footer from '../components/Footer'
+import DashboardNav from '../components/dashboard/v2/DashboardNav'
+
+import DashboardFooter from '../components/dashboard/v2/DashboardFooter'
 import PlanBuilder from '../components/PlanBuilder'
 
 import { BundleCategorySkeleton, PackageCardSkeleton } from '../components/dashboard/PackageSkeletonLoaders.tsx'
@@ -173,7 +174,7 @@ export default function DashboardPackages() {
 
   return (
     <div className="min-h-screen bg-neutral-900">
-      <DashboardNavbar />
+      <DashboardNav />
       <main className="px-4 sm:px-6 pb-6 max-w-6xl mx-auto">
         <section className="relative bg-neutral-900">
           <div className="mx-auto max-w-5xl px-2 sm:px-6 lg:px-8 pt-6 sm:pt-10">
@@ -520,7 +521,7 @@ export default function DashboardPackages() {
           </div>
         </section>
       </main>
-      <Footer />
+      <DashboardFooter />
     </div>
   )
 }

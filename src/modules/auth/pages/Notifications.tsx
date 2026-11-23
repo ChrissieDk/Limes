@@ -1,6 +1,10 @@
-import { useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
+import { Search } from 'lucide-react'
 import DashboardNav from '../components/dashboard/v2/DashboardNav'
 import DashboardFooter from '../components/dashboard/v2/DashboardFooter'
+import { paymentService } from '../../payment/services/paymentService'
+import { matchesDateQuery, transactionToNotification } from '../utils/notificationDates'
+import type { Transaction } from '../components/dashboard/dashboardTypes'
 
 type Category = 'Transactions' | 'Marketing' | 'Services' | 'Account security' | 'Reminders'
 
@@ -21,7 +25,6 @@ const LOREM_2 = 'Ut enim ad minim veniam, quis nostrud exercitation ullamco labo
 
 // TODO: replace with real notifications once the data source is wired up.
 const DUMMY_NOTIFICATIONS: NotificationItem[] = [
-  { id: '1', category: 'Transactions', title: 'Successful payment', body: [LOREM_1, LOREM_2], timestamp: '17/10/2026  10:37', unread: true },
   { id: '2', category: 'Marketing', title: 'Lorem ipsum', body: [LOREM_1, LOREM_2], timestamp: '12/09/2026  11:14', unread: false },
   { id: '3', category: 'Services', title: 'Lorem ipsum', body: [LOREM_1, LOREM_2], timestamp: '12/09/2026  11:14', unread: false },
   { id: '4', category: 'Account security', title: 'Lorem ipsum', body: [LOREM_1, LOREM_2], timestamp: '12/09/2026  11:14', unread: false },
@@ -30,14 +33,44 @@ const DUMMY_NOTIFICATIONS: NotificationItem[] = [
 
 export default function Notifications() {
   const [items, setItems] = useState(DUMMY_NOTIFICATIONS)
+  const [transactions, setTransactions] = useState<NotificationItem[]>([])
+  const [seenIds, setSeenIds] = useState<Set<string>>(() => new Set())
   const [filter, setFilter] = useState<Filter>('All')
+  const [search, setSearch] = useState('')
   const [openId, setOpenId] = useState<string | null>(null)
 
-  const visible = filter === 'All' ? items : items.filter((n) => n.category === filter)
+  useEffect(() => {
+    let cancelled = false
+    paymentService
+      .getTransactionHistory(1, 50)
+      .then((response: unknown) => {
+        if (cancelled || !Array.isArray(response)) return
+        setTransactions(
+          (response as Transaction[]).map((tx) => {
+            const n = transactionToNotification(tx)
+            return { id: n.id, category: 'Transactions', title: n.title, body: n.body, timestamp: n.timestamp, unread: n.success }
+          }),
+        )
+      })
+      .catch((err: unknown) => console.error('[Notifications] Error fetching transactions:', err))
+    return () => {
+      cancelled = true
+    }
+  }, [])
+
+  const all = useMemo(
+    () =>
+      [...transactions.map((n) => (seenIds.has(n.id) ? { ...n, unread: false } : n)), ...items],
+    [transactions, items, seenIds],
+  )
+  const visible = all.filter(
+    (n) => (filter === 'All' || n.category === filter) && matchesDateQuery(n.timestamp, search),
+  )
 
   const toggle = (id: string) => {
     setOpenId((cur) => (cur === id ? null : id))
     setItems((prev) => prev.map((n) => (n.id === id ? { ...n, unread: false } : n)))
+    setSeenIds((prev) => new Set(prev).add(id))
   }
 
   return (
@@ -63,12 +96,24 @@ export default function Notifications() {
           ))}
         </div>
 
+        <label className="relative mt-6 block">
+          <span className="sr-only">Search by date</span>
+          <Search className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-white/60" aria-hidden />
+          <input
+            type="search"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Search by date, e.g. 17/10/2026 or October"
+            className="font-manrope h-10 w-full rounded-full border border-white/30 bg-transparent pl-10 pr-4 text-sm text-white placeholder:text-neutral-400 focus:border-[#ABFF63] focus:outline-none"
+          />
+        </label>
+
         {visible.length === 0 ? (
           <p className="font-manrope mt-6 rounded-lg bg-[#2e2d33] p-6 text-center text-neutral-400">
-            No notifications here yet.
+            {search.trim() ? 'No notifications match that date.' : 'No notifications here yet.'}
           </p>
         ) : (
-          <ul className="mt-6 overflow-hidden rounded-lg bg-[#2e2d33]">
+          <ul className="mt-4 max-h-[28rem] overflow-y-auto overscroll-contain rounded-lg bg-[#2e2d33]">
             {visible.map((n) => {
               const open = openId === n.id
               return (

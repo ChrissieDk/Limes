@@ -4,7 +4,7 @@ import { Bell, Search, ShoppingCart, UserCircle } from 'lucide-react'
 const navItems = [
   { label: 'Dashboard', to: '/dashboard', activeBg: '#f5a3d8' },
   { label: 'Delivery Tracking', to: '/dashboard/delivery-tracking', activeBg: '#FDDA36' },
-  { label: 'Add a SIM', to: '/dashboard/packages', activeBg: '#BEFF6B' },
+  { label: 'Add a SIM', to: '/subscriptions', activeBg: '#BEFF6B' },
 ] as const
 
 export default function DashboardNav() {

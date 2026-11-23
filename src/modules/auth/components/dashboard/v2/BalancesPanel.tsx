@@ -1,10 +1,9 @@
-import { EllipsisVertical, FileText } from 'lucide-react'
+import { EllipsisVertical } from 'lucide-react'
 import type { SimCard } from '../dashboardTypes'
 
 interface BalancesPanelProps {
   sim: SimCard
   onBuy: () => void
-  onOpenStatement: () => void
 }
 
 interface Tile {
@@ -18,7 +17,7 @@ interface Tile {
 const balanceValue = (sim: SimCard, grouping: string, code: string) =>
   sim.balances?.find((b) => b.definitionCode === code || b.grouping === grouping)?.formattedParts?.value || null
 
-export default function BalancesPanel({ sim, onBuy, onOpenStatement }: BalancesPanelProps) {
+export default function BalancesPanel({ sim, onBuy }: BalancesPanelProps) {
   const tiles: Tile[] = [
     { label: 'Airtime', icon: 'plan_lime.svg', value: balanceValue(sim, 'gpa', 'GPA_CREDIT') ?? sim.plan.airtime, accent: '#BEFF6B', filled: true },
     { label: 'Mobile data', icon: 'plan_data.svg', value: balanceValue(sim, 'data', 'DATA') ?? sim.plan.mobileData, accent: '#FDDA36' },
@@ -29,17 +28,7 @@ export default function BalancesPanel({ sim, onBuy, onOpenStatement }: BalancesP
 
   return (
     <section aria-labelledby="balances-heading" className="rounded-xl bg-[#2e2d33] p-4 md:p-5">
-      <div className="flex items-center justify-between">
-        <h2 id="balances-heading" className="font-manrope text-lg font-bold text-white">Balances</h2>
-        <button
-          type="button"
-          onClick={onOpenStatement}
-          aria-label="View transactions"
-          className="inline-flex size-9 items-center justify-center rounded-lg bg-white text-neutral-900 hover:bg-neutral-200"
-        >
-          <FileText className="size-5" />
-        </button>
-      </div>
+      <h2 id="balances-heading" className="font-manrope text-lg font-bold text-white">Balances</h2>
 
       <ul className="mt-4 grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-5">
         {tiles.map((t) => (

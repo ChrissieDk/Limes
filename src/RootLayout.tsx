@@ -6,8 +6,9 @@ export default function RootLayout() {
   const { pathname, hash } = useLocation()
 
   useLayoutEffect(() => {
-    const hasLandingSectionHash = pathname === '/' && hash.length > 1
-    if (hasLandingSectionHash) {
+    // Pages with a section hash (e.g. /#plans, /subscriptions#build) scroll to it themselves.
+    const hasSectionHash = (pathname === '/' || pathname === '/subscriptions') && hash.length > 1
+    if (hasSectionHash) {
       return
     }
     window.scrollTo(0, 0)

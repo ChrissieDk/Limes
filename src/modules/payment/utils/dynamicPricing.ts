@@ -48,7 +48,7 @@ export function calculateTieredCost(totalUnits: number, tiers: PricingBracket[])
  * @param tiers - Pricing tiers to use
  * @returns Total units you can buy
  */
-function calculateUnitsFromTiers(rands: number, tiers: PricingBracket[]): number {
+export function calculateUnitsFromTiers(rands: number, tiers: PricingBracket[]): number {
   let remainingBudget = rands
   let totalUnits = 0
   

@@ -3,13 +3,12 @@ import { Link } from 'react-router'
 export default function Footer() {
   const base = import.meta.env.BASE_URL
 
+  // Mirrors the main navbar (Navbar.tsx).
   const links = [
-    { label: 'Home', href: `${base}#hero` },
-    { label: 'Why Choose Limes', href: `${base}#why` },
-    { label: 'How It Works', href: `/how-it-works`, isRoute: true },
-    { label: 'Subscriptions', href: `${base}#packages` },
-    { label: 'Partner With Us', href: '/partners', isRoute: true },
-    { label: 'FAQs', href: `/faqs`, isRoute: true },
+    { label: 'Home', href: '/' },
+    { label: 'Subscriptions', href: '/subscriptions' },
+    { label: 'For Businesses', href: '/partners' },
+    { label: 'Contact', href: '/contact' },
   ]
 
   const legalLinks = [
@@ -59,17 +58,11 @@ export default function Footer() {
         <div className="md:justify-self-center">
           <div className="font-grotesque text-sm text-neutral-400 font-semibold">Quick Links</div>
           <nav aria-label="Quick links" className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3 text-sm text-neutral-300">
-            {links.map((l) =>
-              l.isRoute ? (
-                <Link key={l.href} to={l.href} className="hover:text-white transition-colors">
-                  {l.label}
-                </Link>
-              ) : (
-                <a key={l.href} href={l.href} className="hover:text-white transition-colors">
-                  {l.label}
-                </a>
-              )
-            )}
+            {links.map((l) => (
+              <Link key={l.href} to={l.href} className="hover:text-white transition-colors">
+                {l.label}
+              </Link>
+            ))}
           </nav>
           <nav aria-label="Legal links" className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-3 text-sm text-neutral-400">
             {legalLinks.map((l) => (

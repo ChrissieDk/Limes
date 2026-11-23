@@ -9,6 +9,7 @@ import Checkbox from '../components/Checkbox'
 import Button from '../components/Button'
 import SocialAuthButton from '../components/SocialAuthButton'
 import Footer from '../components/Footer'
+import { useSocialAuth } from '../hooks/useSocialAuth'
 import { firebaseAuthService } from '../services/firebaseAuthService'
 import { userService } from '../services/userService'
 import { getFirebaseAuthErrorMessage, isFirebaseAuthError } from '../utils/firebaseAuthErrorMessage'
@@ -58,6 +59,8 @@ export default function SignUp() {
   const [submitting, setSubmitting] = useState(false)
   const [submitError, setSubmitError] = useState<string | null>(null)
 
+  const social = useSocialAuth()
+
   const identifierForm = useForm<IdentifierValues>({ resolver: zodResolver(identifierSchema) })
   const detailsForm = useForm<DetailsValues>({ resolver: zodResolver(detailsSchema) })
 
@@ -100,7 +103,7 @@ export default function SignUp() {
         lowerMessage.includes('exist') || lowerMessage.includes('duplicate') || lowerMessage.includes('already')
 
       if (status === 409 || (status === 400 && looksLikeAlreadyExists)) {
-        navigate('/dashboard/packages')
+        navigate('/subscriptions')
         return
       }
       setSubmitError(message)
@@ -167,8 +170,13 @@ export default function SignUp() {
               Continue
             </Button>
             <span className="font-manrope text-white">OR</span>
-            <SocialAuthButton provider="google" />
-            <SocialAuthButton provider="facebook" />
+            <SocialAuthButton provider="google" onClick={() => social.start('google')} disabled={social.pendingProvider !== null} />
+            <SocialAuthButton provider="facebook" onClick={() => social.start('facebook')} disabled={social.pendingProvider !== null} />
+            {social.error && (
+              <div role="alert" className="font-manrope text-sm text-red-400 text-center">
+                {social.error}
+              </div>
+            )}
             {loginPrompt}
           </div>
         </form>
