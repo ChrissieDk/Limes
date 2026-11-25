@@ -7,17 +7,21 @@ import Footer from '../components/Footer'
 import { formatRands, type PublicPlan } from '../../catalog/stubs/publicPlans'
 import { getPlanForFlow } from '../flow/planLookup'
 import { usePackageSelectionStore, type PaymentMethod } from '../flow/packageSelectionStore'
-import { buildCartTotals } from '../flow/cartPricing'
+import { applyQuote, buildCartTotals } from '../flow/cartPricing'
+import { getQuoteFor } from '../flow/signupQuoteStore'
 import { getDetailsDraft } from '../flow/detailsDraftStore'
 import { DETAILS_PATH } from './DetailsPage'
+import { ORDER_RECEIVED_PATH } from '../utils/userProvisioning'
 
 export const CHECKOUT_PATH = '/checkout'
 export const CHECKOUT_BACK_PATH = '/upload-documents'
 /** Placeholder until the post-checkout step (account creation, then payment) is designed. */
 export const CHECKOUT_NEXT_STEP_PATH = '/register'
-/** Signed-in customers skip details/RICA, so they go back to the cart and, once paid, to the dashboard. */
+/**
+ * Signed-in customers skip details/RICA, so they go back to the cart. They continue to
+ * `ORDER_RECEIVED_PATH`, not the dashboard: that only opens once the account has a provisioned SIM.
+ */
 export const CHECKOUT_BACK_PATH_SIGNED_IN = '/cart'
-export const CHECKOUT_NEXT_STEP_PATH_SIGNED_IN = '/dashboard'
 export const DEFAULT_PAYMENT_METHOD: PaymentMethod = 'apple-pay'
 
 const base = import.meta.env.BASE_URL
@@ -59,7 +63,10 @@ export default function CheckoutPage() {
   }
 
   const paymentMethod = selection.paymentMethod ?? DEFAULT_PAYMENT_METHOD
-  const totals = plan ? buildCartTotals(plan, selection.simOption) : null
+  const localTotals = plan ? buildCartTotals(plan, selection.simOption) : null
+  // The cart saved the server's quote for this selection (guests only); fall back to local prices without it.
+  const quote = user ? null : getQuoteFor(selection)
+  const totals = localTotals && quote ? applyQuote(localTotals, quote) : localTotals
   const needsDelivery = selection.simOption === 'physical'
   const shippingAddress = needsDelivery ? formatShippingAddress() : null
   // The design shows the physical SIM as one line: the card plus its delivery.
@@ -69,7 +76,7 @@ export default function CheckoutPage() {
 
   const handleContinue = () => {
     save({ ...selection, paymentMethod })
-    navigate(user ? CHECKOUT_NEXT_STEP_PATH_SIGNED_IN : CHECKOUT_NEXT_STEP_PATH)
+    navigate(user ? ORDER_RECEIVED_PATH : CHECKOUT_NEXT_STEP_PATH)
   }
 
   return (

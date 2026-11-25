@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { publicApiClient } from '../../../config/publicApi'
-import { clearSignupSession, ensureSignupSession, withSignupSession } from './signupSession'
+import { clearSignupSession, ensureSignupSession, getStoredSignupSession, withSignupSession } from './signupSession'
 import { getTurnstileToken } from './turnstile'
 
 vi.mock('../../../config/publicApi', () => ({
@@ -69,5 +69,23 @@ describe('signupSession', () => {
     const request = vi.fn().mockRejectedValue(boom)
     await expect(withSignupSession(request)).rejects.toBe(boom)
     expect(request).toHaveBeenCalledTimes(1)
+  })
+
+  it('reads the stored session without ever creating one', async () => {
+    expect(getStoredSignupSession()).toBeNull()
+    expect(post).not.toHaveBeenCalled()
+
+    post.mockResolvedValue({ data: { sessionToken: 'abc', expiresAt: inTwoHours() } })
+    await ensureSignupSession()
+    expect(getStoredSignupSession()).toBe('abc')
+
+    clearSignupSession()
+    expect(getStoredSignupSession()).toBeNull()
+  })
+
+  it('does not hand out a session that is about to expire', async () => {
+    post.mockResolvedValue({ data: { sessionToken: 'old', expiresAt: new Date(Date.now() + 1000).toISOString() } })
+    await ensureSignupSession()
+    expect(getStoredSignupSession()).toBeNull()
   })
 })

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
-import { Link, useLocation } from 'react-router'
-import { onAuthStateChanged } from 'firebase/auth'
+import { Link, useLocation, useNavigate } from 'react-router'
+import { onAuthStateChanged, signOut } from 'firebase/auth'
 import { ShoppingCart } from 'lucide-react'
 import { usePackageSelectionStore } from '../flow/packageSelectionStore'
 import { auth } from '../../../config/firebase'
@@ -34,6 +34,7 @@ export default function Navbar() {
   const [isLoggedIn, setIsLoggedIn] = useState(false)
   const [scrolled, setScrolled] = useState(false)
   const { pathname, hash } = useLocation()
+  const navigate = useNavigate()
   const { selection } = usePackageSelectionStore()
 
   useEffect(() => {
@@ -51,6 +52,16 @@ export default function Navbar() {
     })
     return unsubscribe
   }, [])
+
+  // Signing out must work from here: the dashboard (and its account menu) is closed to users without a SIM.
+  const handleLogout = async () => {
+    try {
+      await signOut(auth)
+    } finally {
+      setOpen(false)
+      navigate('/signin')
+    }
+  }
 
   useEffect(() => {
     const handleScroll = () => setScrolled(window.scrollY > 10)
@@ -111,7 +122,10 @@ export default function Navbar() {
             </Link>
             <div className="hidden md:flex items-center gap-3">
               {isLoggedIn ? (
-                <Link to="/dashboard" className={registerBtn}>Dashboard</Link>
+                <>
+                  <button type="button" onClick={handleLogout} className={loginBtn}>Log out</button>
+                  <Link to="/dashboard" className={registerBtn}>Dashboard</Link>
+                </>
               ) : (
                 <>
                   <Link to="/signin" className={loginBtn}>Log in</Link>
@@ -147,7 +161,10 @@ export default function Navbar() {
             })}
             <li className="pt-2 flex gap-2">
               {isLoggedIn ? (
-                <Link to="/dashboard" className={`${registerBtn} flex-1 justify-center`}>Dashboard</Link>
+                <>
+                  <button type="button" onClick={handleLogout} className={`${loginBtn} flex-1 justify-center`}>Log out</button>
+                  <Link to="/dashboard" className={`${registerBtn} flex-1 justify-center`}>Dashboard</Link>
+                </>
               ) : (
                 <>
                   <Link to="/signin" className={`${loginBtn} flex-1 justify-center`}>Log in</Link>

@@ -4,3 +4,6 @@ import type { User } from '../../../types'
 export function userHasProvisionedSim(user: User): boolean {
   return (user.msisdns?.length ?? 0) > 0
 }
+
+/** Where customers wait after checkout, until the dashboard unlocks (see `userHasProvisionedSim`). */
+export const ORDER_RECEIVED_PATH = '/order-received'

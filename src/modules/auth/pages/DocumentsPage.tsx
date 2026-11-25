@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router'
 import Navbar from '../components/Navbar'
 import Footer from '../components/Footer'
@@ -6,6 +6,7 @@ import DocumentDropzone, { type DropzoneStatus } from '../components/DocumentDro
 import { usePackageSelectionStore } from '../flow/packageSelectionStore'
 import { getUploadedDocuments, removeUploadedDocument, setUploadedDocument } from '../flow/documentsDraftStore'
 import { uploadRicaDocumentPublic, type RicaDocumentKind } from '../../rica/stubs/publicRicaUpload'
+import { fetchUploadedDocuments } from '../flow/signupApi'
 
 export const DOCUMENTS_PATH = '/upload-documents'
 export const DOCUMENTS_BACK_PATH = '/your-details'
@@ -34,6 +35,25 @@ export default function DocumentsPage() {
   }))
   // Ignore results of an upload that has since been replaced.
   const latestUpload = useRef<Record<RicaDocumentKind, number>>({ poa: 0, id: 0 })
+
+  // After a reload the server still holds what was uploaded; show it as done instead of empty boxes.
+  useEffect(() => {
+    let cancelled = false
+    void fetchUploadedDocuments().then((held) => {
+      if (cancelled || !held) return
+      setSlots((prev) => {
+        const next = { ...prev }
+        for (const { kind } of SLOTS) {
+          // Never overwrite an upload the customer has started in the meantime.
+          if (held[kind] && prev[kind].status === 'idle') next[kind] = { status: 'success' }
+        }
+        return next
+      })
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [])
 
   if (!selection) {
     return <Navigate to="/subscriptions" replace />

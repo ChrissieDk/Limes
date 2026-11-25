@@ -9,7 +9,8 @@ import { configurePathForPlan, formatRands, type PublicPlan } from '../../catalo
 import { getPlanForFlow } from '../flow/planLookup'
 import { CUSTOM_PLAN_BUILDER_PATH, CUSTOM_PLAN_ID } from '../flow/customPlanStore'
 import { usePackageSelectionStore } from '../flow/packageSelectionStore'
-import { buildCartTotals } from '../flow/cartPricing'
+import { applyQuote, buildCartTotals } from '../flow/cartPricing'
+import { useSignupQuote } from '../flow/useSignupQuote'
 
 export const CART_NEXT_STEP_PATH = '/your-details'
 /** Signed-in customers adding a SIM already have details and RICA on file, so they go straight to payment. */
@@ -36,6 +37,8 @@ export default function CartPage() {
   const { selection } = usePackageSelectionStore()
   const [plan, setPlan] = useState<PublicPlan | null | undefined>(undefined)
   const planId = selection?.planId
+  // Guests get the server's price for their draft; signed-in customers don't use a guest session.
+  const quote = useSignupQuote(selection, !user)
 
   useEffect(() => {
     if (!planId) return
@@ -52,7 +55,8 @@ export default function CartPage() {
     return <Navigate to="/subscriptions" replace />
   }
 
-  const totals = plan ? buildCartTotals(plan, selection.simOption) : null
+  const localTotals = plan ? buildCartTotals(plan, selection.simOption) : null
+  const totals = localTotals && quote.quote ? applyQuote(localTotals, quote.quote) : localTotals
   const configurePath = configurePathForPlan(selection.planId)
 
   return (
@@ -64,7 +68,7 @@ export default function CartPage() {
           Review your items and get ready for checkout!
         </p>
 
-        {!plan || !totals ? (
+        {!plan || !totals || quote.status === 'loading' ? (
           <div className="flex justify-center py-24" role="status">
             <div className="size-8 animate-spin rounded-full border-2 border-white/20 border-t-white" aria-hidden />
             <span className="sr-only">Loading your cart</span>

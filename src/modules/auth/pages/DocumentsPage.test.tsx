@@ -5,9 +5,27 @@ import { createMemoryRouter, RouterProvider } from 'react-router'
 import DocumentsPage from './DocumentsPage'
 import { clearPackageSelection, savePackageSelection } from '../flow/packageSelectionStore'
 import { clearUploadedDocuments, getUploadedDocuments } from '../flow/documentsDraftStore'
+import { publicApiClient } from '../../../config/publicApi'
+import { getStoredSignupSession } from '../flow/signupSession'
 
 vi.mock('../components/Navbar', () => ({ default: () => <nav /> }))
 vi.mock('../components/Footer', () => ({ default: () => <footer /> }))
+vi.mock('../../../config/publicApi', () => ({
+  publicApiClient: { put: vi.fn(), get: vi.fn() },
+  SIGNUP_SESSION_HEADER: 'X-Signup-Session',
+}))
+vi.mock('../flow/signupSession', () => ({
+  withSignupSession: (request: (headers: Record<string, string>) => Promise<unknown>) =>
+    request({ 'X-Signup-Session': 'token' }),
+  getStoredSignupSession: vi.fn(),
+  clearSignupSession: vi.fn(),
+}))
+
+const put = vi.mocked(publicApiClient.put)
+const get = vi.mocked(publicApiClient.get)
+const storedSession = vi.mocked(getStoredSignupSession)
+const httpError = (status: number) =>
+  Object.assign(new Error(`HTTP ${status}`), { isAxiosError: true, response: { status, data: {} } })
 
 const SLOW = { timeout: 3000 }
 
@@ -31,6 +49,9 @@ describe('DocumentsPage', () => {
     sessionStorage.clear()
     clearPackageSelection()
     clearUploadedDocuments()
+    put.mockReset().mockResolvedValue({ status: 204 })
+    get.mockReset()
+    storedSession.mockReset().mockReturnValue(null)
     savePackageSelection({ planId: 'limes130', simOption: 'esim', inCart: true })
   })
 
@@ -85,8 +106,35 @@ describe('DocumentsPage', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent(/too large/)
   })
 
+  it('uploads each document to the API under its own slot', async () => {
+    const user = userEvent.setup()
+    renderPage()
+    await user.upload(await screen.findByLabelText('Upload proof of address'), pdf('bill.pdf'))
+    await user.upload(screen.getByLabelText('Upload ID or Passport'), pdf('passport.pdf'))
+    await waitFor(() => expect(put).toHaveBeenCalledTimes(2), SLOW)
+    expect(put.mock.calls.map(([url]) => url).sort()).toEqual([
+      '/public/signup-sessions/current/documents/id',
+      '/public/signup-sessions/current/documents/poa',
+    ])
+  })
+
+  it.each([
+    [413, /too large/],
+    [415, /Unsupported file type/],
+    [422, /security scan flagged/],
+    [503, /temporarily unavailable/],
+  ])('shows the server rejection for HTTP %i and keeps the document out of the draft', async (status, message) => {
+    const user = userEvent.setup()
+    put.mockRejectedValueOnce(httpError(status))
+    renderPage()
+    await user.upload(await screen.findByLabelText('Upload proof of address'), pdf('bill.pdf'))
+    expect(await screen.findByRole('alert', undefined, SLOW)).toHaveTextContent(message)
+    expect(getUploadedDocuments().poa).toBeUndefined()
+  })
+
   it('shows a server failure and lets the customer retry', async () => {
     const user = userEvent.setup()
+    put.mockRejectedValueOnce(httpError(500))
     renderPage()
     const input = await screen.findByLabelText('Upload proof of address')
     await user.upload(input, pdf('fail-me.pdf'))
@@ -95,5 +143,54 @@ describe('DocumentsPage', () => {
     expect(await screen.findByText('File successfully uploaded', undefined, SLOW)).toBeInTheDocument()
     expect(screen.getByText('good.pdf')).toBeInTheDocument()
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+  })
+
+  describe('after a reload', () => {
+    const serverHolds = (documents: { id: boolean; poa: boolean }) => {
+      storedSession.mockReturnValue('token')
+      get.mockResolvedValue({ data: { expiresAt: 'x', detailsSaved: false, draft: null, documents } })
+    }
+
+    it('shows documents the server already holds as uploaded, so Complete RICA is available', async () => {
+      serverHolds({ id: true, poa: true })
+      renderPage()
+      expect(await screen.findAllByText('File successfully uploaded', undefined, SLOW)).toHaveLength(2)
+      expect(screen.getAllByText('Uploaded earlier')).toHaveLength(2)
+      expect(screen.getByRole('button', { name: 'Complete RICA' })).toBeEnabled()
+      expect(put).not.toHaveBeenCalled()
+    })
+
+    it('marks only the document the server holds', async () => {
+      serverHolds({ id: true, poa: false })
+      renderPage()
+      expect(await screen.findByText('Uploaded earlier', undefined, SLOW)).toBeInTheDocument()
+      expect(screen.getAllByText('File successfully uploaded')).toHaveLength(1)
+      expect(screen.getByRole('button', { name: 'Continue' })).toBeDisabled()
+    })
+
+    it('lets the customer replace a document that was uploaded earlier', async () => {
+      const user = userEvent.setup()
+      serverHolds({ id: true, poa: true })
+      renderPage()
+      await screen.findAllByText('Uploaded earlier', undefined, SLOW)
+      await user.upload(screen.getByLabelText('Upload proof of address'), pdf('new-bill.pdf'))
+      expect(await screen.findByText('new-bill.pdf', undefined, SLOW)).toBeInTheDocument()
+      expect(put).toHaveBeenCalledTimes(1)
+    })
+
+    it('does not look anything up, or start a session, when there is no session yet', async () => {
+      renderPage()
+      expect(await screen.findByLabelText('Upload proof of address')).toBeInTheDocument()
+      expect(get).not.toHaveBeenCalled()
+      expect(screen.queryByText('Uploaded earlier')).not.toBeInTheDocument()
+    })
+
+    it('falls back to empty boxes when the lookup fails', async () => {
+      storedSession.mockReturnValue('token')
+      get.mockRejectedValue(new Error('offline'))
+      renderPage()
+      expect(await screen.findByLabelText('Upload proof of address')).toBeInTheDocument()
+      expect(screen.queryByText('File successfully uploaded')).not.toBeInTheDocument()
+    })
   })
 })

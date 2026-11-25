@@ -1,7 +1,8 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { useNavigate, useLocation } from 'react-router'
 import { userService } from '../services/userService'
-import { userHasProvisionedSim } from '../utils/userProvisioning'
+import { ORDER_RECEIVED_PATH, userHasProvisionedSim } from '../utils/userProvisioning'
+import { getPackageSelection } from '../flow/packageSelectionStore'
 
 type Props = {
   children: ReactNode
@@ -17,19 +18,21 @@ export default function ProvisionedUserRoute({ children }: Props) {
 
   useEffect(() => {
     let cancelled = false
+    // Someone who has been through checkout is waiting on provisioning, not browsing plans.
+    const unprovisionedPath = getPackageSelection() ? ORDER_RECEIVED_PATH : '/subscriptions'
 
     const run = async () => {
       try {
         const user = await userService.getCurrentUser()
         if (cancelled) return
         if (!hasPendingPackage && !userHasProvisionedSim(user)) {
-          navigate('/subscriptions', { replace: true })
+          navigate(unprovisionedPath, { replace: true })
           return
         }
         if (!cancelled) setAllowed(true)
       } catch {
         if (cancelled) return
-        navigate('/subscriptions', { replace: true })
+        navigate(unprovisionedPath, { replace: true })
       }
     }
 

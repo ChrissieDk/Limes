@@ -10,7 +10,7 @@ const quickLinks = [
 export default function DashboardFooter() {
   const base = import.meta.env.BASE_URL
   return (
-    <footer className="mx-auto max-w-[calc(72rem+2rem)] px-4 pb-10 pt-20 md:max-w-[calc(72rem+3rem)] md:px-6">
+    <footer className="mx-auto max-w-[calc(72rem+2rem)] px-4 pb-10 pt-12 sm:pt-20 md:max-w-[calc(72rem+3rem)] md:px-6">
       <div className="grid grid-cols-1 gap-10 md:grid-cols-[1fr_2fr_1fr]">
         <div>
           <img src={`${base}images/limes-mobile_horizontal.svg`} alt="Limes Mobile" className="h-8" />
@@ -21,7 +21,7 @@ export default function DashboardFooter() {
             <dt className="text-neutral-500">USSD:</dt>
             <dd><a href="tel:*140%23" className="text-neutral-200 hover:text-white">*140#</a></dd>
             <dt className="text-neutral-500">Email:</dt>
-            <dd><a href="mailto:support@simpal.co.za" className="text-neutral-200 hover:text-white">support@simpal.co.za</a></dd>
+            <dd className="min-w-0 break-words"><a href="mailto:support@simpal.co.za" className="text-neutral-200 hover:text-white">support@simpal.co.za</a></dd>
           </dl>
         </div>
 
@@ -32,7 +32,7 @@ export default function DashboardFooter() {
               <li key={l.label}><Link to={l.to} className="hover:text-[#ABFF63]">{l.label}</Link></li>
             ))}
           </ul>
-          <ul className="font-manrope mt-4 flex gap-5 text-xs text-neutral-500">
+          <ul className="font-manrope mt-4 flex flex-wrap gap-x-5 gap-y-2 text-xs text-neutral-500">
             <li><Link to="/terms-and-conditions" className="hover:text-white">Terms &amp; Conditions</Link></li>
             <li><Link to="/fair-usage-policy" className="hover:text-white">Fair Usage Policy</Link></li>
           </ul>

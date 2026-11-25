@@ -1,4 +1,7 @@
+import { useState } from 'react'
 import { EllipsisVertical } from 'lucide-react'
+import BalanceDetailsModal from './BalanceDetailsModal'
+import type { Balance } from '../../../../../types'
 import type { SimCard } from '../dashboardTypes'
 
 interface BalancesPanelProps {
@@ -12,19 +15,29 @@ interface Tile {
   icon: string
   accent: string
   filled?: boolean
+  balance?: Balance
 }
 
-const balanceValue = (sim: SimCard, grouping: string, code: string) =>
-  sim.balances?.find((b) => b.definitionCode === code || b.grouping === grouping)?.formattedParts?.value || null
+const findBalance = (sim: SimCard, grouping: string, code: string) =>
+  sim.balances?.find((b) => b.definitionCode === code || b.grouping === grouping)
+
+const balanceValue = (balance?: Balance) => balance?.formattedParts?.value || null
 
 export default function BalancesPanel({ sim, onBuy }: BalancesPanelProps) {
+  const [openLabel, setOpenLabel] = useState<string | null>(null)
+  const airtime = findBalance(sim, 'gpa', 'GPA_CREDIT')
+  const data = findBalance(sim, 'data', 'DATA')
+  const sms = findBalance(sim, 'sms', 'SMS')
+  const voice = findBalance(sim, 'voice', 'VOICE')
+  const whatsapp = findBalance(sim, 'whatsapp', 'WHATSAPP')
   const tiles: Tile[] = [
-    { label: 'Airtime', icon: 'plan_lime.svg', value: balanceValue(sim, 'gpa', 'GPA_CREDIT') ?? sim.plan.airtime, accent: '#BEFF6B', filled: true },
-    { label: 'Mobile data', icon: 'plan_data.svg', value: balanceValue(sim, 'data', 'DATA') ?? sim.plan.mobileData, accent: '#FDDA36' },
-    { label: 'SMS', icon: 'plan_sms.svg', value: balanceValue(sim, 'sms', 'SMS') ?? sim.plan.messaging, accent: '#629BFC' },
-    { label: 'Voice minutes', icon: 'plan_phone.svg', value: balanceValue(sim, 'voice', 'VOICE') ?? sim.plan.phone, accent: '#F5A3D8' },
-    { label: 'WhatsApp', icon: 'whatsapp_icon_small.svg', value: balanceValue(sim, 'whatsapp', 'WHATSAPP') ?? '0GB', accent: '#B79CFF' },
+    { label: 'Airtime', icon: 'plan_lime.svg', value: balanceValue(airtime) ?? sim.plan.airtime, accent: '#BEFF6B', filled: true, balance: airtime },
+    { label: 'Mobile data', icon: 'plan_data.svg', value: balanceValue(data) ?? sim.plan.mobileData, accent: '#FDDA36', balance: data },
+    { label: 'SMS', icon: 'plan_sms.svg', value: balanceValue(sms) ?? sim.plan.messaging, accent: '#629BFC', balance: sms },
+    { label: 'Voice minutes', icon: 'plan_phone.svg', value: balanceValue(voice) ?? sim.plan.phone, accent: '#F5A3D8', balance: voice },
+    { label: 'WhatsApp', icon: 'whatsapp_icon_small.svg', value: balanceValue(whatsapp) ?? '0GB', accent: '#B79CFF', balance: whatsapp },
   ]
+  const openTile = tiles.find((t) => t.label === openLabel)
 
   return (
     <section aria-labelledby="balances-heading" className="rounded-xl bg-[#2e2d33] p-4 md:p-5">
@@ -34,7 +47,7 @@ export default function BalancesPanel({ sim, onBuy }: BalancesPanelProps) {
         {tiles.map((t) => (
           <li
             key={t.label}
-            className="rounded-lg border px-3 py-2"
+            className="min-w-0 rounded-lg border px-3 py-2 last:col-span-2 md:last:col-span-1"
             style={
               t.filled
                 ? { backgroundColor: t.accent, borderColor: t.accent, color: '#17171a' }
@@ -43,20 +56,40 @@ export default function BalancesPanel({ sim, onBuy }: BalancesPanelProps) {
           >
             <div className="flex items-start justify-between">
               <span className="font-manrope text-sm">{t.label}</span>
-              <EllipsisVertical className="-mr-1 size-4 shrink-0 opacity-80" aria-hidden />
+              <button
+                type="button"
+                aria-label={`${t.label} details`}
+                aria-haspopup="dialog"
+                onClick={() => setOpenLabel(t.label)}
+                className="-mr-2 -mt-1.5 rounded p-1.5 opacity-80 transition-opacity hover:opacity-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-current"
+              >
+                <EllipsisVertical className="size-4 shrink-0" aria-hidden />
+              </button>
             </div>
-            <div className="mt-1 flex items-center gap-2">
-              <img src={`${import.meta.env.BASE_URL}images/${t.icon}`} alt="" className="size-7 shrink-0" />
-              <span className="font-manrope text-2xl font-bold leading-tight">{t.value}</span>
+            <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
+              <img src={`${import.meta.env.BASE_URL}images/${t.icon}`} alt="" className="size-6 shrink-0 sm:size-7" />
+              <span className="font-manrope min-w-0 break-words text-xl font-bold leading-tight sm:text-2xl">{t.value}</span>
             </div>
           </li>
         ))}
       </ul>
 
+      {openTile && (
+        <BalanceDetailsModal
+          open
+          onClose={() => setOpenLabel(null)}
+          label={openTile.label}
+          icon={openTile.icon}
+          accent={openTile.accent}
+          value={openTile.value}
+          balance={openTile.balance}
+        />
+      )}
+
       <button
         type="button"
         onClick={onBuy}
-        className="font-manrope mt-4 rounded-lg bg-white px-5 py-2 text-xs font-bold text-neutral-900 hover:bg-neutral-200"
+        className="font-manrope mt-4 w-full rounded-lg bg-white px-5 py-2.5 text-xs font-bold text-neutral-900 hover:bg-neutral-200 sm:w-auto sm:py-2"
       >
         Buy
       </button>

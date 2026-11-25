@@ -242,7 +242,7 @@ function Dashboard() {
           } : undefined}
         />
       )}
-      <main className="mx-auto mt-10 max-w-[calc(72rem+2rem)] space-y-7 px-4 md:max-w-[calc(72rem+3rem)] md:px-6">
+      <main className="mx-auto mt-6 max-w-[calc(72rem+2rem)] space-y-7 px-4 sm:mt-10 md:max-w-[calc(72rem+3rem)] md:px-6">
         {balancesLoading ? (
           <div className="space-y-5" aria-busy="true">
             <div className="h-14 animate-pulse rounded-xl bg-[#2e2d33]" />
@@ -260,7 +260,7 @@ function Dashboard() {
             {(activatingSim === currentSim.phoneNumber || canActivate[currentSim.phoneNumber || currentSim.id]) && (
               <section
                 role="status"
-                className="font-manrope flex items-center justify-between gap-4 rounded-xl bg-[#2e2d33] px-4 py-3 text-white"
+                className="font-manrope flex flex-col items-start justify-between gap-3 rounded-xl bg-[#2e2d33] px-4 py-3 text-white sm:flex-row sm:items-center sm:gap-4"
               >
                 <span>
                   {activatingSim === currentSim.phoneNumber
@@ -271,7 +271,7 @@ function Dashboard() {
                   type="button"
                   onClick={() => handleActivate(currentSim)}
                   disabled={activatingSim === currentSim.phoneNumber}
-                  className="rounded-lg bg-[#BEFF6B] px-4 py-2 text-xs font-bold text-neutral-900 hover:bg-[#ABFF63] disabled:opacity-60"
+                  className="rounded-lg bg-[#BEFF6B] px-4 py-2.5 text-xs font-bold text-neutral-900 hover:bg-[#ABFF63] disabled:opacity-60 sm:py-2"
                 >
                   Activate
                 </button>
@@ -283,13 +283,13 @@ function Dashboard() {
               onBuy={() => { setModalSim(currentSim); setModalOpen(true); }}
             />
 
-            <section className="font-manrope flex items-center justify-between gap-4 rounded-xl bg-[#2e2d33] px-4 py-3 text-white">
+            <section className="font-manrope flex flex-col items-start justify-between gap-3 rounded-xl bg-[#2e2d33] px-4 py-3 text-white sm:flex-row sm:items-center sm:gap-4">
               <span>{portingInProgressMsisdns[currentSim.phoneNumber] ? 'Your number port is in progress' : 'Keep your phone number and skip the drama'}</span>
               <button
                 type="button"
                 onClick={() => setPortNumberModalOpen(true)}
                 disabled={!!portingInProgressMsisdns[currentSim.phoneNumber]}
-                className="shrink-0 rounded-lg bg-[#BEFF6B] px-4 py-2 text-xs font-bold text-neutral-900 hover:bg-[#ABFF63] disabled:opacity-60"
+                className="shrink-0 rounded-lg bg-[#BEFF6B] px-4 py-2.5 text-xs font-bold text-neutral-900 hover:bg-[#ABFF63] disabled:opacity-60 sm:py-2"
               >
                 Port my number
               </button>

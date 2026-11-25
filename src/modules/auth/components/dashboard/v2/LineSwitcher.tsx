@@ -42,11 +42,11 @@ export default function LineSwitcher({ sims, currentIndex, onSelect }: LineSwitc
         if (e.key === 'Escape' && open) close()
       }}
     >
-      <div className="flex items-center justify-between rounded-xl bg-[#2e2d33] px-4 py-3">
-        <div className="font-manrope flex items-center gap-2 text-white">
-          <Smartphone className="size-4 text-white/80" aria-hidden />
-          <span>{current ? formatMsisdnForDisplay(current.phoneNumber) : '—'}</span>
-          {current?.name && <span className="text-sm text-neutral-400">· {current.name}</span>}
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-xl bg-[#2e2d33] px-4 py-3">
+        <div className="font-manrope flex min-w-0 items-center gap-2 text-white">
+          <Smartphone className="size-4 shrink-0 text-white/80" aria-hidden />
+          <span className="shrink-0">{current ? formatMsisdnForDisplay(current.phoneNumber) : '—'}</span>
+          {current?.name && <span className="truncate text-sm text-neutral-400">· {current.name}</span>}
         </div>
         <button
           type="button"
@@ -54,7 +54,7 @@ export default function LineSwitcher({ sims, currentIndex, onSelect }: LineSwitc
           aria-expanded={open}
           onClick={() => (open ? close() : setOpen(true))}
           disabled={sims.length < 2}
-          className="font-manrope rounded-lg bg-white px-4 py-2 text-xs font-bold text-neutral-900 hover:bg-neutral-200 disabled:opacity-60"
+          className="font-manrope shrink-0 rounded-lg bg-white px-4 py-2.5 text-xs font-bold text-neutral-900 hover:bg-neutral-200 disabled:opacity-60 sm:py-2"
         >
           Manage lines
         </button>

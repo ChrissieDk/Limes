@@ -75,9 +75,15 @@ async function createSession(): Promise<string> {
   return sessionToken
 }
 
-export function ensureSignupSession(): Promise<string> {
+/** The current session token if there is a valid one. Unlike `ensureSignupSession` it never creates one. */
+export function getStoredSignupSession(): string | null {
   const stored = readStored()
-  if (stored && stored.expiresAt - EXPIRY_MARGIN_MS > Date.now()) return Promise.resolve(stored.token)
+  return stored && stored.expiresAt - EXPIRY_MARGIN_MS > Date.now() ? stored.token : null
+}
+
+export function ensureSignupSession(): Promise<string> {
+  const token = getStoredSignupSession()
+  if (token) return Promise.resolve(token)
 
   inflight ??= createSession().finally(() => {
     inflight = null

@@ -1,28 +1,70 @@
 /**
- * STUB: pre-login RICA document upload.
+ * Pre-login RICA document upload.
  *
- * The real `/rica/upload/id` and `/rica/upload/poa` endpoints need an authenticated user,
- * and no unauthenticated version exists yet. This validates the file with the same rules the
- * real flow will use and resolves locally; nothing leaves the browser.
- *
- * Test hook: a file whose name contains "fail" is rejected like a server error.
+ * `PUT /public/signup-sessions/current/documents/{id|poa}` under a guest signup session, one
+ * `file` field. The server takes PDF, JPEG or PNG up to 5MB, virus-scans every file and keeps it
+ * in private storage. Identity documents are never logged or written to browser storage.
  */
-import { validateDocumentFile } from '../documentValidation'
+import axios from 'axios'
+import { publicApiClient } from '../../../config/publicApi'
+import { withSignupSession } from '../../auth/flow/signupSession'
+import { TurnstileError } from '../../auth/flow/turnstile'
+import { MAX_DOCUMENT_BYTES, validateDocumentFile } from '../documentValidation'
 
 export type RicaDocumentKind = 'poa' | 'id'
 
 export type RicaUploadOutcome = { ok: true } | { ok: false; message: string }
 
-const STUB_DELAY_MS = 800
+const MAX_MB = MAX_DOCUMENT_BYTES / (1024 * 1024)
 
-export async function uploadRicaDocumentPublic(_kind: RicaDocumentKind, file: File): Promise<RicaUploadOutcome> {
+export const RICA_UPLOAD_MESSAGES = {
+  FILE_TOO_LARGE: `This file is too large. The maximum size is ${MAX_MB}MB.`,
+  UNSUPPORTED_FILE_TYPE: 'Unsupported file type. Please upload a PDF, JPG or PNG.',
+  FILE_INFECTED:
+    'Our security scan flagged this file, so we could not accept it. Please upload a different copy of the document.',
+  SCANNER_UNAVAILABLE: 'Our file security check is temporarily unavailable. Please try again in a few minutes.',
+  RATE_LIMITED: 'Too many uploads in a short time. Please wait a few minutes and try again.',
+  VERIFICATION: "We couldn't complete the security check. Please refresh the page and try again.",
+  NETWORK: "We couldn't reach our servers. Please check your connection and try again.",
+  UNKNOWN: 'We couldn’t upload this file. Please try again.',
+}
+
+function describeUploadError(err: unknown): string {
+  if (err instanceof TurnstileError) return RICA_UPLOAD_MESSAGES.VERIFICATION
+  if (axios.isAxiosError(err)) {
+    if (!err.response) return RICA_UPLOAD_MESSAGES.NETWORK
+    switch (err.response.status) {
+      case 413:
+        return RICA_UPLOAD_MESSAGES.FILE_TOO_LARGE
+      case 415:
+        return RICA_UPLOAD_MESSAGES.UNSUPPORTED_FILE_TYPE
+      case 422:
+        return RICA_UPLOAD_MESSAGES.FILE_INFECTED
+      case 429:
+        return RICA_UPLOAD_MESSAGES.RATE_LIMITED
+      case 503:
+        return RICA_UPLOAD_MESSAGES.SCANNER_UNAVAILABLE
+    }
+  }
+  return RICA_UPLOAD_MESSAGES.UNKNOWN
+}
+
+export async function uploadRicaDocumentPublic(kind: RicaDocumentKind, file: File): Promise<RicaUploadOutcome> {
+  // Same rules as the server, so an obviously bad file doesn't cost an upload or a scan.
   const validation = validateDocumentFile(file)
   if (!validation.ok) return validation
 
-  await new Promise((resolve) => setTimeout(resolve, STUB_DELAY_MS))
+  const body = new FormData()
+  body.append('file', file)
 
-  if (/fail/i.test(file.name)) {
-    return { ok: false, message: 'We couldn’t upload this file. Please try again.' }
+  try {
+    await withSignupSession((headers) =>
+      publicApiClient.put(`/public/signup-sessions/current/documents/${kind}`, body, {
+        headers: { ...headers, 'Content-Type': 'multipart/form-data' },
+      }),
+    )
+    return { ok: true }
+  } catch (err) {
+    return { ok: false, message: describeUploadError(err) }
   }
-  return { ok: true }
 }

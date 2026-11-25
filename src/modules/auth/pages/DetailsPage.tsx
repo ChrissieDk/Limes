@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
@@ -8,6 +8,7 @@ import TextField from '../components/TextField'
 import SelectField from '../components/SelectField'
 import { usePackageSelectionStore } from '../flow/packageSelectionStore'
 import { getDetailsDraft, saveDetailsDraft } from '../flow/detailsDraftStore'
+import { describeSignupError, saveSignupDetails } from '../flow/signupApi'
 import {
   COUNTRY_OPTIONS,
   ID_TYPE_OPTIONS,
@@ -41,6 +42,8 @@ const emptyValues: PreLoginDetailsInput = {
 export default function DetailsPage() {
   const navigate = useNavigate()
   const { selection } = usePackageSelectionStore()
+  const [submitting, setSubmitting] = useState(false)
+  const [submitError, setSubmitError] = useState<string | null>(null)
 
   const {
     register,
@@ -62,9 +65,19 @@ export default function DetailsPage() {
     return <Navigate to="/subscriptions" replace />
   }
 
-  const onSubmit = (values: PreLoginDetailsValues) => {
+  const onSubmit = async (values: PreLoginDetailsValues) => {
+    if (submitting) return
     saveDetailsDraft(values)
-    navigate(DETAILS_NEXT_STEP_PATH)
+    setSubmitting(true)
+    setSubmitError(null)
+    try {
+      await saveSignupDetails(values)
+      navigate(DETAILS_NEXT_STEP_PATH)
+    } catch (err) {
+      setSubmitError(describeSignupError(err))
+    } finally {
+      setSubmitting(false)
+    }
   }
 
   return (
@@ -185,6 +198,12 @@ export default function DetailsPage() {
             />
           </div>
 
+          {submitError && (
+            <p role="alert" className="font-manrope mt-6 text-center text-sm text-red-400">
+              {submitError}
+            </p>
+          )}
+
           <div className="mt-8 flex items-center justify-center gap-3">
             <Link
               to={DETAILS_BACK_PATH}
@@ -194,7 +213,8 @@ export default function DetailsPage() {
             </Link>
             <button
               type="submit"
-              className="inline-flex h-10 items-center justify-center rounded-lg bg-[#ABFF63] px-5 font-manrope text-sm font-bold text-black transition-colors hover:bg-[#99FF4D] focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
+              disabled={submitting}
+              className="inline-flex h-10 items-center justify-center rounded-lg bg-[#ABFF63] px-5 font-manrope text-sm font-bold text-black transition-colors hover:bg-[#99FF4D] focus:outline-none focus-visible:ring-2 focus-visible:ring-white disabled:cursor-not-allowed disabled:opacity-50"
             >
               Continue
             </button>

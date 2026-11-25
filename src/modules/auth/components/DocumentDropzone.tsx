@@ -10,6 +10,7 @@ type Props = {
   noun: string
   icon: string
   status: DropzoneStatus
+  /** Shown on success; without it the file was uploaded earlier and its name isn't known. */
   fileName?: string
   errorMessage?: string
   onFileSelect: (file: File) => void
@@ -80,7 +81,7 @@ export default function DocumentDropzone({ label, noun, icon, status, fileName, 
           <div className="flex flex-col items-center">
             <img src={successIcon} alt="" aria-hidden="true" className="size-11 select-none object-contain" />
             <p className="font-manrope mt-4 text-xl font-semibold text-white">File successfully uploaded</p>
-            <p className="font-manrope mt-1 text-sm break-all text-white">{fileName}</p>
+            <p className="font-manrope mt-1 text-sm break-all text-white">{fileName ?? 'Uploaded earlier'}</p>
             <p className="font-manrope mt-3 text-xs text-neutral-400">Click to replace this file</p>
           </div>
         ) : (
@@ -89,7 +90,7 @@ export default function DocumentDropzone({ label, noun, icon, status, fileName, 
             <p className="font-manrope mt-4 text-xl font-semibold text-white">
               {dragging ? `Drop your ${noun} here` : `Click to upload or drag and drop your ${noun}`}
             </p>
-            <p className="font-manrope mt-1.5 text-xs text-white">PDF, JPG, PNG (Max 10MB)</p>
+            <p className="font-manrope mt-1.5 text-xs text-white">PDF, JPG, PNG (Max 5MB)</p>
             {status === 'error' && errorMessage && (
               <p
                 id={errorId}

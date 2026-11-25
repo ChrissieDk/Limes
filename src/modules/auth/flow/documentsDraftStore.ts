@@ -1,11 +1,11 @@
 import type { RicaDocumentKind } from '../../rica/stubs/publicRicaUpload'
 
 /**
- * In-memory holder for the RICA documents chosen before login.
+ * In-memory record of the RICA documents uploaded before login.
  *
- * Identity documents are sensitive, so they are never written to browser storage. The File is
- * kept in memory so the real upload can run once the customer is authenticated; a page reload
- * clears it and the customer is asked to upload again.
+ * Identity documents are sensitive, so they are never written to browser storage. Each File is
+ * kept in memory only so the documents page can show what was uploaded when the customer comes
+ * back to it; a page reload clears it and the customer is asked to upload again.
  */
 export type UploadedDocuments = Partial<Record<RicaDocumentKind, File>>
 

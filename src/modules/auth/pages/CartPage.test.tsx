@@ -5,11 +5,28 @@ import { createMemoryRouter, RouterProvider } from 'react-router'
 import CartPage from './CartPage'
 import { clearPackageSelection, savePackageSelection } from '../flow/packageSelectionStore'
 import { clearCustomPlan, saveCustomPlan } from '../flow/customPlanStore'
+import { saveSignupDraft, type SignupDraftQuote } from '../flow/signupApi'
+import { clearQuote } from '../flow/signupQuoteStore'
 
 const mockAuth = vi.hoisted(() => ({ user: null as { uid: string } | null }))
 vi.mock('../hooks/useAuthState', () => ({ useAuthState: () => ({ ready: true, user: mockAuth.user }) }))
 vi.mock('../components/Navbar', () => ({ default: () => <nav /> }))
 vi.mock('../components/Footer', () => ({ default: () => <footer /> }))
+vi.mock('../flow/signupApi', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../flow/signupApi')>()),
+  saveSignupDraft: vi.fn(),
+}))
+
+const draft = vi.mocked(saveSignupDraft)
+const serverQuote: SignupDraftQuote = {
+  planId: 'limes130',
+  sim: { type: 'physical', iccid: null, deliveryAddress: null },
+  planPriceCents: 10500,
+  simPriceCents: 3000,
+  deliveryFeeCents: 7000,
+  discountPercent: 10,
+  totalCents: 19450,
+}
 
 function renderCart() {
   const router = createMemoryRouter(
@@ -31,6 +48,9 @@ describe('CartPage', () => {
     clearPackageSelection()
     mockAuth.user = null
     clearCustomPlan()
+    clearQuote()
+    // Default: the server can't quote (e.g. plan not seeded yet), so the cart keeps its local prices.
+    draft.mockReset().mockRejectedValue(new Error('not available'))
   })
 
   it('redirects to /subscriptions when the cart is empty', async () => {
@@ -103,5 +123,30 @@ describe('CartPage', () => {
     savePackageSelection({ planId: 'custom', simOption: 'esim', inCart: true })
     renderCart()
     expect(await screen.findByText('All subscriptions')).toBeInTheDocument()
+  })
+
+  it('shows the server quote for guests once the draft is saved', async () => {
+    draft.mockResolvedValue(serverQuote)
+    savePackageSelection({ planId: 'limes130', simOption: 'physical', inCart: true })
+    renderCart()
+    expect(await screen.findByTestId('due-today')).toHaveTextContent('R194.50')
+    expect(screen.getByTestId('monthly-total')).toHaveTextContent('R105')
+    expect(draft).toHaveBeenCalledWith({ planId: 'limes130', simOption: 'physical', iccid: undefined })
+  })
+
+  it('does not save a guest draft for signed-in customers', async () => {
+    mockAuth.user = { uid: 'u1' }
+    savePackageSelection({ planId: 'limes130', simOption: 'physical', inCart: true })
+    renderCart()
+    expect(await screen.findByTestId('due-today')).toHaveTextContent('R193')
+    expect(draft).not.toHaveBeenCalled()
+  })
+
+  it('does not save a draft for a built plan, which the server has no plan for', async () => {
+    saveCustomPlan({ airtime: 30, data: 100, sms: 10, voice: 10, whatsapp: 0 })
+    savePackageSelection({ planId: 'custom', simOption: 'esim', inCart: true })
+    renderCart()
+    expect(await screen.findByText('Your own plan')).toBeInTheDocument()
+    expect(draft).not.toHaveBeenCalled()
   })
 })

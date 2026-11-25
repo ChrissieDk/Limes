@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { buildCartTotals } from './cartPricing'
+import { applyQuote, buildCartTotals } from './cartPricing'
 import type { PublicPlan } from '../../catalog/stubs/publicPlans'
 
 const plan: PublicPlan = {
@@ -28,5 +28,29 @@ describe('buildCartTotals', () => {
     expect(totals.discountCents).toBe(990)
     expect(totals.dueTodayCents).toBe(19300 - 990)
     expect(totals.monthlyCents).toBe(9900)
+  })
+})
+
+describe('applyQuote', () => {
+  it('replaces local amounts with the server quote and keeps the SIM wording', () => {
+    const local = buildCartTotals(plan, 'physical')
+    const totals = applyQuote(local, {
+      planId: 'limes130',
+      sim: { type: 'physical', iccid: null, deliveryAddress: null },
+      planPriceCents: 10500,
+      simPriceCents: 3000,
+      deliveryFeeCents: 7000,
+      discountPercent: 10,
+      totalCents: 19450,
+    })
+    expect(totals).toMatchObject({
+      planCents: 10500,
+      deliveryCents: 7000,
+      discountPercent: 10,
+      discountCents: 1050,
+      dueTodayCents: 19450,
+      monthlyCents: 10500,
+    })
+    expect(totals.sim).toEqual({ ...local.sim, priceCents: 3000 })
   })
 })

@@ -1,6 +1,7 @@
 import { SHIPPING_COST_CENTS, SIM_CARD_COST_CENTS } from '../../../constants/shipping'
 import type { PublicPlan } from '../../catalog/stubs/publicPlans'
 import type { SimOption } from './packageSelectionStore'
+import type { SignupDraftQuote } from './signupApi'
 
 export interface CartSimLine {
   title: string
@@ -51,5 +52,19 @@ export function buildCartTotals(plan: PublicPlan, simOption: SimOption): CartTot
     discountCents,
     dueTodayCents: plan.priceCents + sim.priceCents + deliveryCents - discountCents,
     monthlyCents: plan.priceCents,
+  }
+}
+
+/** Replaces the locally estimated amounts with the server's quote; the SIM wording is kept. */
+export function applyQuote(totals: CartTotals, quote: SignupDraftQuote): CartTotals {
+  return {
+    ...totals,
+    planCents: quote.planPriceCents,
+    sim: { ...totals.sim, priceCents: quote.simPriceCents },
+    deliveryCents: quote.deliveryFeeCents,
+    discountPercent: quote.discountPercent,
+    discountCents: quote.planPriceCents + quote.simPriceCents + quote.deliveryFeeCents - quote.totalCents,
+    dueTodayCents: quote.totalCents,
+    monthlyCents: quote.planPriceCents,
   }
 }
