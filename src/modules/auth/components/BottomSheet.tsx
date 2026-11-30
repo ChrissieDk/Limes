@@ -56,7 +56,7 @@ export default function BottomSheet({ open, labelledBy, onClose, initialFocusRef
         role="dialog"
         aria-modal="true"
         aria-labelledby={labelledBy}
-        className="w-full max-w-6xl rounded-t-xl border-x border-t border-[#ABFF63] bg-[#302F35] px-6 py-6 sm:px-5"
+        className="w-full max-w-[1280px] rounded-t-xl border-x border-t border-[#ABFF63] bg-[#302F35] px-6 py-6 sm:px-5"
       >
         {children}
       </div>

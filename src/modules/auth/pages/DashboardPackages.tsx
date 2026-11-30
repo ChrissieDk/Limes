@@ -70,7 +70,7 @@ function BackButton({ onClick, label = 'Back' }: { onClick: () => void; label?: 
   return (
     <button
       onClick={onClick}
-      className="mb-6 px-4 py-2 rounded-lg bg-neutral-800 text-white font-semibold hover:bg-neutral-700 transition-colors flex items-center gap-2"
+      className="mb-6 px-4 py-2 rounded-lg bg-neutral-800 text-white font-bold hover:bg-neutral-700 transition-colors flex items-center gap-2"
     >
       <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
@@ -127,7 +127,7 @@ function PageHeader({
 
   return (
     <>
-      <h2 className="mt-3 text-center font-grotesque font-extrabold text-white text-4xl sm:text-[40px] md:text-[48px] leading-[1.05]">
+      <h2 className="mt-3 text-center font-manrope font-extrabold text-white text-4xl sm:text-[40px] md:text-[48px] leading-[1.05]">
         {title}
       </h2>
       <p className="font-manrope mt-2 text-center text-neutral-400">{subtitle}</p>
@@ -175,9 +175,9 @@ export default function DashboardPackages() {
   return (
     <div className="min-h-screen bg-neutral-900">
       <DashboardNav />
-      <main className="px-4 sm:px-6 pb-6 max-w-6xl mx-auto">
+      <main className="px-4 sm:px-6 pb-6 max-w-[1280px] mx-auto">
         <section className="relative bg-neutral-900">
-          <div className="mx-auto max-w-5xl px-2 sm:px-6 lg:px-8 pt-6 sm:pt-10">
+          <div className="mx-auto max-w-[1280px] px-2 sm:px-6 lg:px-8 pt-6 sm:pt-10">
             <div className="max-w-4xl mx-auto w-full">
               <PackageFlowBreadcrumbs
                 state={{
@@ -195,7 +195,7 @@ export default function DashboardPackages() {
               />
             </div>
           </div>
-          <div className="mx-auto max-w-6xl px-2 sm:px-6 pt-4 sm:pt-6">
+          <div className="mx-auto max-w-[1280px] px-2 sm:px-6 pt-4 sm:pt-6">
             <div className="font-manrope flex items-center justify-center text-sm text-neutral-400">
               <span className="size-1.5 rounded-full bg-purple-400 mr-2" /> Subscriptions
             </div>
@@ -210,7 +210,7 @@ export default function DashboardPackages() {
           </div>
 
           <div className="mt-6">
-            <div className="mx-auto max-w-5xl px-2 sm:px-6 lg:px-8 py-6 sm:py-10">
+            <div className="mx-auto max-w-[1280px] px-2 sm:px-6 lg:px-8 py-6 sm:py-10">
               {/* Step 1: Package Type */}
               {!packageType && (
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-4 max-w-4xl mx-auto">
@@ -221,7 +221,7 @@ export default function DashboardPackages() {
                     <div className="mb-4">
                       <img src={`${import.meta.env.BASE_URL}images/house.png`} alt="" aria-hidden="true" className="h-11 w-11 select-none" />
                     </div>
-                    <h3 className="font-grotesque text-neutral-900 font-bold text-[30px] md:text-[34px] leading-[1.05]">Subscription</h3>
+                    <h3 className="font-manrope text-neutral-900 font-bold text-[30px] md:text-[34px] leading-[1.05]">Subscription</h3>
                     <p className="font-manrope mt-1.5 text-neutral-900/80 text-base md:text-lg">Long-term subscriptions with SIM delivery.</p>
                     <div className="mt-3 text-neutral-900 font-semibold inline-flex items-center gap-2">
                       <span>I want a Subscription</span>
@@ -236,7 +236,7 @@ export default function DashboardPackages() {
                     <div className="mb-4">
                       <img src={`${import.meta.env.BASE_URL}images/zblock.png`} alt="" aria-hidden="true" className="h-11 w-11 select-none" />
                     </div>
-                    <h3 className="font-grotesque text-neutral-900 font-bold text-[30px] md:text-[34px] leading-[1.05]">Prepaid</h3>
+                    <h3 className="font-manrope text-neutral-900 font-bold text-[30px] md:text-[34px] leading-[1.05]">Prepaid</h3>
                     <p className="font-manrope mt-1.5 text-neutral-900/80 text-base md:text-lg">Pay-as-you-go options.</p>
                     <div className="mt-3 text-neutral-900 font-semibold inline-flex items-center gap-2">
                       <span>I want Prepaid</span>
@@ -258,7 +258,7 @@ export default function DashboardPackages() {
                       <div className="mb-4">
                         <img src={`${import.meta.env.BASE_URL}images/house.png`} alt="" aria-hidden="true" className="h-11 w-11 select-none" />
                       </div>
-                      <h3 className="font-grotesque text-neutral-900 font-bold text-[30px] md:text-[34px] leading-[1.05]">Build your own</h3>
+                      <h3 className="font-manrope text-neutral-900 font-bold text-[30px] md:text-[34px] leading-[1.05]">Build your own</h3>
                       <p className="font-manrope mt-1.5 text-neutral-900 text-base md:text-lg inline-flex items-center gap-2">
                         <span>Customise your perfect subscription</span>
                         <span aria-hidden="true">→</span>
@@ -272,7 +272,7 @@ export default function DashboardPackages() {
                       <div className="mb-4">
                         <img src={`${import.meta.env.BASE_URL}images/zblock.png`} alt="" aria-hidden="true" className="h-11 w-11 select-none" />
                       </div>
-                      <h3 className="font-grotesque text-neutral-900 font-bold text-[30px] md:text-[34px] leading-[1.05]">Combo subscriptions</h3>
+                      <h3 className="font-manrope text-neutral-900 font-bold text-[30px] md:text-[34px] leading-[1.05]">Combo subscriptions</h3>
                       <p className="font-manrope mt-1.5 text-neutral-900 text-base md:text-lg inline-flex items-center gap-2">
                         <span>Choose from our subscriptions</span>
                         <span aria-hidden="true">→</span>
@@ -296,7 +296,7 @@ export default function DashboardPackages() {
                         <div className="mb-4">
                           <img src={`${import.meta.env.BASE_URL}images/checkmark.png`} alt="" aria-hidden="true" className="h-11 w-11 select-none" />
                         </div>
-                        <h3 className="font-grotesque text-neutral-900 font-bold text-[30px] md:text-[34px] leading-[1.05]">I have a SIM</h3>
+                        <h3 className="font-manrope text-neutral-900 font-bold text-[30px] md:text-[34px] leading-[1.05]">I have a SIM</h3>
                         <p className="font-manrope mt-1.5 text-neutral-900/80 text-base md:text-lg">SIM card already in hand</p>
                         <div className="mt-3 text-neutral-900 font-semibold inline-flex items-center gap-2">
                           <span>Continue</span>
@@ -311,7 +311,7 @@ export default function DashboardPackages() {
                         <div className="mb-4">
                           <img src={`${import.meta.env.BASE_URL}images/plan_logo.png`} alt="" aria-hidden="true" className="h-11 w-11 select-none" />
                         </div>
-                        <h3 className="font-grotesque text-neutral-900 font-bold text-[30px] md:text-[34px] leading-[1.05]">I need a SIM</h3>
+                        <h3 className="font-manrope text-neutral-900 font-bold text-[30px] md:text-[34px] leading-[1.05]">I need a SIM</h3>
                         <p className="font-manrope mt-1.5 text-neutral-900/80 text-base md:text-lg">SIM will be delivered to you</p>
                         <div className="mt-3 text-neutral-900 font-semibold inline-flex items-center gap-2">
                           <span>Continue</span>
@@ -330,7 +330,7 @@ export default function DashboardPackages() {
                     <div className="flex items-center justify-center mb-4">
                       <img src={`${import.meta.env.BASE_URL}images/star.png`} alt="" className="h-10 w-10 select-none" />
                     </div>
-                    <h3 className="font-grotesque text-neutral-900 font-semibold text-[34px] md:text-[40px] mb-2 text-center leading-[1.05]">
+                    <h3 className="font-manrope text-neutral-900 font-semibold text-[34px] md:text-[40px] mb-2 text-center leading-[1.05]">
                       Enter your ICCID
                     </h3>
                     <p className="font-manrope text-neutral-900/80 text-base md:text-lg mb-7 text-center">
@@ -368,7 +368,7 @@ export default function DashboardPackages() {
 
               {/* Step 3: Bundle Categories (PREPAID) */}
               {packageType === 'prepaid' && !selectedBundleCategory && !showPackages && (loading || bundleCategories.length > 0) && (
-                <div className="max-w-7xl mx-auto">
+                <div className="max-w-[1280px] mx-auto">
                   <BackButton onClick={handleBackFromBundleCategories} />
                   {loading ? (
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4 max-w-5xl mx-auto">
@@ -387,10 +387,10 @@ export default function DashboardPackages() {
                             className={`group rounded-[24px] px-8 py-8 ${style.bg} ${style.hover} transition-all min-h-[200px] flex flex-col items-center justify-center text-center`}
                           >
                             <div className="mb-4 text-neutral-900">{style.icon}</div>
-                            <h3 className="font-grotesque text-neutral-900 font-bold text-[28px] md:text-[30px] leading-[1.05]">
+                            <h3 className="font-manrope text-neutral-900 font-bold text-[28px] md:text-[30px] leading-[1.05]">
                               {category.name}
                             </h3>
-                            <div className="font-manrope mt-3 inline-flex items-center justify-center rounded-full bg-black/35 text-white px-4 py-1.5 text-sm font-semibold">
+                            <div className="font-manrope mt-3 inline-flex items-center justify-center rounded-full bg-black/35 text-white px-4 py-1.5 text-sm font-bold">
                               {category.productCount} {category.productCount === 1 ? 'option' : 'options'}
                             </div>
                           </button>
@@ -408,7 +408,7 @@ export default function DashboardPackages() {
                     <BackButton onClick={handleBackFromPackages} label="Back to subscriptions" />
                     <button
                       onClick={handleReset}
-                      className="px-6 py-3 rounded-xl bg-neutral-700 text-white font-semibold hover:bg-neutral-600 transition-colors"
+                      className="px-6 py-3 rounded-xl bg-neutral-700 text-white font-bold hover:bg-neutral-600 transition-colors"
                     >
                       Start over
                     </button>
@@ -425,7 +425,7 @@ export default function DashboardPackages() {
                       <p className="text-red-400 text-lg mb-4">{error}</p>
                       <button
                         onClick={handleBackFromPackages}
-                        className="px-6 py-3 bg-lime-400 text-neutral-900 rounded-xl font-semibold hover:bg-lime-300 transition-colors"
+                        className="px-6 py-3 bg-lime-400 text-neutral-900 rounded-xl font-bold hover:bg-lime-300 transition-colors"
                       >
                         Go Back
                       </button>
@@ -439,17 +439,17 @@ export default function DashboardPackages() {
                             key={pkg.id}
                             className={`rounded-[28px] p-8 ${colorScheme.bg} shadow-[0_24px_70px_rgba(0,0,0,0.35)] transition-all group relative overflow-hidden min-h-[230px] flex flex-col`}
                           >
-                            <div className="font-grotesque text-neutral-900 font-bold text-[32px] md:text-[34px] leading-[1.05] tracking-tight">
+                            <div className="font-manrope text-neutral-900 font-bold text-[32px] md:text-[34px] leading-[1.05] tracking-tight">
                               {pkg.name}
                             </div>
                             <div className="mt-4 h-[2px] w-full bg-neutral-900/30" />
-                            <div className="font-grotesque mt-6 text-neutral-900 font-bold text-[44px] md:text-[48px] leading-none tracking-tight">
+                            <div className="font-manrope mt-6 text-neutral-900 font-bold text-[44px] md:text-[48px] leading-none tracking-tight">
                               R{pkg.price.toFixed(2)}
                             </div>
                             <div className="mt-6">
                               <button
                                 onClick={() => handleBuyNow(pkg)}
-                                className="inline-flex items-center justify-center h-10 px-6 rounded-[12px] bg-white text-neutral-900 text-sm font-semibold border border-neutral-900/50 hover:bg-neutral-50 transition-colors"
+                                className="inline-flex items-center justify-center h-10 px-6 rounded-[12px] bg-white text-neutral-900 text-sm font-bold border border-neutral-900/50 hover:bg-neutral-50 transition-colors"
                               >
                                 Buy now
                               </button>
@@ -478,7 +478,7 @@ export default function DashboardPackages() {
                     <BackButton onClick={handleBackFromComboBundles} />
                     <button
                       onClick={handleReset}
-                      className="px-6 py-3 rounded-xl bg-neutral-700 text-white font-semibold hover:bg-neutral-600 transition-colors"
+                      className="px-6 py-3 rounded-xl bg-neutral-700 text-white font-bold hover:bg-neutral-600 transition-colors"
                     >
                       Start over
                     </button>
@@ -495,7 +495,7 @@ export default function DashboardPackages() {
                       <p className="text-red-400 text-lg mb-4">{error}</p>
                       <button
                         onClick={handleBackFromComboBundles}
-                        className="px-6 py-3 bg-lime-400 text-neutral-900 rounded-xl font-semibold hover:bg-lime-300 transition-colors"
+                        className="px-6 py-3 bg-lime-400 text-neutral-900 rounded-xl font-bold hover:bg-lime-300 transition-colors"
                       >
                         Go Back
                       </button>

@@ -26,7 +26,7 @@ export default function DashboardNav() {
     <header className="sticky top-3 z-20 px-4 md:px-6">
       <nav
         aria-label="Dashboard"
-        className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-4 rounded-xl bg-[#2e2d33] px-3 py-3 text-white sm:px-4"
+        className="mx-auto flex max-w-[1280px] flex-wrap items-center justify-between gap-x-4 rounded-xl bg-[#2e2d33] px-3 py-3 text-white sm:px-4"
       >
         <Link to="/dashboard" className="min-w-0 flex-1 lg:flex-none">
           <img
@@ -50,7 +50,7 @@ export default function DashboardNav() {
                   aria-current={active ? 'page' : undefined}
                   onClick={() => setMenuOpen(false)}
                   style={active ? { backgroundColor: item.activeBg } : undefined}
-                  className={`font-manrope block whitespace-nowrap rounded-full px-4 py-2.5 font-medium transition-colors lg:px-3 lg:py-1.5 ${
+                  className={`font-manrope block whitespace-nowrap rounded-full px-4 py-2.5 font-semibold transition-colors lg:px-3 lg:py-1.5 ${
                     active ? 'text-neutral-900' : 'text-white hover:bg-white/10'
                   }`}
                 >

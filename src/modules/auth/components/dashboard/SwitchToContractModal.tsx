@@ -69,7 +69,7 @@ export function SwitchToContractModal({ open, onClose, msisdn, productId, onConf
       <div className="relative w-full max-w-lg mx-0 sm:mx-4 rounded-[28px] bg-white text-neutral-900 shadow-2xl animate-in fade-in zoom-in duration-200 overflow-hidden">
         <div className="flex items-start justify-between px-6 py-5 border-b border-neutral-200 bg-white">
           <div>
-            <div className="font-grotesque text-[22px] font-semibold leading-[1.1]">Switch to Subscription</div>
+            <div className="font-manrope text-[22px] font-semibold leading-[1.1]">Switch to Subscription</div>
             <div className="font-manrope text-sm text-neutral-500 mt-1">
               Upgrade your SIM from Prepaid to Subscription.
             </div>
@@ -94,7 +94,7 @@ export function SwitchToContractModal({ open, onClose, msisdn, productId, onConf
                 className="w-16 h-16"
               />
             </div>
-            <div className="font-grotesque text-[24px] font-semibold text-neutral-900">Upgrade in progress!</div>
+            <div className="font-manrope text-[24px] font-semibold text-neutral-900">Upgrade in progress!</div>
             <div className="font-manrope mt-3 text-sm text-neutral-600 leading-relaxed">
               Your SIM <span className="font-semibold">{msisdn}</span> is being upgraded to Subscription.
               <br />
@@ -105,7 +105,7 @@ export function SwitchToContractModal({ open, onClose, msisdn, productId, onConf
               <button
                 type="button"
                 onClick={handleDone}
-                className="inline-flex h-11 items-center justify-center rounded-2xl bg-[#ABFF63] px-12 text-sm font-semibold text-neutral-900 hover:brightness-95 active:scale-[0.99] transition"
+                className="inline-flex h-11 items-center justify-center rounded-2xl bg-[#ABFF63] px-12 text-sm font-bold text-neutral-900 hover:brightness-95 active:scale-[0.99] transition"
               >
                 Done
               </button>
@@ -139,7 +139,7 @@ export function SwitchToContractModal({ open, onClose, msisdn, productId, onConf
                 type="button"
                 onClick={handleConfirm}
                 disabled={!msisdn || !productId || isLoading}
-                className="inline-flex h-11 items-center justify-center gap-2 rounded-2xl bg-[#FDDA36] px-12 text-sm font-semibold text-neutral-900 hover:brightness-95 active:scale-[0.99] transition disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:brightness-100"
+                className="inline-flex h-11 items-center justify-center gap-2 rounded-2xl bg-[#FDDA36] px-12 text-sm font-bold text-neutral-900 hover:brightness-95 active:scale-[0.99] transition disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:brightness-100"
               >
                 {isLoading ? (
                   <>

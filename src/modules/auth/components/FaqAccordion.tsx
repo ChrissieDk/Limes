@@ -15,7 +15,7 @@ export default function FaqAccordion({ title, items, defaultOpen = 0 }: Props) {
 
   return (
     <div>
-      <h2 className="font-grotesque font-semibold text-white text-[28px] md:text-[32px] leading-[1.1]">
+      <h2 className="font-manrope font-semibold text-white text-[28px] md:text-[32px] leading-[1.1]">
         {title}
       </h2>
       <div className="mt-5 grid gap-3">
@@ -29,7 +29,7 @@ export default function FaqAccordion({ title, items, defaultOpen = 0 }: Props) {
                 onClick={() => setOpen(isOpen ? null : i)}
                 className="w-full flex items-start justify-between gap-4 text-left"
               >
-                <span className="font-grotesque font-semibold text-white text-[22px] leading-[1.1]">
+                <span className="font-manrope font-semibold text-white text-[22px] leading-[1.1]">
                   {item.question}
                 </span>
                 <ChevronUp

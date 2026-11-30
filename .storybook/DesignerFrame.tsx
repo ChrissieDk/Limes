@@ -30,7 +30,7 @@ export const withDesignerFrame: Decorator = (Story, context) => {
           <p className="font-manrope text-xs uppercase tracking-[0.16em] text-neutral-500">
             {context.title.replaceAll('/', ' / ')}
           </p>
-          <h1 className="mt-1 font-grotesque text-3xl font-bold tracking-tight">
+          <h1 className="mt-1 font-manrope text-3xl font-bold tracking-tight">
             {lastTitleSegment(context.title)}
           </h1>
           {subtitle ? (
@@ -38,7 +38,7 @@ export const withDesignerFrame: Decorator = (Story, context) => {
           ) : null}
           <div className="mt-5 border-t border-neutral-200 pt-4">
             <p className="font-manrope text-xs uppercase tracking-[0.16em] text-neutral-500">State</p>
-            <h2 className="mt-1 font-grotesque text-xl font-semibold">{context.name}</h2>
+            <h2 className="mt-1 font-manrope text-xl font-semibold">{context.name}</h2>
             {storyDescription ? (
               <p className="mt-1 max-w-2xl font-manrope text-sm leading-6 text-neutral-600">
                 {storyDescription}

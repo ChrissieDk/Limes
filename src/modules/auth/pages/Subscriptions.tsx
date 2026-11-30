@@ -158,9 +158,9 @@ function Subscriptions() {
     <div className="min-h-screen bg-neutral-900 text-white">
       <DashboardNav />
       
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 py-10">
+      <div className="max-w-[1280px] mx-auto px-4 sm:px-6 py-10">
         <div className="mb-10">
-          <h1 className="text-center font-grotesque font-semibold text-white text-5xl sm:text-6xl md:text-7xl leading-[1.02] tracking-tight">
+          <h1 className="text-center font-manrope font-semibold text-white text-5xl sm:text-6xl md:text-7xl leading-[1.02] tracking-tight">
             My subscriptions
           </h1>
           <p className="font-manrope mt-3 text-center text-neutral-400 text-sm">
@@ -196,7 +196,7 @@ function Subscriptions() {
             <div className="flex items-start">
               <AlertCircle className="w-5 h-5 text-red-500 mt-0.5 mr-3 flex-shrink-0" />
               <div>
-                <h3 className="font-grotesque text-white font-semibold mb-1">Error Loading Subscriptions</h3>
+                <h3 className="font-manrope text-white font-semibold mb-1">Error Loading Subscriptions</h3>
                 <p className="font-manrope text-neutral-400 text-sm">{error}</p>
               </div>
             </div>
@@ -209,7 +209,7 @@ function Subscriptions() {
             <div className="max-w-4xl mx-auto">
               <button
                 onClick={() => navigate('/dashboard')}
-                className="inline-flex items-center gap-2 rounded-xl bg-white/10 ring-1 ring-white/10 text-white px-5 h-11 text-sm font-semibold hover:bg-white/15 transition-colors"
+                className="inline-flex items-center gap-2 rounded-xl bg-white/10 ring-1 ring-white/10 text-white px-5 h-11 text-sm font-bold hover:bg-white/15 transition-colors"
               >
                 <ChevronLeft className="w-4 h-4" />
                 Back to Dashboard
@@ -225,7 +225,7 @@ function Subscriptions() {
                   className="h-10 w-10 select-none"
                 />
               </div>
-              <h3 className="text-white font-grotesque font-semibold text-2xl sm:text-3xl leading-[1.15] mb-2">
+              <h3 className="text-white font-manrope font-semibold text-2xl sm:text-3xl leading-[1.15] mb-2">
                 No active subscriptions
               </h3>
               <p className="font-manrope text-neutral-400 text-sm sm:text-base mb-8">
@@ -233,14 +233,14 @@ function Subscriptions() {
               </p>
               <button
                 onClick={() => navigate('/subscriptions')}
-                className="w-full inline-flex items-center justify-center rounded-2xl bg-[#ABFF63] text-neutral-900 h-12 text-sm font-semibold hover:brightness-95 transition"
+                className="w-full inline-flex items-center justify-center rounded-2xl bg-[#ABFF63] text-neutral-900 h-12 text-sm font-bold hover:brightness-95 transition"
               >
                 Browse subscriptions
               </button>
             </div>
 
             <div className="max-w-4xl mx-auto rounded-[28px] bg-transparent ring-1 ring-white/10 p-8">
-              <h3 className="text-white font-grotesque font-semibold text-xl mb-2">
+              <h3 className="text-white font-manrope font-semibold text-xl mb-2">
                 About your subscriptions
               </h3>
               <p className="font-manrope text-neutral-400 text-sm">
@@ -263,10 +263,10 @@ function Subscriptions() {
         {/* Active Subscriptions */}
         {!loading && !error && subscriptions.length > 0 && (
           <div className="space-y-6">
-            <div className="max-w-6xl mx-auto flex items-center justify-between gap-4">
+            <div className="max-w-[1280px] mx-auto flex items-center justify-between gap-4">
               <button
                 onClick={() => navigate('/dashboard')}
-                className="inline-flex items-center gap-2 rounded-xl bg-white/10 ring-1 ring-white/10 text-white px-5 h-11 text-sm font-semibold hover:bg-white/15 transition-colors"
+                className="inline-flex items-center gap-2 rounded-xl bg-white/10 ring-1 ring-white/10 text-white px-5 h-11 text-sm font-bold hover:bg-white/15 transition-colors"
               >
                 <ChevronLeft className="w-4 h-4" />
                 Back to Dashboard
@@ -295,14 +295,14 @@ function Subscriptions() {
             {/* Subscription Cards */}
             <div className="space-y-6">
               {filteredSubscriptions.map((sub) => (
-                <div key={sub.id} className="max-w-6xl mx-auto rounded-[28px] bg-transparent ring-1 ring-white/10 p-8">
+                <div key={sub.id} className="max-w-[1280px] mx-auto rounded-[28px] bg-transparent ring-1 ring-white/10 p-8">
                   <div className="flex items-start justify-between mb-6">
                     <div className="flex-1">
                       <div className="flex items-center mb-2">
-                        <h3 className="font-grotesque text-xl font-semibold text-white mr-3">
+                        <h3 className="font-manrope text-xl font-semibold text-white mr-3">
                           {getPlanName(sub)}
                         </h3>
-                        <span className={`px-3 py-1 rounded-full text-xs font-medium ${getStatusColor(sub.status)}`}>
+                        <span className={`px-3 py-1 rounded-full text-xs font-semibold ${getStatusColor(sub.status)}`}>
                           {sub.status}
                         </span>
                       </div>
@@ -320,7 +320,7 @@ function Subscriptions() {
                       <button
                         onClick={() => setShowCancelModal(sub.id)}
                         disabled={cancelling === sub.id}
-                        className="bg-white/10 ring-1 ring-white/10 text-white px-4 h-11 rounded-xl text-sm font-semibold hover:bg-white/15 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center"
+                        className="bg-white/10 ring-1 ring-white/10 text-white px-4 h-11 rounded-xl text-sm font-bold hover:bg-white/15 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center"
                       >
                         <XCircle className="w-4 h-4 mr-2" />
                         Cancel
@@ -334,7 +334,7 @@ function Subscriptions() {
                       <img src={`${import.meta.env.BASE_URL}images/plan_phone.svg`} alt="" className="w-8 h-8 flex-shrink-0" />
                       <div>
                         <p className="font-manrope text-neutral-400 text-sm mb-1">Phone Number</p>
-                        <p className="font-grotesque text-white font-semibold text-lg">{sub.msisdn}</p>
+                        <p className="font-manrope text-white font-semibold text-lg">{sub.msisdn}</p>
                       </div>
                     </div>
 
@@ -343,7 +343,7 @@ function Subscriptions() {
                       <img src={`${import.meta.env.BASE_URL}images/plan_lime.svg`} alt="" className="w-8 h-8 flex-shrink-0" />
                       <div>
                         <p className="font-manrope text-neutral-400 text-sm mb-1">Amount</p>
-                        <p className="font-grotesque text-white font-semibold text-lg">
+                        <p className="font-manrope text-white font-semibold text-lg">
                           R{sub.amountInRands.toFixed(2)}/mo
                         </p>
                       </div>
@@ -354,7 +354,7 @@ function Subscriptions() {
                       <img src={`${import.meta.env.BASE_URL}images/data_icon.svg`} alt="" className="w-8 h-8 flex-shrink-0" />
                       <div>
                         <p className="font-manrope text-neutral-400 text-sm mb-1">Auto-Renewal</p>
-                        <p className="font-grotesque text-white font-semibold">
+                        <p className="font-manrope text-white font-semibold">
                           {sub.cancelledAt ? 'Disabled' : 'Enabled'}
                         </p>
                       </div>
@@ -365,7 +365,7 @@ function Subscriptions() {
                       <img src={`${import.meta.env.BASE_URL}images/ticket_icon.svg`} alt="" className="w-8 h-8 flex-shrink-0" />
                       <div>
                         <p className="font-manrope text-neutral-400 text-sm mb-1">Next Payment</p>
-                        <p className="font-grotesque text-white font-semibold">
+                        <p className="font-manrope text-white font-semibold">
                           {sub.cancelledAt 
                             ? 'Cancelled' 
                             : formatDate(sub.nextPaymentDate)
@@ -390,11 +390,11 @@ function Subscriptions() {
               ))}
             </div>
 
-            <div className="max-w-6xl mx-auto rounded-[28px] bg-white/5 ring-1 ring-white/10 p-8">
+            <div className="max-w-[1280px] mx-auto rounded-[28px] bg-white/5 ring-1 ring-white/10 p-8">
               <div className="flex items-start">
                 <AlertCircle className="w-5 h-5 text-lime-400 mt-0.5 mr-3 flex-shrink-0" />
                 <div>
-                  <h3 className="font-grotesque text-white font-semibold mb-2">About Subscriptions</h3>
+                  <h3 className="font-manrope text-white font-semibold mb-2">About Subscriptions</h3>
                   <ul className="text-neutral-400 text-sm space-y-1">
                     <li>• Subscriptions renew automatically on the next payment date</li>
                     <li>• Cancelling a subscription will stop future charges but keep your access until the end of the current period</li>
@@ -417,7 +417,7 @@ function Subscriptions() {
                 <div className="mb-4 mx-auto w-16 h-16 bg-lime-400/10 rounded-full flex items-center justify-center">
                   <CheckCircle2 className="w-8 h-8 text-lime-400" />
                 </div>
-                <h3 className="font-grotesque text-xl font-bold text-white mb-2">Subscription Cancelled</h3>
+                <h3 className="font-manrope text-xl font-bold text-white mb-2">Subscription Cancelled</h3>
                 <p className="font-manrope text-neutral-400">
                   Your subscription has been successfully cancelled.
                 </p>
@@ -428,7 +428,7 @@ function Subscriptions() {
                   <div className="mb-4 mx-auto w-16 h-16 bg-yellow-400/10 rounded-full flex items-center justify-center">
                     <AlertCircle className="w-8 h-8 text-yellow-400" />
                   </div>
-                  <h3 className="font-grotesque text-xl font-bold text-white mb-2 text-center">Cancel Subscription?</h3>
+                  <h3 className="font-manrope text-xl font-bold text-white mb-2 text-center">Cancel Subscription?</h3>
                   <p className="font-manrope text-neutral-400 text-sm text-center">
                     {getPlanName(subToCancel)} • {subToCancel.msisdn}
                   </p>
@@ -438,7 +438,7 @@ function Subscriptions() {
                   <div className="flex items-start">
                     <CheckCircle2 className="w-5 h-5 text-lime-400 mt-0.5 mr-3 flex-shrink-0" />
                     <div>
-                      <p className="font-grotesque text-white font-semibold text-sm">Access Until Billing Date</p>
+                      <p className="font-manrope text-white font-semibold text-sm">Access Until Billing Date</p>
                       <p className="font-manrope text-neutral-400 text-sm">
                         You'll continue to have access until {formatDate(subToCancel.nextPaymentDate)}
                       </p>
@@ -447,7 +447,7 @@ function Subscriptions() {
                   <div className="flex items-start">
                     <CheckCircle2 className="w-5 h-5 text-lime-400 mt-0.5 mr-3 flex-shrink-0" />
                     <div>
-                      <p className="font-grotesque text-white font-semibold text-sm">No Future Charges</p>
+                      <p className="font-manrope text-white font-semibold text-sm">No Future Charges</p>
                       <p className="font-manrope text-neutral-400 text-sm">
                         You won't be charged after {formatDate(subToCancel.nextPaymentDate)}
                       </p>
@@ -456,7 +456,7 @@ function Subscriptions() {
                   <div className="flex items-start">
                     <CheckCircle2 className="w-5 h-5 text-lime-400 mt-0.5 mr-3 flex-shrink-0" />
                     <div>
-                      <p className="font-grotesque text-white font-semibold text-sm">Resubscribe Anytime</p>
+                      <p className="font-manrope text-white font-semibold text-sm">Resubscribe Anytime</p>
                       <p className="font-manrope text-neutral-400 text-sm">
                         You can choose a new subscription from our subscriptions page once this expires
                       </p>
@@ -480,14 +480,14 @@ function Subscriptions() {
                       setError(null);
                     }}
                     disabled={cancelling === showCancelModal}
-                    className="flex-1 bg-neutral-800 text-white px-4 py-3 rounded-lg font-semibold hover:bg-neutral-700 transition-colors disabled:opacity-50"
+                    className="flex-1 bg-neutral-800 text-white px-4 py-3 rounded-lg font-bold hover:bg-neutral-700 transition-colors disabled:opacity-50"
                   >
                     Keep Subscription
                   </button>
                   <button
                     onClick={() => handleCancelSubscription(subToCancel)}
                     disabled={cancelling === showCancelModal}
-                    className="flex-1 bg-red-600 text-white px-4 py-3 rounded-lg font-semibold hover:bg-red-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center"
+                    className="flex-1 bg-red-600 text-white px-4 py-3 rounded-lg font-bold hover:bg-red-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center"
                   >
                     {cancelling === showCancelModal ? (
                       <>

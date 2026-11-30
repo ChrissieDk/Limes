@@ -154,21 +154,21 @@ export default function SavedCards({
       {successMessage && (
         <div className="flex items-center gap-3 p-4 bg-[#ABFF63]/10 rounded-xl text-[#ABFF63]">
           <CheckCircle2 className="w-5 h-5 flex-shrink-0" />
-          <span className="text-sm font-medium font-manrope">{successMessage}</span>
+          <span className="text-sm font-semibold font-manrope">{successMessage}</span>
         </div>
       )}
 
       {error && (
         <div className="flex items-center gap-3 p-4 bg-red-500/10 rounded-xl text-red-400">
           <AlertCircle className="w-5 h-5 flex-shrink-0" />
-          <span className="text-sm font-medium font-manrope">{error}</span>
+          <span className="text-sm font-semibold font-manrope">{error}</span>
         </div>
       )}
 
       {cards.length === 0 ? (
         <div className="rounded-[26px] bg-neutral-800 px-6 py-14 text-center">
           <FileText className="w-7 h-7 text-neutral-400 mx-auto mb-4" />
-          <div className="text-white font-grotesque font-semibold">No saved cards</div>
+          <div className="text-white font-manrope font-semibold">No saved cards</div>
           <div className="font-manrope mt-1 text-sm text-neutral-500">
             Save a card during your next payment for faster checkout
           </div>
@@ -191,11 +191,11 @@ export default function SavedCards({
                   </div>
                   <div>
                     <div className="flex items-center gap-2 mb-1">
-                      <span className="font-grotesque font-bold text-white text-lg">
+                      <span className="font-manrope font-bold text-white text-lg">
                         {card.cardType.toUpperCase()} •••• {card.last4}
                       </span>
                       {card.isDefault && (
-                        <span className="font-manrope flex items-center gap-1 px-2.5 py-1 text-xs font-semibold bg-[#ABFF63] text-neutral-900 rounded-full">
+                        <span className="font-manrope flex items-center gap-1 px-2.5 py-1 text-xs font-bold bg-[#ABFF63] text-neutral-900 rounded-full">
                           <Star className="w-3 h-3 fill-current" />
                           Default
                         </span>
@@ -214,7 +214,7 @@ export default function SavedCards({
                     <button
                       onClick={() => handleSetDefaultCard(card.id)}
                       disabled={settingDefaultId === card.id}
-                      className="flex items-center gap-2 px-4 py-2 bg-white/5 text-white rounded-xl hover:bg-white/10 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200 text-sm font-semibold"
+                      className="flex items-center gap-2 px-4 py-2 bg-white/5 text-white rounded-xl hover:bg-white/10 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200 text-sm font-bold"
                       title="Set as default payment method"
                     >
                       {settingDefaultId === card.id ? (
@@ -235,7 +235,7 @@ export default function SavedCards({
                     <button
                       onClick={() => handleChargeCard(card.id)}
                       disabled={chargingCardId === card.id}
-                      className="px-4 py-2 bg-[#ABFF63] text-neutral-900 rounded-xl hover:brightness-95 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200 font-semibold"
+                      className="px-4 py-2 bg-[#ABFF63] text-neutral-900 rounded-xl hover:brightness-95 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200 font-bold"
                     >
                       {chargingCardId === card.id ? (
                         <span className="flex items-center gap-2">

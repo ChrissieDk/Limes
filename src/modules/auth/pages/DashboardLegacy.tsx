@@ -292,12 +292,12 @@ function DashboardLegacy() {
           } : undefined}
         />
       )}
-      <main className="p-6 max-w-7xl mx-auto space-y-6">
+      <main className="p-6 max-w-[1280px] mx-auto space-y-6">
         <section>
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-2 md:gap-3 items-stretch">
             <div className="bg-neutral-800 rounded-xl p-3 md:p-6 h-full border border-neutral-700 flex flex-col">
               <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between mb-4 md:mb-6">
-                <h2 className="font-grotesque text-white font-medium text-xl whitespace-nowrap">My SIM</h2>
+                <h2 className="font-manrope text-white font-semibold text-xl whitespace-nowrap">My SIM</h2>
                 <SimSearchControls
                   searchTerm={searchTerm}
                   onSearchTermChange={setSearchTerm}
@@ -318,7 +318,7 @@ function DashboardLegacy() {
                   </>
                 ) : !searchHasResults ? (
                   <div className="rounded-[24px] bg-white/5 ring-1 ring-white/10 p-5">
-                    <h3 className="font-grotesque text-white text-lg font-semibold">No SIMs found</h3>
+                    <h3 className="font-manrope text-white text-lg font-semibold">No SIMs found</h3>
                     <p className="font-manrope mt-1 text-sm text-neutral-400">
                       Try a different name or number in the search bar.
                     </p>

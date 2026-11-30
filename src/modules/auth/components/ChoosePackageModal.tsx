@@ -333,7 +333,7 @@ export default function ChoosePackageModal({ open, onClose, selectedPackage }: C
       <div className="relative w-full max-w-xl mx-0 sm:mx-4 rounded-2xl bg-white text-neutral-900 shadow-2xl animate-in fade-in zoom-in duration-200 max-h-[82vh] sm:max-h-[85vh] flex flex-col overflow-hidden">
         <div className="flex items-center justify-between px-5 py-4 border-b border-neutral-200 sticky top-0 bg-white z-10 rounded-t-2xl">
           <div>
-            <div className="font-normal text-xl">Choose a subscription</div>
+            <div className="font-semibold text-xl">Choose a subscription</div>
             <div className="font-manrope text-sm text-neutral-500">Provide details to create your account</div>
           </div>
           <button aria-label="Close" className="size-10 grid place-items-center rounded-lg text-neutral-500 hover:bg-neutral-100 text-2xl" onClick={onClose}>×</button>
@@ -368,7 +368,7 @@ export default function ChoosePackageModal({ open, onClose, selectedPackage }: C
               <div>
                 <label className="grid gap-2">
                   <span className="font-manrope text-sm text-neutral-700">Title</span>
-                  <select className="h-12 rounded-xl bg-white ring-1 ring-neutral-300 text-black px-3 text-sm" {...register('title')}>
+                  <select className="h-12 rounded-xl bg-white text-black px-3 text-sm" {...register('title')}>
                     <option value="Mr">Mr</option>
                     <option value="Ms">Ms</option>
                     <option value="Mrs">Mrs</option>
@@ -381,7 +381,7 @@ export default function ChoosePackageModal({ open, onClose, selectedPackage }: C
               <div>
                 <label className="grid gap-2">
                   <span className="font-manrope text-sm text-neutral-700">ID type</span>
-                  <select className="h-12 rounded-xl bg-white ring-1 ring-neutral-300 text-black px-3 text-sm" {...register('idType')}>
+                  <select className="h-12 rounded-xl bg-white text-black px-3 text-sm" {...register('idType')}>
                     <option value="ID">ID</option>
                     <option value="PASSPORT">Passport</option>
                   </select>
@@ -392,7 +392,7 @@ export default function ChoosePackageModal({ open, onClose, selectedPackage }: C
               <div>
                 <label className="grid gap-2">
                   <span className="font-manrope text-sm text-neutral-700">Bill language</span>
-                  <select className="h-12 rounded-xl bg-white ring-1 ring-neutral-300 text-black px-3 text-sm" {...register('billLanguage')} disabled>
+                  <select className="h-12 rounded-xl bg-white text-black px-3 text-sm" {...register('billLanguage')} disabled>
                     <option value="en-gb">English (GB)</option>
                   </select>
                 </label>
@@ -418,7 +418,7 @@ export default function ChoosePackageModal({ open, onClose, selectedPackage }: C
               <div>
                 <label className="grid gap-2">
                   <span className="font-manrope text-sm text-neutral-700">Contact type</span>
-                  <select className="h-12 rounded-xl bg-white ring-1 ring-neutral-300 text-black px-3 text-sm" disabled>
+                  <select className="h-12 rounded-xl bg-white text-black px-3 text-sm" disabled>
                     <option value="MOBILE_NO">Mobile</option>
                   </select>
                 </label>
@@ -426,7 +426,7 @@ export default function ChoosePackageModal({ open, onClose, selectedPackage }: C
               <div>
                 <label className="grid gap-2">
                   <span className="font-manrope text-sm text-neutral-700">Use parent address type</span>
-                  <select className="h-12 rounded-xl bg-white ring-1 ring-neutral-300 text-black px-3 text-sm" disabled>
+                  <select className="h-12 rounded-xl bg-white text-black px-3 text-sm" disabled>
                     <option value="BILLING">Billing</option>
                   </select>
                 </label>
@@ -451,7 +451,7 @@ export default function ChoosePackageModal({ open, onClose, selectedPackage }: C
           {step === 5 && (
             <div className="space-y-6">
               <div className="text-center mb-6">
-                <h3 className="font-grotesque text-xl font-bold text-neutral-900 mb-2">Upload ID Document</h3>
+                <h3 className="font-manrope text-xl font-bold text-neutral-900 mb-2">Upload ID Document</h3>
                 <p className="font-manrope text-sm text-neutral-600">Please upload a clear copy of your ID or passport</p>
               </div>
               {idUploading ? (
@@ -473,7 +473,7 @@ export default function ChoosePackageModal({ open, onClose, selectedPackage }: C
           {step === 6 && (
             <div className="space-y-6">
               <div className="text-center mb-6">
-                <h3 className="font-grotesque text-xl font-bold text-neutral-900 mb-2">Upload Proof of Address</h3>
+                <h3 className="font-manrope text-xl font-bold text-neutral-900 mb-2">Upload Proof of Address</h3>
                 <p className="font-manrope text-sm text-neutral-600">Please upload a recent utility bill or bank statement</p>
               </div>
               {poaUploading ? (
@@ -496,7 +496,7 @@ export default function ChoosePackageModal({ open, onClose, selectedPackage }: C
           <div className="flex items-center justify-between mt-6">
             <button 
               disabled={isSubmitting || idUploading || poaUploading}
-              className="inline-flex items-center gap-2 rounded-xl bg-neutral-100 text-neutral-900 font-semibold px-5 py-2.5 hover:bg-neutral-200 disabled:opacity-60 active:scale-[0.99] transition" 
+              className="inline-flex items-center gap-2 rounded-xl bg-neutral-100 text-neutral-900 font-bold px-5 py-2.5 hover:bg-neutral-200 disabled:opacity-60 active:scale-[0.99] transition" 
               onClick={step === 1 ? onClose : () => setStep((s) => (Math.max(1, (s - 1) as Step)) as Step)}
             >
               <span>{step === 1 ? 'Cancel' : 'Back'}</span>
@@ -506,7 +506,7 @@ export default function ChoosePackageModal({ open, onClose, selectedPackage }: C
                 <button 
                   type="button"
                   disabled={isSubmitting || idUploading || poaUploading}
-                  className="inline-flex items-center gap-2 rounded-xl bg-lime-400 text-neutral-900 font-semibold px-5 py-2.5 hover:bg-lime-300 disabled:opacity-60 active:scale-[0.99] transition" 
+                  className="inline-flex items-center gap-2 rounded-xl bg-lime-400 text-neutral-900 font-bold px-5 py-2.5 hover:bg-lime-300 disabled:opacity-60 active:scale-[0.99] transition" 
                   onClick={handleNext}
                 >
                   Next →
@@ -514,7 +514,7 @@ export default function ChoosePackageModal({ open, onClose, selectedPackage }: C
               ) : step === 4 ? (
                 <button 
                   disabled={isSubmitting || accountCreated} 
-                  className="inline-flex items-center gap-2 rounded-xl bg-neutral-900 text-white font-semibold px-5 py-2.5 hover:bg-neutral-800 disabled:opacity-60 active:scale-[0.99] transition" 
+                  className="inline-flex items-center gap-2 rounded-xl bg-neutral-900 text-white font-bold px-5 py-2.5 hover:bg-neutral-800 disabled:opacity-60 active:scale-[0.99] transition" 
                   onClick={handleCreateAccount}
                 >
                   {isSubmitting ? 'Creating account...' : accountCreated ? 'Account created ✓' : 'Create Account'}
@@ -522,7 +522,7 @@ export default function ChoosePackageModal({ open, onClose, selectedPackage }: C
               ) : step === 5 ? (
                 <button 
                   disabled={!idUploaded || idUploading} 
-                  className="inline-flex items-center gap-2 rounded-xl bg-lime-400 text-neutral-900 font-semibold px-5 py-2.5 hover:bg-lime-300 disabled:opacity-60 active:scale-[0.99] transition" 
+                  className="inline-flex items-center gap-2 rounded-xl bg-lime-400 text-neutral-900 font-bold px-5 py-2.5 hover:bg-lime-300 disabled:opacity-60 active:scale-[0.99] transition" 
                   onClick={() => setStep(6)}
                 >
                   Next →
@@ -530,7 +530,7 @@ export default function ChoosePackageModal({ open, onClose, selectedPackage }: C
               ) : (
                 <button 
                   disabled={!poaUploaded || poaUploading} 
-                  className="inline-flex items-center gap-2 rounded-xl bg-neutral-900 text-white font-semibold px-5 py-2.5 hover:bg-neutral-800 disabled:opacity-60 active:scale-[0.99] transition" 
+                  className="inline-flex items-center gap-2 rounded-xl bg-neutral-900 text-white font-bold px-5 py-2.5 hover:bg-neutral-800 disabled:opacity-60 active:scale-[0.99] transition" 
                   onClick={handleFinalSubmit}
                 >
                   Complete RICA

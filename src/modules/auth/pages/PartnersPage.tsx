@@ -27,7 +27,7 @@ export default function PartnersPage() {
       <div className="pt-24">
         <Partners />
         <ApiDocsTeaser />
-        <section id="contact" className="mx-auto max-w-6xl px-6 pb-24 grid grid-cols-1 lg:grid-cols-2 gap-12 items-start">
+        <section id="contact" className="mx-auto max-w-[1280px] px-6 pb-24 grid grid-cols-1 lg:grid-cols-2 gap-12 items-start">
           <ContactForm onSubmit={submitInquiry} />
           <FaqAccordion title="Partnership FAQs" items={PARTNER_FAQS} />
         </section>

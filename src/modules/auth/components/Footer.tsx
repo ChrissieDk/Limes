@@ -24,7 +24,7 @@ export default function Footer() {
   ] as const
 
   return (
-    <footer className="mx-auto max-w-6xl px-6 pt-16 pb-10">
+    <footer className="mx-auto max-w-[1280px] px-6 pt-16 pb-10">
       <div className="grid grid-cols-1 md:grid-cols-3 gap-10 items-start">
         <div>
           <img src={`${base}images/limes-mobile_horizontal.svg`} alt="Limes" className="h-10" />
@@ -56,7 +56,7 @@ export default function Footer() {
         </div>
 
         <div className="md:justify-self-center">
-          <div className="font-grotesque text-sm text-neutral-400 font-semibold">Quick Links</div>
+          <div className="font-manrope text-sm text-neutral-400 font-semibold">Quick Links</div>
           <nav aria-label="Quick links" className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3 text-sm text-neutral-300">
             {links.map((l) => (
               <Link key={l.href} to={l.href} className="hover:text-white transition-colors">
@@ -74,7 +74,7 @@ export default function Footer() {
         </div>
 
         <div className="md:justify-self-end">
-          <div className="font-grotesque text-sm text-neutral-400 font-semibold">Stay Connected</div>
+          <div className="font-manrope text-sm text-neutral-400 font-semibold">Stay Connected</div>
           <div className="mt-6 flex items-center gap-5">
             {socials.map((s) => (
               s.enabled ? (

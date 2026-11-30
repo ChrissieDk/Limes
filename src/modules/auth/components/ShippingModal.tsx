@@ -209,7 +209,7 @@ export default function ShippingModal({
       <div className="relative w-full max-w-2xl mx-0 sm:mx-4 rounded-[28px] bg-white text-neutral-900 shadow-2xl animate-in fade-in zoom-in duration-200 max-h-[82vh] sm:max-h-[85vh] flex flex-col overflow-hidden">
         <div className="flex items-start justify-between px-5 py-4 border-b border-neutral-200 sticky top-0 bg-white z-10 rounded-t-[28px]">
           <div>
-            <div className="font-grotesque text-[20px] sm:text-[22px] font-semibold leading-[1.1]">
+            <div className="font-manrope text-[20px] sm:text-[22px] font-semibold leading-[1.1]">
               Confirm SIM delivery
             </div>
             <div className="font-manrope text-sm text-neutral-500 mt-0.5">
@@ -231,7 +231,7 @@ export default function ShippingModal({
             {/* Selected Package Section */}
             {selectedPackage && (
               <div className="space-y-3">
-                <h3 className="font-grotesque text-neutral-900 font-medium text-[20px] leading-[1.1]">
+                <h3 className="font-manrope text-neutral-900 font-semibold text-[20px] leading-[1.1]">
                   Selected subscription
                 </h3>
                 <div className="rounded-[22px] border border-[#ABFF63] bg-[#EEFFD9] p-5">
@@ -244,7 +244,7 @@ export default function ShippingModal({
                         className="hidden sm:block h-8 w-8 select-none"
                       />
                       <div>
-                        <div className="font-grotesque font-semibold text-[28px] leading-[1.05] tracking-tight text-neutral-900">
+                        <div className="font-manrope font-semibold text-[28px] leading-[1.05] tracking-tight text-neutral-900">
                           {selectedPackage.name}
                         </div>
                         <div className="font-manrope text-sm text-neutral-600">Product ID: {selectedPackage.productId}</div>
@@ -254,7 +254,7 @@ export default function ShippingModal({
                       </div>
                     </div>
                     <div className="text-right">
-                      <div className="font-grotesque text-[28px] font-semibold leading-[1.05] text-neutral-900">
+                      <div className="font-manrope text-[28px] font-semibold leading-[1.05] text-neutral-900">
                         R{selectedPackage.price}
                       </div>
                       <div className="font-manrope text-sm text-neutral-600">
@@ -338,7 +338,7 @@ export default function ShippingModal({
             {/* Shipping Address Section */}
             <div className="space-y-3">
               <div className="flex items-center justify-between">
-                <h3 className="font-grotesque text-neutral-900 font-medium text-[20px] leading-[1.1]">
+                <h3 className="font-manrope text-neutral-900 font-semibold text-[20px] leading-[1.1]">
                   Shipping address
                 </h3>
                 {/* {!showAddAddress && (
@@ -374,7 +374,7 @@ export default function ShippingModal({
                             className="hidden sm:block h-10 w-10 select-none"
                           />
                           <div className="flex-1">
-                            <div className="font-grotesque font-semibold text-neutral-900 text-[28px] leading-[1.05] mb-0.5">
+                            <div className="font-manrope font-semibold text-neutral-900 text-[28px] leading-[1.05] mb-0.5">
                               {idx === 0 ? 'Default Address' : `Address ${idx + 1}`}
                             </div>
                             <div className="font-manrope text-sm text-neutral-600 leading-relaxed">
@@ -400,7 +400,7 @@ export default function ShippingModal({
               {showAddAddress && (
                 <div className="rounded-xl border-2 border-neutral-900 bg-neutral-50 p-4 space-y-4">
                   <div className="flex items-center justify-between mb-2">
-                    <h4 className="font-grotesque font-semibold text-neutral-900">New Shipping Address</h4>
+                    <h4 className="font-manrope font-semibold text-neutral-900">New Shipping Address</h4>
                     <button
                       onClick={() => setShowAddAddress(false)}
                       className="text-sm text-neutral-600 hover:text-neutral-900"
@@ -450,7 +450,7 @@ export default function ShippingModal({
                   <button
                     onClick={handleAddAddress}
                     disabled={!streetNo || !streetName || !city || !stateOrProvince || !postCode}
-                    className="w-full bg-neutral-900 text-white py-2.5 px-4 rounded-xl font-semibold hover:bg-neutral-800 disabled:opacity-50 disabled:cursor-not-allowed transition"
+                    className="w-full bg-neutral-900 text-white py-2.5 px-4 rounded-xl font-bold hover:bg-neutral-800 disabled:opacity-50 disabled:cursor-not-allowed transition"
                   >
                     Save Address
                   </button>
@@ -473,7 +473,7 @@ export default function ShippingModal({
             {/* Customer Details for Payment */}
             {!showAddAddress && addresses.length > 0 && selectedPackage && (
               <div className="space-y-3">
-                <h3 className="font-grotesque text-neutral-900 font-medium text-[20px] leading-[1.1]">
+                <h3 className="font-manrope text-neutral-900 font-semibold text-[20px] leading-[1.1]">
                   Payment details
                 </h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -514,12 +514,12 @@ export default function ShippingModal({
               <div className="rounded-xl bg-red-50 border-2 border-red-200 p-4 flex items-start gap-3">
                 <AlertCircle className="w-5 h-5 text-red-600 flex-shrink-0 mt-0.5" />
                 <div className="flex-1">
-                  <h4 className="font-grotesque font-semibold text-red-900 mb-1">
+                  <h4 className="font-manrope font-semibold text-red-900 mb-1">
                     {refundRequested ? 'Payment Failed - Refund Requested' : 'Payment Verification Failed'}
                   </h4>
                   <p className="text-sm text-red-700">{verificationError}</p>
                   {refundRequested && (
-                    <p className="text-sm text-red-600 mt-2 font-medium">
+                    <p className="text-sm text-red-600 mt-2 font-semibold">
                       Your payment will be refunded within 5-7 business days.
                     </p>
                   )}
@@ -531,7 +531,7 @@ export default function ShippingModal({
               <div className="rounded-xl bg-green-50 border-2 border-green-200 p-4 flex items-start gap-3">
                 <CheckCircle2 className="w-5 h-5 text-green-600 flex-shrink-0 mt-0.5" />
                 <div className="flex-1">
-                  <h4 className="font-grotesque font-semibold text-green-900 mb-1">Payment Successful!</h4>
+                  <h4 className="font-manrope font-semibold text-green-900 mb-1">Payment Successful!</h4>
                   <p className="font-manrope text-sm text-green-700">Your SIM card will be shipped to your address. Redirecting...</p>
                 </div>
               </div>
@@ -541,7 +541,7 @@ export default function ShippingModal({
               <div className="rounded-xl bg-blue-50 border-2 border-blue-200 p-4 flex items-start gap-3">
                 <Loader2 className="w-5 h-5 text-blue-600 flex-shrink-0 mt-0.5 animate-spin" />
                 <div className="flex-1">
-                  <h4 className="font-grotesque font-semibold text-blue-900 mb-1">Verifying Payment...</h4>
+                  <h4 className="font-manrope font-semibold text-blue-900 mb-1">Verifying Payment...</h4>
                   <p className="font-manrope text-sm text-blue-700">Please wait while we confirm your payment with the bank.</p>
                 </div>
               </div>
@@ -564,8 +564,8 @@ export default function ShippingModal({
                     )}
                   </div>
                   <div className="border-t border-neutral-300 pt-2 flex items-center justify-between">
-                    <span className="font-grotesque font-semibold text-neutral-900 text-base">Total</span>
-                    <span className="font-grotesque font-semibold text-2xl text-lime-700">
+                    <span className="font-manrope font-semibold text-neutral-900 text-base">Total</span>
+                    <span className="font-manrope font-semibold text-2xl text-lime-700">
                       R{getTotalWithShipping(selectedPackage)}
                     </span>
                   </div>
@@ -585,7 +585,7 @@ export default function ShippingModal({
                   ) : (
                     <button
                       onClick={handleInitializePayment}
-                      className="w-full bg-[#ABFF63] text-neutral-900 py-3.5 px-4 rounded-[18px] font-semibold hover:brightness-95 active:scale-[0.99] transition inline-flex items-center justify-center gap-2 text-sm"
+                      className="w-full bg-[#ABFF63] text-neutral-900 py-3.5 px-4 rounded-[18px] font-bold hover:brightness-95 active:scale-[0.99] transition inline-flex items-center justify-center gap-2 text-sm"
                     >
                       Pay now
                     </button>

@@ -80,7 +80,7 @@ export default function ContactForm({ onSubmit, showCompany = true }: Props) {
 
   return (
     <div>
-      <h2 className="font-grotesque font-semibold text-white text-[28px] md:text-[32px] leading-[1.1]">Contact us</h2>
+      <h2 className="font-manrope font-semibold text-white text-[28px] md:text-[32px] leading-[1.1]">Contact us</h2>
 
       {success ? (
         <div className="mt-5 grid gap-4 content-start">
@@ -209,7 +209,7 @@ export default function ContactForm({ onSubmit, showCompany = true }: Props) {
         </form>
       )}
 
-      <h2 className="mt-12 font-grotesque font-semibold text-white text-[28px] md:text-[32px] leading-[1.1]">
+      <h2 className="mt-12 font-manrope font-semibold text-white text-[28px] md:text-[32px] leading-[1.1]">
         Come say hello
       </h2>
       <a href="https://simpal.co.za" target="_blank" rel="noreferrer" className="mt-5 inline-block">

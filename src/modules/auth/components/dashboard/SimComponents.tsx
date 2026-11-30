@@ -61,14 +61,14 @@ export function SimCard({ sim, onTopUp, onActivate, onRename, onChoosePlan, canA
                 onChange={(e) => setEditValue(e.target.value)}
                 onBlur={handleSaveRename}
                 onKeyDown={handleKeyDown}
-                className="bg-white/10 text-white rounded-lg px-2 py-1 text-base font-medium w-full max-w-[180px] focus:outline-none focus:ring-1 focus:ring-white/30"
+                className="bg-white/10 text-white rounded-lg px-2 py-1 text-base font-semibold w-full max-w-[180px] focus:outline-none focus:ring-1 focus:ring-white/30"
                 maxLength={50}
               />
             ) : (
-              <h3 className="font-grotesque text-white font-medium text-base">{sim.name}</h3>
+              <h3 className="font-manrope text-white font-semibold text-base">{sim.name}</h3>
             )}
             {!activationStatusLoading && isActive !== undefined && (
-              <span className={`inline-flex items-center px-2 py-0.5 rounded-md text-xs font-medium ${
+              <span className={`inline-flex items-center px-2 py-0.5 rounded-md text-xs font-semibold ${
                 isActive
                   ? 'bg-[#ABFF63]/20 text-[#ABFF63]'
                   : 'bg-amber-900/40 text-amber-200'
@@ -82,7 +82,7 @@ export function SimCard({ sim, onTopUp, onActivate, onRename, onChoosePlan, canA
         <div className="flex flex-col items-end gap-1">
           <div className="flex items-center gap-2">
             {activationStatusLoading ? (
-              <span className="font-manrope inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-semibold bg-neutral-600 text-neutral-400">
+              <span className="font-manrope inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-bold bg-neutral-600 text-neutral-400">
                 Checking Status...
               </span>
             ) : isAwaitingActivation && !canActivate ? (
@@ -124,7 +124,7 @@ export function SimCard({ sim, onTopUp, onActivate, onRename, onChoosePlan, canA
                   <button
                     onClick={() => onActivate(sim)}
                     disabled={isActivating}
-                    className="px-4 py-2 ring-1 ring-white/10 text-white rounded-xl text-xs font-semibold hover:bg-white/10 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="px-4 py-2 ring-1 ring-white/10 text-white rounded-xl text-xs font-bold hover:bg-white/10 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     {isActivating ? 'Activating...' : 'Activate'}
                   </button>
@@ -132,7 +132,7 @@ export function SimCard({ sim, onTopUp, onActivate, onRename, onChoosePlan, canA
                 {isActive === true && !sim.subscriptionId && (sim.packageType === 'contract' || sim.packageType === 'prepaid') && onChoosePlan && (
                   <button
                     onClick={() => onChoosePlan(sim)}
-                    className="inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-semibold bg-[#FDDA36] text-neutral-900 hover:brightness-95 transition-colors"
+                    className="inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-bold bg-[#FDDA36] text-neutral-900 hover:brightness-95 transition-colors"
                   >
                     Choose Plan
                   </button>
@@ -176,8 +176,8 @@ function BalanceCard({ icon, label, value, bgClass, colSpan }: BalanceCardProps)
     <div className={`${bgClass} ${colSpan ? 'col-span-2' : ''} rounded-[16px] p-3 flex items-center gap-2`}>
       <img src={`${import.meta.env.BASE_URL}images/${icon}`} alt="" className="w-7 h-7 flex-shrink-0" />
       <div className="flex flex-col gap-0.5 min-w-0">
-        <div className="font-manrope text-neutral-900 text-xs font-medium">{label}</div>
-        <div className="font-grotesque text-neutral-900 font-bold text-xl leading-none">{value ?? '0 MB'}</div>
+        <div className="font-manrope text-neutral-900 text-xs font-semibold">{label}</div>
+        <div className="font-manrope text-neutral-900 font-bold text-xl leading-none">{value ?? '0 MB'}</div>
       </div>
     </div>
   );
@@ -201,7 +201,7 @@ export function PlanDetails({ sim, onPortMyNumber, isPortingInProgress = false }
   return (
     <>
       <div className="rounded-[24px] bg-white/5 ring-1 ring-white/10 p-4">
-        <h4 className="font-grotesque text-white font-semibold text-lg mb-3">Balance</h4>
+        <h4 className="font-manrope text-white font-semibold text-lg mb-3">Balance</h4>
         <div className="grid grid-cols-2 gap-2">
           <BalanceCard icon="plan_data.svg" label="Mobile data" value={mobileData} bgClass="bg-[#FDDA36]" colSpan />
           <BalanceCard icon="plan_lime.svg" label="Airtime" value={airtime} bgClass="bg-[#D8B0FF]" />
@@ -215,7 +215,7 @@ export function PlanDetails({ sim, onPortMyNumber, isPortingInProgress = false }
         <div className="rounded-[24px] bg-white/5 ring-1 ring-white/10 px-6 py-4">
           <div className="flex flex-col justify-between h-full gap-6">
             <div>
-              <h4 className="font-grotesque text-white font-semibold text-xl leading-snug mb-2">Ready to keep your number?</h4>
+              <h4 className="font-manrope text-white font-semibold text-xl leading-snug mb-2">Ready to keep your number?</h4>
               <p className="font-manrope text-neutral-400 text-[13px] leading-relaxed">
                 Insert your Limes SIM and dial *140# to start porting.<br className="hidden sm:block" /> Follow the prompts, quick and easy.
               </p>
@@ -231,7 +231,7 @@ export function PlanDetails({ sim, onPortMyNumber, isPortingInProgress = false }
               <button
                 type="button"
                 onClick={onPortMyNumber}
-                className="inline-flex h-10 items-center justify-center gap-2 rounded-[14px] bg-[#ABFF63] px-5 text-sm font-semibold text-neutral-900 shadow-[0_8px_18px_rgba(0,0,0,0.22)] hover:brightness-95 transition-all self-start"
+                className="inline-flex h-10 items-center justify-center gap-2 rounded-[14px] bg-[#ABFF63] px-5 text-sm font-bold text-neutral-900 shadow-[0_8px_18px_rgba(0,0,0,0.22)] hover:brightness-95 transition-all self-start"
               >
                 Port my number
                 <span aria-hidden="true" className="text-base leading-none">→</span>
@@ -244,7 +244,7 @@ export function PlanDetails({ sim, onPortMyNumber, isPortingInProgress = false }
         <div className="rounded-[24px] bg-white/5 ring-1 ring-white/10 px-6 py-4">
           <div className="flex flex-col justify-between h-full gap-6">
             <div>
-              <h4 className="font-grotesque text-white font-semibold text-xl leading-snug mb-2">Looking for long-term subscriptions?</h4>
+              <h4 className="font-manrope text-white font-semibold text-xl leading-snug mb-2">Looking for long-term subscriptions?</h4>
               <p className="font-manrope text-neutral-400 text-[13px] leading-relaxed">
                 You can now change your SIM from Prepaid to Subscription.<br className="hidden sm:block" /> Get everything you need, every month.
               </p>

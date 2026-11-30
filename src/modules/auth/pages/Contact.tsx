@@ -22,7 +22,7 @@ export default function Contact() {
   return (
     <div className="min-h-screen bg-neutral-900 text-white overflow-x-hidden">
       <Navbar />
-      <section className="mx-auto max-w-6xl px-6 pt-10 pb-24 grid grid-cols-1 lg:grid-cols-2 gap-12 items-start">
+      <section className="mx-auto max-w-[1280px] px-6 pt-10 pb-24 grid grid-cols-1 lg:grid-cols-2 gap-12 items-start">
         <ContactForm onSubmit={submitInquiry} showCompany={false} />
         <FaqAccordion title="FAQs" items={CONTACT_FAQS} />
       </section>

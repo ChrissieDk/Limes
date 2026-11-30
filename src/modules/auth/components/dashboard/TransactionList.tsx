@@ -65,16 +65,16 @@ export default function TransactionList({
         <table className="w-full">
           <thead>
             <tr className="text-sm border-b border-neutral-700/60">
-              <th className="text-left pb-3 font-medium">
+              <th className="text-left pb-3 font-semibold">
                 <SortableHeader label="Type" columnKey="type" activeKey={sortKey} direction={sortDir} onSort={onSort} />
               </th>
-              <th className="text-left pb-3 font-medium">
+              <th className="text-left pb-3 font-semibold">
                 <SortableHeader label="Status" columnKey="status" activeKey={sortKey} direction={sortDir} onSort={onSort} />
               </th>
-              <th className="text-left pb-3 font-medium">
+              <th className="text-left pb-3 font-semibold">
                 <SortableHeader label="Date" columnKey="date" activeKey={sortKey} direction={sortDir} onSort={onSort} />
               </th>
-              <th className="text-right pb-3 font-medium">
+              <th className="text-right pb-3 font-semibold">
                 <div className="flex justify-end w-full">
                   <SortableHeader label="Amount" columnKey="amount" activeKey={sortKey} direction={sortDir} onSort={onSort} />
                 </div>
@@ -91,7 +91,7 @@ export default function TransactionList({
                 <td className="py-3 text-neutral-400 text-sm">
                   {formatDate(transaction.paidAt || transaction.createdAt)}
                 </td>
-                <td className="py-3 text-sm text-right font-medium text-lime-400">
+                <td className="py-3 text-sm text-right font-semibold text-lime-400">
                   +R{transaction.amountInRands.toFixed(2)}
                 </td>
               </tr>
@@ -105,13 +105,13 @@ export default function TransactionList({
         {transactions.map((transaction) => (
           <div key={transaction.id} className={`${mobileCardClass} flex items-start justify-between gap-3`}>
             <div className="flex-1 min-w-0">
-              <div className="text-sm font-medium text-white">{getTransactionTypeLabel(transaction)}</div>
+              <div className="text-sm font-semibold text-white">{getTransactionTypeLabel(transaction)}</div>
               <div className="font-manrope mt-1 text-xs text-neutral-400">
                 {formatDate(transaction.paidAt || transaction.createdAt)}
               </div>
             </div>
             <div className="flex flex-col items-end gap-1">
-              <div className="font-grotesque text-sm font-semibold text-lime-400 whitespace-nowrap">
+              <div className="font-manrope text-sm font-semibold text-lime-400 whitespace-nowrap">
                 +R{transaction.amountInRands.toFixed(2)}
               </div>
               <StatusBadge status={transaction.status} />

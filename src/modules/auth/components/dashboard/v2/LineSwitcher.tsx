@@ -60,7 +60,7 @@ export default function LineSwitcher({ sims, currentIndex, onSelect }: LineSwitc
         </button>
       </div>
       {open && (
-        <div className="absolute right-0 z-10 mt-2 w-full max-w-xs overflow-hidden rounded-xl border border-white/10 bg-[#2e2d33] shadow-lg">
+        <div className="absolute right-0 z-10 mt-2 w-full max-w-xs overflow-hidden rounded-xl bg-[#2e2d33] shadow-lg">
           <div className="border-b border-white/10 p-2">
             <label className="relative block">
               <span className="sr-only">Search lines</span>
@@ -74,7 +74,7 @@ export default function LineSwitcher({ sims, currentIndex, onSelect }: LineSwitc
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Search number or SIM"
-                className="font-manrope h-9 w-full rounded-full border border-white/30 bg-transparent pl-9 pr-3 text-sm text-white placeholder:text-neutral-400 focus:border-[#ABFF63] focus:outline-none"
+                className="font-manrope h-9 w-full rounded-full bg-white/10 pl-9 pr-3 text-sm text-white placeholder:text-neutral-400 focus:bg-white/15 focus:outline-none"
               />
             </label>
           </div>

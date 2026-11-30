@@ -109,7 +109,7 @@ export default function CheckoutPage() {
                     <div className="min-w-0 flex-1">
                       <p className="font-manrope text-lg font-semibold text-white">{plan.name}</p>
                       {plan.features.map((feature) => (
-                        <p key={feature.label} className="font-manrope text-xs text-neutral-400">
+                        <p key={feature.label} className="font-manrope text-xs font-bold text-neutral-400">
                           {feature.label}
                         </p>
                       ))}

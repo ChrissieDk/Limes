@@ -74,7 +74,7 @@ export function PortNumberModal({ open, onClose, currentMsisdn, onConfirm }: Por
       <div className="relative w-full max-w-3xl mx-0 sm:mx-4 rounded-[28px] bg-[#2e2d33] text-white border border-white/10 shadow-2xl animate-in fade-in zoom-in duration-200 overflow-hidden">
         <div className="flex items-start justify-between px-6 py-5 border-b border-white/10 bg-[#2e2d33]">
           <div>
-            <div className="font-grotesque text-[22px] font-semibold leading-[1.1]">Port your number</div>
+            <div className="font-manrope text-[22px] font-semibold leading-[1.1]">Port your number</div>
             <div className="font-manrope text-sm text-neutral-400 mt-1">
               Enter your Limes number (destination), then the number you&apos;re porting from another provider.
             </div>
@@ -92,7 +92,7 @@ export function PortNumberModal({ open, onClose, currentMsisdn, onConfirm }: Por
 
         {isSuccess ? (
           <div className="px-6 pt-6 pb-7 text-center">
-            <div className="font-grotesque text-[28px] font-semibold text-white">Success!</div>
+            <div className="font-manrope text-[28px] font-semibold text-white">Success!</div>
             <div className="font-manrope mt-3 text-sm text-neutral-300 leading-relaxed">
               Your porting request has been submitted successfully.
               <br />
@@ -103,7 +103,7 @@ export function PortNumberModal({ open, onClose, currentMsisdn, onConfirm }: Por
               <button
                 type="button"
                 onClick={handleDone}
-                className="inline-flex h-11 items-center justify-center rounded-2xl bg-[#ABFF63] px-12 text-sm font-semibold text-neutral-900 hover:brightness-95 active:scale-[0.99] transition"
+                className="inline-flex h-11 items-center justify-center rounded-2xl bg-[#ABFF63] px-12 text-sm font-bold text-neutral-900 hover:brightness-95 active:scale-[0.99] transition"
               >
                 Done
               </button>
@@ -112,7 +112,7 @@ export function PortNumberModal({ open, onClose, currentMsisdn, onConfirm }: Por
         ) : (
           <div className="px-6 pt-6 pb-7 space-y-5">
             <div>
-              <label htmlFor="port-limes-msisdn" className="font-manrope block text-sm text-neutral-300 font-medium mb-2">
+              <label htmlFor="port-limes-msisdn" className="font-manrope block text-sm text-neutral-300 font-semibold mb-2">
                 1. Limes number to port to (your current Limes SIM)
               </label>
               <input
@@ -121,13 +121,13 @@ export function PortNumberModal({ open, onClose, currentMsisdn, onConfirm }: Por
                 value={limesMsisdn}
                 onChange={(e) => setLimesMsisdn(e.target.value)}
                 placeholder="098 898 8989"
-                className="w-full h-12 rounded-2xl border border-white/20 px-5 bg-[#26252c] text-sm text-white placeholder:text-neutral-500 focus:outline-none focus:ring-2 focus:ring-[#ABFF63]/40 disabled:opacity-50 disabled:cursor-not-allowed"
+                className="w-full h-12 rounded-2xl px-5 bg-[#26252c] text-sm text-white placeholder:text-neutral-500 focus:outline-none focus:ring-2 focus:ring-[#ABFF63]/40 disabled:opacity-50 disabled:cursor-not-allowed"
                 disabled={isLoading}
               />
             </div>
 
             <div>
-              <label htmlFor="port-from-msisdn" className="font-manrope block text-sm text-neutral-300 font-medium mb-2">
+              <label htmlFor="port-from-msisdn" className="font-manrope block text-sm text-neutral-300 font-semibold mb-2">
                 2. Number you&apos;re porting from (your current number at another provider)
               </label>
               <input
@@ -136,7 +136,7 @@ export function PortNumberModal({ open, onClose, currentMsisdn, onConfirm }: Por
                 value={numberToPortFrom}
                 onChange={(e) => setNumberToPortFrom(e.target.value)}
                 placeholder="082 323 4500"
-                className="w-full h-12 rounded-2xl border border-white/20 px-5 bg-[#26252c] text-sm text-white placeholder:text-neutral-500 focus:outline-none focus:ring-2 focus:ring-[#ABFF63]/40 disabled:opacity-50 disabled:cursor-not-allowed"
+                className="w-full h-12 rounded-2xl px-5 bg-[#26252c] text-sm text-white placeholder:text-neutral-500 focus:outline-none focus:ring-2 focus:ring-[#ABFF63]/40 disabled:opacity-50 disabled:cursor-not-allowed"
                 disabled={isLoading}
                 aria-invalid={!!error}
                 aria-describedby={error ? 'port-error' : undefined}
@@ -154,7 +154,7 @@ export function PortNumberModal({ open, onClose, currentMsisdn, onConfirm }: Por
                 type="button"
                 onClick={handleConfirm}
                 disabled={!canConfirm}
-                className="inline-flex h-11 items-center justify-center gap-2 rounded-2xl bg-[#ABFF63] px-12 text-sm font-semibold text-neutral-900 hover:brightness-95 active:scale-[0.99] transition disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:brightness-100"
+                className="inline-flex h-11 items-center justify-center gap-2 rounded-2xl bg-[#ABFF63] px-12 text-sm font-bold text-neutral-900 hover:brightness-95 active:scale-[0.99] transition disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:brightness-100"
               >
                 {isLoading ? (
                   <>

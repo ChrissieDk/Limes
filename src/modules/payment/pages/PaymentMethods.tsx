@@ -12,10 +12,10 @@ export default function PaymentMethodsPage() {
     <div className="min-h-screen bg-neutral-900">
       <DashboardNav />
 
-      <div className="mx-auto max-w-6xl px-4 sm:px-6 py-10">
+      <div className="mx-auto max-w-[1280px] px-4 sm:px-6 py-10">
         {/* Header */}
         <div className="mb-10">
-          <h1 className="text-center font-grotesque font-semibold text-white text-5xl sm:text-6xl md:text-7xl leading-[1.02] tracking-tight">
+          <h1 className="text-center font-manrope font-semibold text-white text-5xl sm:text-6xl md:text-7xl leading-[1.02] tracking-tight">
             Payment methods
           </h1>
           <p className="font-manrope mt-3 text-center text-neutral-400 text-sm">
@@ -26,7 +26,7 @@ export default function PaymentMethodsPage() {
         <div className="max-w-4xl mx-auto">
           <button
             onClick={() => navigate('/dashboard')}
-            className="inline-flex items-center gap-2 rounded-xl bg-white/5 text-white px-5 h-11 text-sm font-semibold hover:bg-white/10 transition-colors"
+            className="inline-flex items-center gap-2 rounded-xl bg-white/5 text-white px-5 h-11 text-sm font-bold hover:bg-white/10 transition-colors"
           >
             <ArrowLeft className="w-4 h-4" />
             Back to Dashboard
@@ -36,7 +36,7 @@ export default function PaymentMethodsPage() {
         {/* Content */}
         <div className="max-w-4xl mx-auto mt-5 rounded-[28px] bg-neutral-800 p-8 sm:p-10">
           <div className="mb-6">
-            <h2 className="text-white font-grotesque font-semibold text-xl sm:text-2xl mb-1">
+            <h2 className="text-white font-manrope font-semibold text-xl sm:text-2xl mb-1">
               Your saved cards
             </h2>
             <p className="font-manrope text-neutral-400 text-sm">
@@ -54,7 +54,7 @@ export default function PaymentMethodsPage() {
                 <Lock className="w-4 h-4 text-[#ABFF63]" />
               </div>
               <div>
-                <h3 className="font-grotesque text-sm font-semibold text-white mb-1">Secure &amp; Encrypted</h3>
+                <h3 className="font-manrope text-sm font-semibold text-white mb-1">Secure &amp; Encrypted</h3>
                 <p className="font-manrope text-sm text-neutral-400">
                   Your card details are never stored directly. We use secure tokens provided by Paystack.
                 </p>
@@ -67,7 +67,7 @@ export default function PaymentMethodsPage() {
                 <Zap className="w-4 h-4 text-[#ABFF63]" />
               </div>
               <div>
-                <h3 className="font-grotesque text-sm font-semibold text-white mb-1">One-click payments</h3>
+                <h3 className="font-manrope text-sm font-semibold text-white mb-1">One-click payments</h3>
                 <p className="font-manrope text-sm text-neutral-400">
                   Use saved cards for instant payments without re-entering card details.
                 </p>

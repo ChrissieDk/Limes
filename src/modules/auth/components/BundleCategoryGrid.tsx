@@ -26,7 +26,7 @@ export default function BundleCategoryGrid({ categories, onSelect }: BundleCateg
             <img src={`${import.meta.env.BASE_URL}images/${style.icon}`} alt="" className="w-10 h-10 flex-shrink-0" />
             <div className="flex-1 min-w-0">
               <div className="font-bold text-neutral-900 text-lg">{category.name}</div>
-              <div className="font-manrope text-sm text-neutral-700 font-medium">
+              <div className="font-manrope text-sm text-neutral-700 font-semibold">
                 {category.productCount} {category.productCount === 1 ? 'option' : 'options'}
               </div>
             </div>

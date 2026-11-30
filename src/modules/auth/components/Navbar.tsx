@@ -22,7 +22,7 @@ function isNavLinkActive(item: typeof navLinks[number], pathname: string, hash: 
   return pathname === '/' && hash === expectedHash
 }
 
-const pillBase = 'font-manrope text-[15px] font-medium rounded-full px-3.5 py-1.5 transition-colors duration-200'
+const pillBase = 'font-manrope text-[15px] font-semibold rounded-full px-3.5 py-1.5 transition-colors duration-200'
 const pillClass = (active: boolean, activeBg: string) =>
   `${pillBase} ${active ? activeBg + ' text-black' : 'text-white hover:bg-white/10'}`
 
@@ -75,10 +75,10 @@ export default function Navbar() {
       <div className="fixed top-3 left-0 right-0 z-50 px-3 sm:px-0">
       <nav
         aria-label="Primary navigation"
-        className={`w-full mx-auto max-w-6xl rounded-xl text-white shadow-sm ring-1 transition-all duration-300 ${
+        className={`w-full mx-auto max-w-[1280px] rounded-xl text-white shadow-sm transition-all duration-300 ${
           scrolled
-            ? 'bg-[#26252C]/75 backdrop-blur-xl ring-white/20 shadow-lg'
-            : 'bg-[#26252C] ring-white/10'
+            ? 'bg-[#26252C]/75 backdrop-blur-xl shadow-lg'
+            : 'bg-[#26252C]'
         }`}
       >
         <div className="flex md:grid md:grid-cols-[1fr_auto_1fr] items-center justify-between md:justify-normal px-5 py-3">
@@ -134,7 +134,7 @@ export default function Navbar() {
               )}
             </div>
 
-            <button aria-label="Menu" className="md:hidden inline-flex items-center justify-center size-10 rounded-lg ring-1 ring-white/15 hover:bg-white/5 transition" onClick={() => setOpen((v) => !v)}>
+            <button aria-label="Menu" className="md:hidden inline-flex items-center justify-center size-10 rounded-lg hover:bg-white/5 transition" onClick={() => setOpen((v) => !v)}>
               <div className="relative w-5 h-5">
                 <span className={`absolute left-0 top-1 block h-0.5 w-5 bg-white transform transition-transform duration-300 ${open ? 'translate-y-2 rotate-45' : ''}`} />
                 <span className={`absolute left-0 top-2.5 block h-0.5 w-5 bg-white transition-opacity duration-300 ${open ? 'opacity-0' : 'opacity-100'}`} />

@@ -5,8 +5,8 @@ export default function HowToJoin() {
   const ctaPath = useAuthLandingCtaPath('/signin')
 
   return (
-    <section id="join" className="mx-auto max-w-6xl px-6 pb-16 scroll-mt-24">
-      <div className="flex items-center justify-center font-grotesque font-semibold text-neutral-400 text-[24px] sm:text-[30px] md:text-[36px] leading-[1.05]">
+    <section id="join" className="mx-auto max-w-[1280px] px-6 pb-16 scroll-mt-24">
+      <div className="flex items-center justify-center font-manrope font-semibold text-neutral-400 text-[24px] sm:text-[30px] md:text-[36px] leading-[1.05]">
         <span className="w-2.5 h-2.5 rounded-full bg-yellow-300 mr-3 translate-y-[1px]" />
         <span>How you can join Limes</span>
       </div>
@@ -23,7 +23,7 @@ export default function HowToJoin() {
             className="h-10 w-10"
           />
 
-          <h3 className="mt-2.5 font-grotesque font-bold text-[26px] md:text-[28px] leading-[1.05] tracking-tight">
+          <h3 className="mt-2.5 font-manrope font-bold text-[26px] md:text-[28px] leading-[1.05] tracking-tight">
             Get a new Limes SIM
           </h3>
           <p className="mt-2.5 text-[15px] md:text-base text-neutral-900/80 font-manrope max-w-[52ch]">
@@ -50,7 +50,7 @@ export default function HowToJoin() {
               to={ctaPath}
               className="inline-flex items-center gap-2 text-sm font-semibold text-neutral-900 hover:opacity-80 transition-opacity"
             >
-              <span className="font-grotesque">Get a Limes SIM</span>
+              <span className="font-manrope">Get a Limes SIM</span>
               <span aria-hidden="true">→</span>
             </Link>
           </div>
@@ -63,7 +63,7 @@ export default function HowToJoin() {
             className="h-10 w-10"
           />
 
-          <h3 className="mt-2.5 font-grotesque font-bold text-[26px] md:text-[28px] leading-[1.05] tracking-tight">
+          <h3 className="mt-2.5 font-manrope font-bold text-[26px] md:text-[28px] leading-[1.05] tracking-tight">
             Keep your number, switch networks
           </h3>
           <p className="mt-2.5 text-[15px] md:text-base text-neutral-900/80 font-manrope max-w-[62ch]">
@@ -94,7 +94,7 @@ export default function HowToJoin() {
               to={ctaPath}
               className="inline-flex items-center gap-2 text-sm font-semibold text-neutral-900 hover:opacity-80 transition-opacity"
             >
-              <span className="font-grotesque">Switch my number to Limes</span>
+              <span className="font-manrope">Switch my number to Limes</span>
               <span aria-hidden="true">→</span>
             </Link>
           </div>
@@ -104,13 +104,13 @@ export default function HowToJoin() {
       <div className="mt-6 flex items-center justify-center gap-3">
         <Link
           to={ctaPath}
-          className="inline-flex items-center justify-center rounded-xl bg-[#ABFF63] text-neutral-900 font-semibold text-sm px-5 h-10 shadow-[4px_4px_0_0_rgba(0,0,0,0.7)] border-2 border-black/70 hover:bg-[#ABFF63]/90 transition-colors"
+          className="inline-flex items-center justify-center rounded-xl bg-[#ABFF63] text-neutral-900 font-bold text-sm px-5 h-10 shadow-[4px_4px_0_0_rgba(0,0,0,0.7)] border-2 border-black/70 hover:bg-[#ABFF63]/90 transition-colors"
         >
           <span className="font-manrope">View subscriptions</span>
         </Link>
         <Link
           to="/how-to"
-          className="inline-flex items-center justify-center rounded-xl bg-neutral-800 text-white font-semibold text-sm px-5 h-10 border-2 border-black/70 shadow-[4px_4px_0_0_rgba(0,0,0,0.7)] hover:bg-neutral-700 transition-colors"
+          className="inline-flex items-center justify-center rounded-xl bg-neutral-800 text-white font-bold text-sm px-5 h-10 border-2 border-black/70 shadow-[4px_4px_0_0_rgba(0,0,0,0.7)] hover:bg-neutral-700 transition-colors"
         >
           <span className="font-manrope">See how it works</span>
         </Link>

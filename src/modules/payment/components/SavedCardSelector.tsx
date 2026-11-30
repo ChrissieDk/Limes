@@ -86,7 +86,7 @@ export default function SavedCardSelector({
 
   return (
     <div className="space-y-3">
-      <div className="font-grotesque text-neutral-400 text-sm font-semibold">Payment method</div>
+      <div className="font-manrope text-neutral-400 text-sm font-semibold">Payment method</div>
 
       <div className="space-y-2">
         {cards.map((card) => (
@@ -114,11 +114,11 @@ export default function SavedCardSelector({
 
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-2">
-                <span className="font-grotesque font-bold text-white text-sm">
+                <span className="font-manrope font-bold text-white text-sm">
                   {card.brand.toUpperCase()} •••• {card.last4}
                 </span>
                 {card.isDefault && (
-                  <span className="inline-flex items-center gap-1 px-2 py-0.5 text-[10px] font-semibold bg-[#ABFF63] text-neutral-900 rounded-full">
+                  <span className="inline-flex items-center gap-1 px-2 py-0.5 text-[10px] font-bold bg-[#ABFF63] text-neutral-900 rounded-full">
                     <Star className="w-3 h-3 fill-current" />
                     Default
                   </span>
@@ -153,7 +153,7 @@ export default function SavedCardSelector({
             <Plus className="w-5 h-5 text-neutral-300" />
           </div>
 
-          <span className="font-grotesque font-bold text-white text-sm">Pay with new card</span>
+          <span className="font-manrope font-bold text-white text-sm">Pay with new card</span>
         </button>
       </div>
     </div>

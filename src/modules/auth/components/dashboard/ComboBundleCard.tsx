@@ -46,7 +46,7 @@ export default function ComboBundleCard({ bundle, colorClass, onSelect }: ComboB
     <div
       className={`rounded-[28px] p-8 ${colorClass} shadow-[0_24px_70px_rgba(0,0,0,0.35)] transition-all group relative overflow-hidden min-h-[230px] flex flex-col`}
     >
-      <div className="font-grotesque text-neutral-900 font-bold text-[24px] md:text-[26px] leading-[1.1] tracking-tight">
+      <div className="font-manrope text-neutral-900 font-bold text-[24px] md:text-[26px] leading-[1.1] tracking-tight">
         {bundle.name}
       </div>
       <div className="mt-4 h-[2px] w-full bg-neutral-900/30" />
@@ -60,7 +60,7 @@ export default function ComboBundleCard({ bundle, colorClass, onSelect }: ComboB
                   {row.label}
                   {row.meta ? <span className="text-neutral-900/60 font-semibold"> ({row.meta})</span> : null}
                 </span>
-                <span className="font-grotesque text-neutral-900 text-sm font-bold whitespace-nowrap">{row.value}</span>
+                <span className="font-manrope text-neutral-900 text-sm font-bold whitespace-nowrap">{row.value}</span>
               </div>
             ))}
           </div>
@@ -70,13 +70,13 @@ export default function ComboBundleCard({ bundle, colorClass, onSelect }: ComboB
       </div>
 
       <div className="mt-auto pt-6">
-        <div className="font-grotesque text-neutral-900 font-bold text-[34px] md:text-[38px] leading-none tracking-tight">
+        <div className="font-manrope text-neutral-900 font-bold text-[34px] md:text-[38px] leading-none tracking-tight">
           R{bundle.actualPrice.toFixed(2)}
         </div>
         <div className="mt-5">
           <button
             onClick={() => onSelect(bundle)}
-            className="inline-flex items-center justify-center h-10 px-6 rounded-[12px] bg-white text-neutral-900 text-sm font-semibold border border-neutral-900/50 hover:bg-neutral-50 transition-colors"
+            className="inline-flex items-center justify-center h-10 px-6 rounded-[12px] bg-white text-neutral-900 text-sm font-bold border border-neutral-900/50 hover:bg-neutral-50 transition-colors"
           >
             Buy now
           </button>

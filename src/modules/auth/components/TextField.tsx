@@ -31,11 +31,11 @@ const TextField = forwardRef<HTMLInputElement, Props>(
           className={clsx(
             'flex items-center',
             isPanel
-              ? 'h-[52px] rounded-lg bg-[#302F35] border border-transparent text-white focus-within:border-white/30'
+              ? 'h-[52px] rounded-lg bg-[#302F35] text-white focus-within:bg-[#3a393f]'
               : isDark
-              ? 'h-10 sm:h-11 rounded-lg bg-white/5 border border-white/10 text-white focus-within:border-white/20'
-              : 'h-12 rounded-xl bg-white ring-1 ring-neutral-300 focus-within:ring-neutral-500 text-black',
-            error && (isDark ? 'border-red-400' : 'ring-red-500'),
+              ? 'h-10 sm:h-11 rounded-lg bg-white/5 text-white focus-within:bg-white/10'
+              : 'h-12 rounded-xl bg-white text-black',
+            error && 'outline outline-1 outline-red-400',
           )}
         >
           {prefix && (

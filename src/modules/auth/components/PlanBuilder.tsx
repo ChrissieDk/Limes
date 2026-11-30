@@ -77,11 +77,11 @@ export default function PlanBuilder({ onContinue, onBack }: PlanBuilderProps) {
   )
 
   return (
-    <div className="max-w-6xl mx-auto">
+    <div className="max-w-[1280px] mx-auto">
       <div className="flex items-center gap-3 mb-6">
         <button
           onClick={onBack}
-          className="px-5 py-2.5 rounded-xl bg-neutral-800 text-white font-semibold hover:bg-neutral-700 transition-colors flex items-center gap-2 shadow-sm"
+          className="px-5 py-2.5 rounded-xl bg-neutral-800 text-white font-bold hover:bg-neutral-700 transition-colors flex items-center gap-2 shadow-sm"
         >
           <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
@@ -116,7 +116,7 @@ export default function PlanBuilder({ onContinue, onBack }: PlanBuilderProps) {
                     className="h-10 w-10"
                   />
                   <div className="min-w-0">
-                    <div className="font-grotesque font-bold text-neutral-900 text-[28px] md:text-[32px] leading-[0.95] tracking-tight">
+                    <div className="font-manrope font-bold text-neutral-900 text-[28px] md:text-[32px] leading-[0.95] tracking-tight">
                       {item.label}
                     </div>
                     <div className="mt-0.5 text-neutral-900/70 text-sm font-manrope">
@@ -137,7 +137,7 @@ export default function PlanBuilder({ onContinue, onBack }: PlanBuilderProps) {
                     −
                   </button>
                   <div className="flex-1 rounded-2xl bg-white/35 px-4 py-0.5 flex items-center justify-center gap-1">
-                    <span className="font-grotesque font-bold text-neutral-900 text-4xl tracking-tight leading-[0.9]">R</span>
+                    <span className="font-manrope font-bold text-neutral-900 text-4xl tracking-tight leading-[0.9]">R</span>
                     <label className="sr-only" htmlFor={`plan-${item.key}`}>
                       {item.label} amount in rands
                     </label>
@@ -148,7 +148,7 @@ export default function PlanBuilder({ onContinue, onBack }: PlanBuilderProps) {
                       value={String(rands)}
                       onChange={(e) => setRands(item.key, parseRandsInput(e.target.value))}
                       disabled={!enabled}
-                      className="min-w-[1ch] text-left font-grotesque font-bold text-neutral-900 text-4xl tracking-tight leading-[0.9] bg-transparent border-0 outline-none p-0 disabled:opacity-60"
+                      className="min-w-[1ch] text-left font-manrope font-bold text-neutral-900 text-4xl tracking-tight leading-[0.9] bg-transparent border-0 outline-none p-0 disabled:opacity-60"
                       style={{ appearance: 'none', width: `${Math.max(1, String(rands).length)}ch` }}
                     />
                   </div>
@@ -171,12 +171,12 @@ export default function PlanBuilder({ onContinue, onBack }: PlanBuilderProps) {
       <div className="rounded-[26px] bg-[#26252C] border border-white/10 p-7 shadow-[0_24px_70px_rgba(0,0,0,0.35)]">
         <div className="flex items-start justify-between gap-6">
           <div>
-            <div className="font-grotesque font-bold text-white text-[28px] sm:text-[32px] leading-tight">Your subscription total</div>
+            <div className="font-manrope font-bold text-white text-[28px] sm:text-[32px] leading-tight">Your subscription total</div>
             <div className="mt-1 text-white/60 text-sm font-manrope">Review your selections and continue.</div>
           </div>
           <div className="text-right">
             <div className="font-manrope text-white/50 text-xs font-semibold uppercase tracking-wide">Total</div>
-            <div className="mt-1 font-grotesque font-bold text-white text-4xl tracking-tight">R{totalRands}</div>
+            <div className="mt-1 font-manrope font-bold text-white text-4xl tracking-tight">R{totalRands}</div>
           </div>
         </div>
 
@@ -202,7 +202,7 @@ export default function PlanBuilder({ onContinue, onBack }: PlanBuilderProps) {
         <button
           onClick={() => onContinue(allocation)}
           disabled={totalRands === 0}
-          className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-2xl bg-[#ABFF63] text-neutral-900 font-semibold text-sm px-6 py-3 hover:brightness-95 active:scale-[0.99] transition disabled:opacity-50 disabled:cursor-not-allowed"
+          className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-2xl bg-[#ABFF63] text-neutral-900 font-bold text-sm px-6 py-3 hover:brightness-95 active:scale-[0.99] transition disabled:opacity-50 disabled:cursor-not-allowed"
         >
           <span>Continue to payment</span>
           <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">

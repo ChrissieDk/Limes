@@ -34,7 +34,7 @@ export default function SocialAuthButton({ provider, action = 'Register', classN
   return (
     <button
       type="button"
-      className={`inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-white px-5 font-manrope text-sm font-semibold text-black transition-colors hover:bg-white/90 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#ABFF63] disabled:opacity-50 disabled:cursor-not-allowed ${className ?? ''}`}
+      className={`inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-white px-5 font-manrope text-sm font-bold text-black transition-colors hover:bg-white/90 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#ABFF63] disabled:opacity-50 disabled:cursor-not-allowed ${className ?? ''}`}
       {...rest}
     >
       {provider === 'google' ? <GoogleIcon /> : <FacebookIcon />}

@@ -50,11 +50,11 @@ export default function AuthLayout({
           className={
             isDark
             ? hasSide
-              ? 'mx-auto max-w-6xl px-6 py-12 lg:py-16 grid grid-cols-1 lg:grid-cols-2 gap-10 items-center justify-center'
-              : 'mx-auto max-w-6xl px-6 py-12 lg:py-16'
+              ? 'mx-auto max-w-[1280px] px-6 py-12 lg:py-16 grid grid-cols-1 lg:grid-cols-2 gap-10 items-center justify-center'
+              : 'mx-auto max-w-[1280px] px-6 py-12 lg:py-16'
             : hasSide
-              ? 'mx-auto max-w-6xl px-6 py-10 grid grid-cols-1 lg:grid-cols-2 gap-10 items-start justify-center'
-              : 'mx-auto max-w-6xl px-6 py-10'
+              ? 'mx-auto max-w-[1280px] px-6 py-10 grid grid-cols-1 lg:grid-cols-2 gap-10 items-start justify-center'
+              : 'mx-auto max-w-[1280px] px-6 py-10'
           }
         >
           <div className="w-full flex justify-center">
@@ -76,7 +76,7 @@ export default function AuthLayout({
                   }
                 >
                   <span className={variant === 'signin' ? 'size-2 rounded-full bg-[#ABFF63]' : 'size-2 rounded-full bg-lime-400'} />
-                  <span className={variant === 'signin' ? 'font-medium' : 'font-semibold text-md'}>
+                  <span className={variant === 'signin' ? 'font-semibold' : 'font-semibold text-md'}>
                     {variant === 'signin' ? 'Sign in' : variant === 'policy' ? 'Policies' : 'Sign Up'}
                   </span>
                 </div>
@@ -84,8 +84,8 @@ export default function AuthLayout({
                   <h1
                     className={
                       isDark
-                        ? 'font-grotesque font-bold text-white text-center leading-[1.05] text-[40px] sm:text-[44px] md:text-[52px]'
-                        : 'font-grotesque text-2xl md:text-4xl font-bold leading-tight text-neutral-900 text-center'
+                        ? 'font-manrope font-bold text-white text-center leading-[1.05] text-[40px] sm:text-[44px] md:text-[52px]'
+                        : 'font-manrope text-2xl md:text-4xl font-bold leading-tight text-neutral-900 text-center'
                     }
                   >
                     {heading}

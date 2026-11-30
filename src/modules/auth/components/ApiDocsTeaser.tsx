@@ -3,13 +3,13 @@ import Button from './Button'
 
 export default function ApiDocsTeaser() {
   return (
-    <section className="mx-auto max-w-6xl px-6 pb-24">
+    <section className="mx-auto max-w-[1280px] px-6 pb-24">
       <div className="flex items-center justify-center font-manrope text-xs text-neutral-400">
         <span className="w-2 h-2 rounded-full bg-blue-400 mr-2 translate-y-[1px]" />
         <span>Built for developers</span>
       </div>
 
-      <h2 className="mt-4 font-grotesque font-bold text-white text-[34px] sm:text-[44px] md:text-[56px] text-center leading-[1.05]">
+      <h2 className="mt-4 font-manrope font-bold text-white text-[34px] sm:text-[44px] md:text-[56px] text-center leading-[1.05]">
         Ready-to-go API documentation
       </h2>
 

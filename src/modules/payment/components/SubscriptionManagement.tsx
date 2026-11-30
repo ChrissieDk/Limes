@@ -186,7 +186,7 @@ export default function SubscriptionManagement({
       past_due: 'bg-yellow-100 text-yellow-800',
     }
     return (
-      <span className={`px-2 py-1 text-xs font-medium rounded ${styles[status as keyof typeof styles] || 'bg-gray-100 text-gray-800'}`}>
+      <span className={`px-2 py-1 text-xs font-semibold rounded ${styles[status as keyof typeof styles] || 'bg-gray-100 text-gray-800'}`}>
         {status.toUpperCase()}
       </span>
     )
@@ -223,36 +223,36 @@ export default function SubscriptionManagement({
       {subscription ? (
         <div className="border border-gray-700 bg-gray-900/50 rounded-lg p-6 space-y-4">
           <div className="flex items-center justify-between">
-            <h3 className="font-grotesque text-lg font-semibold text-white">Subscription Details</h3>
+            <h3 className="font-manrope text-lg font-semibold text-white">Subscription Details</h3>
             {getStatusBadge(subscription.status)}
           </div>
 
           <div className="grid gap-3 text-sm">
             <div className="flex justify-between">
               <span className="text-gray-400">Subscription Code:</span>
-              <span className="font-medium text-white">{subscription.paystackPlanCode}</span>
+              <span className="font-semibold text-white">{subscription.paystackPlanCode}</span>
             </div>
             <div className="flex justify-between">
               <span className="text-gray-400">Amount:</span>
-              <span className="font-medium text-white">R{subscription.amountInRands} {subscription.currency}</span>
+              <span className="font-semibold text-white">R{subscription.amountInRands} {subscription.currency}</span>
             </div>
             <div className="flex justify-between">
               <span className="text-gray-400">Next Payment:</span>
-              <span className="font-medium text-white flex items-center gap-1">
+              <span className="font-semibold text-white flex items-center gap-1">
                 <Calendar className="w-4 h-4" />
                 {new Date(subscription.nextPaymentDate).toLocaleDateString()}
               </span>
             </div>
             <div className="flex justify-between">
               <span className="text-gray-400">Created:</span>
-              <span className="font-medium text-white">
+              <span className="font-semibold text-white">
                 {new Date(subscription.createdAt).toLocaleDateString()}
               </span>
             </div>
             {subscription.cancelledAt && (
               <div className="flex justify-between">
                 <span className="text-gray-400">Cancelled:</span>
-                <span className="font-medium text-red-400">
+                <span className="font-semibold text-red-400">
                   {new Date(subscription.cancelledAt).toLocaleDateString()}
                 </span>
               </div>
@@ -282,7 +282,7 @@ export default function SubscriptionManagement({
       ) : (
         /* Create New Subscription Form */
         <div className="border border-gray-700 bg-gray-900/50 rounded-lg p-6 space-y-4">
-          <h3 className="font-grotesque text-lg font-semibold text-white">Create Subscription</h3>
+          <h3 className="font-manrope text-lg font-semibold text-white">Create Subscription</h3>
 
           {savedCards.length === 0 ? (
             <div className="text-center py-6 text-gray-400">
@@ -293,7 +293,7 @@ export default function SubscriptionManagement({
             <div className="space-y-4">
               {/* Select Card */}
               <div>
-                <label className="font-manrope block text-sm font-medium text-gray-300 mb-2">
+                <label className="font-manrope block text-sm font-semibold text-gray-300 mb-2">
                   Select Card
                 </label>
                 <select
@@ -311,7 +311,7 @@ export default function SubscriptionManagement({
 
               {/* Plan Code */}
               <div>
-                <label className="font-manrope block text-sm font-medium text-gray-300 mb-2">
+                <label className="font-manrope block text-sm font-semibold text-gray-300 mb-2">
                   Subscription Code
                 </label>
                 <input

@@ -198,7 +198,7 @@ function PodModal({ orderId, onClose }: { orderId: string; onClose: () => void }
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
       <div className="bg-neutral-800 rounded-2xl border border-neutral-700 w-full max-w-lg max-h-[90vh] overflow-y-auto">
         <div className="sticky top-0 bg-neutral-800 border-b border-neutral-700 px-5 py-4 flex items-center justify-between">
-          <h3 className="font-grotesque text-white font-semibold text-lg">Proof of Delivery</h3>
+          <h3 className="font-manrope text-white font-semibold text-lg">Proof of Delivery</h3>
           <button onClick={onClose} className="text-neutral-400 hover:text-white transition-colors">
             <X className="w-5 h-5" />
           </button>
@@ -225,14 +225,14 @@ function PodModal({ orderId, onClose }: { orderId: string; onClose: () => void }
                     <Calendar className="w-3 h-3" />
                     <span>Delivered</span>
                   </div>
-                  <p className="font-manrope text-white text-sm font-medium">{formatDate(pod.deliveryDate)}</p>
+                  <p className="font-manrope text-white text-sm font-semibold">{formatDate(pod.deliveryDate)}</p>
                 </div>
                 <div className="bg-neutral-900/50 rounded-xl p-3 border border-neutral-700/50">
                   <div className="font-manrope flex items-center gap-2 text-neutral-500 text-xs mb-1">
                     <User className="w-3 h-3" />
                     <span>Recipient</span>
                   </div>
-                  <p className="font-manrope text-white text-sm font-medium">{pod.recipientName}</p>
+                  <p className="font-manrope text-white text-sm font-semibold">{pod.recipientName}</p>
                 </div>
               </div>
 
@@ -500,7 +500,7 @@ export default function DeliveryTracking() {
         <PodModal orderId={showPodForOrderId} onClose={() => setShowPodForOrderId(null)} />
       )}
 
-      <main className="mx-auto max-w-3xl px-4 pb-10 pt-12 md:px-6">
+      <main className="mx-auto max-w-[1280px] px-4 pb-10 pt-12 md:px-6">
         <h1 className="font-manrope text-center text-4xl font-bold md:text-5xl">Track your SIM delivery</h1>
 
         {loading ? (

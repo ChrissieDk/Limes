@@ -2,6 +2,7 @@ import { useEffect, useId, useState } from 'react'
 import { Link, Navigate, useNavigate, useParams } from 'react-router'
 import { CircleCheck, CreditCard, Smartphone } from 'lucide-react'
 import clsx from 'classnames'
+import PlanBadge from '../components/PlanBadge'
 import Navbar from '../components/Navbar'
 import Footer from '../components/Footer'
 import TextField from '../components/TextField'
@@ -59,24 +60,14 @@ function PlanSummary({ plan }: { plan: PublicPlan }) {
     >
       <div className="flex items-start justify-between gap-3">
         <p className="font-manrope text-sm font-semibold text-white">The Lime you picked</p>
-        {plan.badge && (
-          <span
-            title={plan.badge.label}
-            className={clsx(
-              'inline-flex max-w-[55%] items-center overflow-hidden rounded px-2 py-1 font-manrope text-[10px] font-semibold tracking-wide whitespace-nowrap text-neutral-900 uppercase',
-              plan.badge.tone === 'lime' ? 'bg-[#ABFF63]' : 'bg-pink-300',
-            )}
-          >
-            <span className="truncate">{plan.badge.label}</span>
-          </span>
-        )}
+        {plan.badge && <PlanBadge label={plan.badge.label} tone={plan.badge.tone} />}
       </div>
       <p className="font-manrope mt-3 text-2xl font-bold text-white">
         You pay <span className="text-[#ABFF63]">{formatRands(plan.priceCents)}</span> for {plan.name}
       </p>
       <ul className="mt-3 space-y-1.5">
         {plan.features.map((feature) => (
-          <li key={feature.label} className="flex items-center gap-2 font-manrope text-base font-medium text-white">
+          <li key={feature.label} className="flex items-center gap-2 font-manrope text-base font-bold text-white">
             <img src={featureIcon} alt="" className="h-3.5 w-4 shrink-0 object-contain" />
             {feature.label}
           </li>

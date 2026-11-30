@@ -44,13 +44,13 @@ export default class ErrorBoundary extends Component<Props, State> {
         <div className="min-h-screen bg-neutral-900 flex items-center justify-center p-6">
           <div className="max-w-md w-full text-center space-y-4">
             <div className="text-5xl">💥</div>
-            <h1 className="font-grotesque text-white text-xl font-bold">Something went wrong</h1>
+            <h1 className="font-manrope text-white text-xl font-bold">Something went wrong</h1>
             <p className="font-manrope text-neutral-400 text-sm">
               We&apos;ve hit an unexpected error. Try refreshing the page.
             </p>
             <button
               onClick={() => window.location.reload()}
-              className="px-4 py-2 bg-[#ABFF63] text-neutral-900 rounded-lg font-semibold hover:brightness-95 transition-all"
+              className="px-4 py-2 bg-[#ABFF63] text-neutral-900 rounded-lg font-bold hover:brightness-95 transition-all"
             >
               Refresh page
             </button>

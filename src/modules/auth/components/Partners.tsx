@@ -59,12 +59,12 @@ const cards: PartnerCard[] = [
 
 export default function Partners() {
   return (
-    <section id="partners" className="mx-auto max-w-6xl px-6 pb-24 scroll-mt-24">
+    <section id="partners" className="mx-auto max-w-[1280px] px-6 pb-24 scroll-mt-24">
       <div className="font-manrope flex items-center justify-center text-xs text-neutral-400">
         <span className="w-2 h-2 rounded-full bg-blue-400 mr-2" /> For Businesses Powered by Simpal
       </div>
 
-      <h2 className="mt-4 font-grotesque font-bold text-white text-[34px] sm:text-[44px] md:text-[56px] text-center leading-[1.05]">
+      <h2 className="mt-4 font-manrope font-bold text-white text-[34px] sm:text-[44px] md:text-[56px] text-center leading-[1.05]">
         Ready to offer more?
       </h2>
 
@@ -77,7 +77,7 @@ export default function Partners() {
         {cards.map((c) => (
           <div key={c.key} className="rounded-xl bg-neutral-800 text-white p-4">
             <div>{c.icon}</div>
-            <div className="mt-3 font-grotesque font-semibold text-[22px] md:text-[24px] leading-[1.1]">
+            <div className="mt-3 font-manrope font-semibold text-[22px] md:text-[24px] leading-[1.1]">
               {c.title}
             </div>
             <p className="mt-2 text-base text-neutral-300 font-manrope leading-snug">{c.description}</p>

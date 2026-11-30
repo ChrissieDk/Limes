@@ -37,12 +37,12 @@ export function CurrentPlan({ plan, className }: CurrentPlanProps) {
       {/* Header */}
       <div className="flex items-center justify-between mb-6">
         <div className="flex items-center space-x-2">
-          <h3 className="font-grotesque text-white font-semibold text-lg">Current Subscription</h3>
+          <h3 className="font-manrope text-white font-semibold text-lg">Current Subscription</h3>
           <span className="font-manrope bg-white text-neutral-900 text-xs px-2.5 py-1 rounded-full">SIM1</span>
         </div>
         <div className="inline-flex items-center space-x-2 bg-neutral-900 border border-neutral-700 px-3 py-1 rounded-full">
           <span className={`w-2 h-2 rounded-full ${getStatusColor(plan.subscriptionStatus)}`} />
-          <span className="font-manrope text-white text-xs font-medium capitalize">
+          <span className="font-manrope text-white text-xs font-semibold capitalize">
             {plan.subscriptionStatus || 'Subscription'}
           </span>
         </div>
@@ -57,7 +57,7 @@ export function CurrentPlan({ plan, className }: CurrentPlanProps) {
             className="w-7 h-7"
           />
         </div>
-        <h4 className="font-grotesque text-white font-bold text-xl">{plan.name}</h4>
+        <h4 className="font-manrope text-white font-bold text-xl">{plan.name}</h4>
       </div>
 
       {/* Feature tiles */}
@@ -71,7 +71,7 @@ export function CurrentPlan({ plan, className }: CurrentPlanProps) {
             />
             <span>Mobile data</span>
           </div>
-          <div className="font-grotesque text-neutral-900 font-semibold text-xl">{plan.mobileData}</div>
+          <div className="font-manrope text-neutral-900 font-semibold text-xl">{plan.mobileData}</div>
         </div>
         <div className="bg-blue-500 rounded-2xl p-4">
           <div className="font-manrope flex items-center space-x-2 text-neutral-900 text-sm mb-1.5">
@@ -82,14 +82,14 @@ export function CurrentPlan({ plan, className }: CurrentPlanProps) {
             />
             <span>Messaging</span>
           </div>
-          <div className="font-grotesque text-neutral-900 font-semibold text-xl">{plan.messaging}</div>
+          <div className="font-manrope text-neutral-900 font-semibold text-xl">{plan.messaging}</div>
         </div>
         <div className="bg-pink-400 rounded-2xl p-4 col-span-2">
           <div className="font-manrope flex items-center space-x-2 text-neutral-900 text-sm mb-1.5">
             <Phone className="w-4 h-4" />
             <span>Phone</span>
           </div>
-          <div className="font-grotesque text-neutral-900 font-semibold text-xl">{plan.phone}</div>
+          <div className="font-manrope text-neutral-900 font-semibold text-xl">{plan.phone}</div>
         </div>
       </div>
 
@@ -100,7 +100,7 @@ export function CurrentPlan({ plan, className }: CurrentPlanProps) {
             <span className="font-manrope text-neutral-400 text-sm">Auto-renewal</span>
             <div className="flex items-center space-x-2">
               <span className={`w-2 h-2 rounded-full ${plan.isAutoRenewing ? 'bg-lime-400' : 'bg-neutral-500'}`} />
-              <span className="font-manrope text-white text-sm font-medium">
+              <span className="font-manrope text-white text-sm font-semibold">
                 {plan.isAutoRenewing ? 'Enabled' : 'Disabled'}
               </span>
             </div>
@@ -108,7 +108,7 @@ export function CurrentPlan({ plan, className }: CurrentPlanProps) {
           {plan.nextPaymentDate && (
             <div className="flex items-center justify-between">
               <span className="font-manrope text-neutral-400 text-sm">Next payment</span>
-              <span className="font-manrope text-white text-sm font-medium">
+              <span className="font-manrope text-white text-sm font-semibold">
                 {formatDate(plan.nextPaymentDate)}
               </span>
             </div>
@@ -130,11 +130,11 @@ export function CurrentPlan({ plan, className }: CurrentPlanProps) {
         <div className="relative">
           <div className="absolute inset-0 translate-x-2 translate-y-2 rounded-2xl bg-neutral-900" />
           <div className="relative bg-white rounded-2xl p-2 flex items-center space-x-3">
-            <button className="bg-lime-400 text-neutral-900 py-2 px-4 rounded-xl font-medium hover:bg-lime-300 transition-colors inline-flex items-center">
+            <button className="bg-lime-400 text-neutral-900 py-2 px-4 rounded-xl font-semibold hover:bg-lime-300 transition-colors inline-flex items-center">
               <span>Edit</span>
               <ChevronRight className="w-4 h-4 ml-1" />
             </button>
-            <button className="bg-white text-neutral-900 py-2 px-4 rounded-xl font-medium border-2 border-neutral-900 hover:bg-neutral-100 transition-colors">
+            <button className="bg-white text-neutral-900 py-2 px-4 rounded-xl font-semibold border-2 border-neutral-900 hover:bg-neutral-100 transition-colors">
               {plan.isAutoRenewing ? 'Manage' : 'Renew'}
             </button>
           </div>
@@ -142,7 +142,7 @@ export function CurrentPlan({ plan, className }: CurrentPlanProps) {
 
         <div className="text-right">
           <div className="font-manrope text-neutral-400 text-sm mb-1">Subscription pricing</div>
-          <div className="font-grotesque text-white font-bold text-3xl">R{plan.price}</div>
+          <div className="font-manrope text-white font-bold text-3xl">R{plan.price}</div>
         </div>
       </div>
     </div>

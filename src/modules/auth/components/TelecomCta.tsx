@@ -3,10 +3,10 @@ import { Link } from 'react-router'
 export default function TelecomCta() {
   return (
     <section className="px-6 pb-24">
-      <div className="mx-auto max-w-6xl overflow-hidden rounded-[26px] bg-[#302F35] px-6 py-7 text-white sm:px-8">
+      <div className="mx-auto max-w-[1280px] overflow-hidden rounded-[26px] bg-[#302F35] px-6 py-7 text-white sm:px-8">
         <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-[1.1fr_0.9fr]">
           <div>
-            <h3 className="font-grotesque text-[30px] font-bold leading-[1.05] tracking-tight text-white sm:text-[34px] md:text-[40px]">
+            <h3 className="font-manrope text-[30px] font-bold leading-[1.05] tracking-tight text-white sm:text-[34px] md:text-[40px]">
               Turn Telecom into a Profit Centre,
               <br />
               without becoming an MVNO.
@@ -18,7 +18,7 @@ export default function TelecomCta() {
             <div className="mt-5">
               <Link
                 to="/contact"
-                className="inline-flex h-10 items-center justify-center rounded-xl bg-white px-5 text-sm font-semibold text-neutral-900 transition-colors hover:bg-neutral-100"
+                className="inline-flex h-10 items-center justify-center rounded-xl bg-white px-5 text-sm font-bold text-neutral-900 transition-colors hover:bg-neutral-100"
               >
                 <span className="font-manrope">Contact Us</span>
               </Link>

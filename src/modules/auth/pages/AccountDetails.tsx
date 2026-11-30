@@ -153,7 +153,7 @@ export default function AccountDetails() {
     <div className="min-h-screen bg-[#1a1a1f] text-white">
       <DashboardNav />
 
-      <main className="mx-auto max-w-3xl px-4 pb-10 pt-12 md:px-6">
+      <main className="mx-auto max-w-[1280px] px-4 pb-10 pt-12 md:px-6">
         <header className="text-center">
           <p className="font-manrope flex items-center justify-center gap-2 text-sm text-neutral-300">
             <span className="size-2.5 rounded-full bg-[#ABFF63]" aria-hidden /> Profile

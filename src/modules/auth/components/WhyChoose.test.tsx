@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest'
-import { fireEvent, render, screen, within } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import { createMemoryRouter, RouterProvider } from 'react-router'
 import WhyChoose from './WhyChoose'
 import { clearCustomPlan, getCustomPlan } from '../flow/customPlanStore'
@@ -37,8 +37,8 @@ describe('WhyChoose (build your own plan)', () => {
       return input
     }
     expect(type(/^Mobile data amount/, '2')).toHaveValue('2')
-    expect(screen.getByRole('group', { name: 'Mobile data unit' })).toHaveTextContent('MBGB')
-    expect(screen.getByRole('button', { name: 'GB', pressed: true })).toBeInTheDocument()
+    expect(screen.getByLabelText(/^Mobile data amount in GB/)).toBeInTheDocument()
+    expect(screen.queryByRole('group', { name: 'Mobile data unit' })).not.toBeInTheDocument()
     expect(type(/^WhatsApp amount/, '500')).toHaveValue('500')
     expect(screen.getByLabelText(/^WhatsApp amount in MB/)).toBeInTheDocument()
     expect(type(/^Airtime amount/, '100')).toHaveValue('R100')
@@ -46,16 +46,6 @@ describe('WhyChoose (build your own plan)', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Buy now' }))
     expect(await screen.findByText('Configure page')).toBeInTheDocument()
     expect(getCustomPlan()).toMatchObject({ data: 80, whatsapp: 30, airtime: 100, voice: 59 })
-  })
-
-  it('the MB/GB switch converts the shown amount without changing the price', () => {
-    renderBuilder()
-    const input = screen.getByLabelText(/^Mobile data amount/)
-    fireEvent.change(input, { target: { value: '2gb' } })
-    fireEvent.blur(input)
-    const group = screen.getByRole('group', { name: 'Mobile data unit' })
-    fireEvent.click(within(group).getByRole('button', { name: 'MB' }))
-    expect(screen.getByLabelText(/^Mobile data amount in MB/)).toHaveValue('2072')
   })
 
   it('keeps the previous value when the input is not understood', () => {

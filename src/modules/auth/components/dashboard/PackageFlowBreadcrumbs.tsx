@@ -127,7 +127,7 @@ export default function PackageFlowBreadcrumbs({ state }: PackageFlowBreadcrumbs
                 &gt;
               </span>
               {isLast ? (
-                <span className="truncate font-medium text-neutral-400" aria-current="page">
+                <span className="truncate font-semibold text-neutral-400" aria-current="page">
                   {item.label}
                 </span>
               ) : (

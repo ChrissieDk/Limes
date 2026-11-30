@@ -18,8 +18,8 @@ const SelectField = forwardRef<HTMLSelectElement, Props>(
       <span className="font-manrope text-sm text-white">{label}</span>
       <div
         className={clsx(
-          'relative h-[52px] rounded-lg border bg-[#302F35] text-white focus-within:border-white/30',
-          error ? 'border-red-400' : 'border-transparent',
+          'relative h-[52px] rounded-lg bg-[#302F35] text-white focus-within:bg-[#3a393f]',
+          error && 'outline outline-1 outline-red-400',
         )}
       >
         <select

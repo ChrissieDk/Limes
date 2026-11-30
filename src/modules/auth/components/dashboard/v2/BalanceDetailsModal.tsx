@@ -59,7 +59,7 @@ export default function BalanceDetailsModal({ open, onClose, label, icon, accent
         <div className="flex items-center justify-between border-b border-white/10 px-6 py-5">
           <div className="flex items-center gap-3">
             <img src={`${import.meta.env.BASE_URL}images/${icon}`} alt="" className="size-8 shrink-0" />
-            <h2 id={titleId} className="font-grotesque text-[22px] font-semibold leading-[1.1]">
+            <h2 id={titleId} className="font-manrope text-[22px] font-semibold leading-[1.1]">
               {label}
             </h2>
           </div>

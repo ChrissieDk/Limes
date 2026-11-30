@@ -65,11 +65,11 @@ export default function HowToJoinPage() {
       <Navbar />
 
       {/* Hero */}
-      <section className="mx-auto max-w-6xl px-6 pt-10 pb-6">
+      <section className="mx-auto max-w-[1280px] px-6 pt-10 pb-6">
         <div className="font-manrope flex items-center justify-center text-sm text-neutral-400">
           <span className="size-1.5 rounded-full bg-yellow-300 mr-2" /> How To&apos;s
         </div>
-        <h1 className="mt-4 font-grotesque font-bold text-center leading-[1.05]">
+        <h1 className="mt-4 font-manrope font-bold text-center leading-[1.05]">
           <span className="block text-[36px] sm:text-[48px] md:text-[64px]">How to Join Limes</span>
         </h1>
         <p className="mt-4 text-center text-neutral-400 text-base md:text-lg font-manrope max-w-2xl mx-auto">
@@ -86,7 +86,7 @@ export default function HowToJoinPage() {
       </section>
 
       {/* Pathways */}
-      <section className="mx-auto max-w-6xl px-6 pb-10">
+      <section className="mx-auto max-w-[1280px] px-6 pb-10">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
           <div className="rounded-[28px] bg-yellow-300 text-neutral-900 border-2 border-black/70 shadow-[4px_4px_0_0_rgba(0,0,0,0.7)] p-6 md:p-8">
             <img
@@ -94,7 +94,7 @@ export default function HowToJoinPage() {
               alt=""
               className="h-10 w-10"
             />
-            <h3 className="mt-4 font-grotesque font-bold text-[24px] md:text-[28px] leading-[1.05]">
+            <h3 className="mt-4 font-manrope font-bold text-[24px] md:text-[28px] leading-[1.05]">
               Get a new Limes SIM
             </h3>
             <p className="mt-3 text-[15px] md:text-base text-neutral-900/80 font-manrope leading-relaxed max-w-[52ch]">
@@ -120,7 +120,7 @@ export default function HowToJoinPage() {
                 to={ctaPath}
                 className="inline-flex items-center gap-2 text-sm font-semibold text-neutral-900 hover:opacity-80 transition-opacity"
               >
-                <span className="font-grotesque">Get a Limes SIM</span>
+                <span className="font-manrope">Get a Limes SIM</span>
                 <span aria-hidden="true">→</span>
               </Link>
             </div>
@@ -132,7 +132,7 @@ export default function HowToJoinPage() {
               alt=""
               className="h-10 w-10"
             />
-            <h3 className="mt-4 font-grotesque font-bold text-[24px] md:text-[28px] leading-[1.05]">
+            <h3 className="mt-4 font-manrope font-bold text-[24px] md:text-[28px] leading-[1.05]">
               Keep your number, switch networks
             </h3>
             <p className="mt-3 text-[15px] md:text-base text-neutral-900/80 font-manrope leading-relaxed max-w-[62ch]">
@@ -162,7 +162,7 @@ export default function HowToJoinPage() {
                 to={ctaPath}
                 className="inline-flex items-center gap-2 text-sm font-semibold text-neutral-900 hover:opacity-80 transition-opacity"
               >
-                <span className="font-grotesque">Switch my number to Limes</span>
+                <span className="font-manrope">Switch my number to Limes</span>
                 <span aria-hidden="true">→</span>
               </Link>
             </div>
@@ -171,10 +171,10 @@ export default function HowToJoinPage() {
       </section>
 
       {/* Steps */}
-      <section className="mx-auto max-w-6xl px-6 pb-10">
+      <section className="mx-auto max-w-[1280px] px-6 pb-10">
         <div className="flex items-center gap-3 mb-6">
           <span className="w-2.5 h-2.5 rounded-full bg-[#ABFF63]" />
-          <h2 className="font-grotesque font-bold text-[24px] md:text-[32px] leading-[1.05]">
+          <h2 className="font-manrope font-bold text-[24px] md:text-[32px] leading-[1.05]">
             The full journey
           </h2>
         </div>
@@ -184,10 +184,10 @@ export default function HowToJoinPage() {
               key={step.number}
               className={`rounded-[28px] ${step.colour} ${step.textColour} border-2 border-black/70 shadow-[4px_4px_0_0_rgba(0,0,0,0.7)] p-6 md:p-8`}
             >
-              <div className="font-grotesque font-bold text-[48px] md:text-[64px] leading-none opacity-30">
+              <div className="font-manrope font-bold text-[48px] md:text-[64px] leading-none opacity-30">
                 {step.number}
               </div>
-              <h3 className="mt-2 font-grotesque font-bold text-[22px] md:text-[24px] leading-[1.05]">
+              <h3 className="mt-2 font-manrope font-bold text-[22px] md:text-[24px] leading-[1.05]">
                 {step.title}
               </h3>
               <p className="mt-3 text-[15px] md:text-base text-neutral-900/80 font-manrope leading-relaxed max-w-[52ch]">
@@ -199,11 +199,11 @@ export default function HowToJoinPage() {
       </section>
 
       {/* Porting deep-dive */}
-      <section className="mx-auto max-w-6xl px-6 pb-24">
+      <section className="mx-auto max-w-[1280px] px-6 pb-24">
         <div className="rounded-[28px] bg-[#26252C] border border-white/10 p-6 md:p-10">
           <div className="flex items-center gap-3 mb-6">
             <span className="w-2.5 h-2.5 rounded-full bg-pink-300" />
-            <h2 className="font-grotesque font-bold text-[24px] md:text-[32px] leading-[1.05]">
+            <h2 className="font-manrope font-bold text-[24px] md:text-[32px] leading-[1.05]">
               Switching your number? Here&apos;s the full picture
             </h2>
           </div>
@@ -211,7 +211,7 @@ export default function HowToJoinPage() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-6">
             {portingNotes.map((note) => (
               <div key={note.title}>
-                <h3 className="font-grotesque font-bold text-white text-lg">{note.title}</h3>
+                <h3 className="font-manrope font-bold text-white text-lg">{note.title}</h3>
                 <p className="mt-1 text-sm text-neutral-400 font-manrope leading-relaxed">{note.body}</p>
               </div>
             ))}

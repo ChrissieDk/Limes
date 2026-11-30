@@ -61,11 +61,11 @@ export default function HowToHub() {
       <Navbar />
 
       {/* Hero */}
-      <section className="mx-auto max-w-6xl px-6 pt-10 pb-6">
+      <section className="mx-auto max-w-[1280px] px-6 pt-10 pb-6">
         <div className="font-manrope flex items-center justify-center text-sm text-neutral-400">
           <span className="size-1.5 rounded-full bg-lime-400 mr-2" /> How To&apos;s
         </div>
-        <h1 className="mt-4 font-grotesque font-bold text-center leading-[1.05]">
+        <h1 className="mt-4 font-manrope font-bold text-center leading-[1.05]">
           <span className="block text-[36px] sm:text-[48px] md:text-[64px]">Never wonder about</span>
           <span className="block text-[36px] sm:text-[48px] md:text-[64px]">a process again</span>
         </h1>
@@ -75,7 +75,7 @@ export default function HowToHub() {
       </section>
 
       {/* Blocks */}
-      <section className="mx-auto max-w-6xl px-6 pb-24">
+      <section className="mx-auto max-w-[1280px] px-6 pb-24">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
           {howTos.map((item) => (
             <Link
@@ -86,14 +86,14 @@ export default function HowToHub() {
               <div className="opacity-80 group-hover:opacity-100 transition-opacity">
                 <img src={item.iconSrc} alt="" className="h-10 w-10 object-contain" />
               </div>
-              <h3 className="mt-4 font-grotesque font-bold text-[22px] md:text-[24px] leading-[1.05]">
+              <h3 className="mt-4 font-manrope font-bold text-[22px] md:text-[24px] leading-[1.05]">
                 {item.title}
               </h3>
               <p className="mt-2 text-[15px] md:text-base text-neutral-900/75 font-manrope leading-relaxed flex-1">
                 {item.description}
               </p>
               <div className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-neutral-900/80 group-hover:text-neutral-900 transition-colors">
-                <span className="font-grotesque">Read guide</span>
+                <span className="font-manrope">Read guide</span>
                 <span aria-hidden="true" className="group-hover:translate-x-1 transition-transform">→</span>
               </div>
             </Link>
@@ -103,13 +103,13 @@ export default function HowToHub() {
         <div className="mt-10 flex items-center justify-center gap-3">
           <Link
             to="/signup"
-            className="inline-flex items-center justify-center rounded-xl bg-[#ABFF63] text-neutral-900 font-semibold text-sm px-5 h-10 shadow-[4px_4px_0_0_rgba(0,0,0,0.7)] border-2 border-black/70 hover:bg-[#ABFF63]/90 transition-colors"
+            className="inline-flex items-center justify-center rounded-xl bg-[#ABFF63] text-neutral-900 font-bold text-sm px-5 h-10 shadow-[4px_4px_0_0_rgba(0,0,0,0.7)] border-2 border-black/70 hover:bg-[#ABFF63]/90 transition-colors"
           >
             <span className="font-manrope">Get started</span>
           </Link>
           <Link
             to="/faqs"
-            className="inline-flex items-center justify-center rounded-xl bg-neutral-800 text-white font-semibold text-sm px-5 h-10 border-2 border-black/70 shadow-[4px_4px_0_0_rgba(0,0,0,0.7)] hover:bg-neutral-700 transition-colors"
+            className="inline-flex items-center justify-center rounded-xl bg-neutral-800 text-white font-bold text-sm px-5 h-10 border-2 border-black/70 shadow-[4px_4px_0_0_rgba(0,0,0,0.7)] hover:bg-neutral-700 transition-colors"
           >
             <span className="font-manrope">Read FAQs</span>
           </Link>

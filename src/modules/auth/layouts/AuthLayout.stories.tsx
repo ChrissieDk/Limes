@@ -55,7 +55,7 @@ export const WithSideContent: Story = {
     variant: 'signup',
     side: (
       <div className="rounded-3xl bg-[#ABFF63] p-8 text-neutral-900">
-        <h3 className="font-grotesque text-3xl font-bold">Why join Limes?</h3>
+        <h3 className="font-manrope text-3xl font-bold">Why join Limes?</h3>
         <ul className="mt-4 list-disc space-y-1 pl-5 font-manrope text-sm">
           <li>No lock-in</li>
           <li>Cash back</li>

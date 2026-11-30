@@ -148,13 +148,13 @@ export default function WhyChoose({ sectionId = 'why', title = 'Build out your p
 
   return (
     <section id={sectionId} className="scroll-mt-24 px-6 py-16 md:py-20">
-      <div className="mx-auto max-w-6xl">
+      <div className="mx-auto max-w-[1280px]">
         <div className="flex items-center justify-center gap-2 font-manrope text-sm text-neutral-400">
           <span className="size-1.5 rounded-full bg-pink-300" />
           Squeeze it your way
         </div>
 
-        <h2 className="font-manrope mt-4 text-center text-[28px] font-bold! leading-[1.15] tracking-normal text-white sm:text-[32px] md:text-[36px]">
+        <h2 className="font-manrope mt-4 text-center text-[20px] font-semibold leading-[1.3] tracking-normal text-white">
           {title}
         </h2>
         <p className="font-manrope mt-3 text-center text-sm text-neutral-400 md:text-base">
@@ -167,25 +167,26 @@ export default function WhyChoose({ sectionId = 'why', title = 'Build out your p
               const enabled = serviceEnabled[item.serviceType] && isServiceAvailable(item.serviceType, packageType)
               const rands = allocation[item.key]
               const isAirtime = item.key === 'airtime'
+              const unitText = isDataKey(item.key) ? dataUnits[item.key] : item.unitLabel
 
               return (
                 <div
                   key={item.key}
-                  className={`flex h-full items-center justify-between gap-3 overflow-hidden rounded-xl px-4 py-4 sm:px-5 ${item.bgClass} ${
+                  className={`flex h-full items-center justify-between gap-3 overflow-hidden rounded-xl px-[14px] py-[18px] ${item.bgClass} ${
                     item.wide ? 'sm:col-span-2' : ''
                   }`}
                 >
-                  <div className="flex min-w-0 flex-1 items-center gap-3 overflow-hidden">
-                    <img src={item.iconSrc} alt="" className="h-12 w-12 shrink-0 object-contain sm:h-14 sm:w-14" />
-                    <div className="min-w-0 flex-1 overflow-hidden">
+                  <div className="min-w-0 flex-1 overflow-hidden">
+                    <div className="flex min-w-0 items-center gap-2">
+                      <img src={item.iconSrc} alt="" className="size-5 shrink-0 object-contain" />
                       <div className="font-manrope truncate text-lg font-bold! leading-tight text-neutral-900 sm:text-xl">{item.label}</div>
-                      <div className="font-manrope truncate text-sm text-neutral-900/70">You pay R{rands}</div>
                     </div>
+                    <div className="font-manrope mt-0.5 truncate text-sm text-neutral-900/70">You pay R{rands}</div>
                   </div>
 
                   <div
                     className={`flex h-16 shrink-0 items-center rounded-md bg-white/70 ${enabled ? '' : 'opacity-70'} ${
-                      item.wide ? 'w-[min(52%,340px)]' : 'w-[min(52%,200px)]'
+                      item.wide ? 'w-[min(52%,340px)]' : 'w-[min(48%,176px)]'
                     }`}
                   >
                     <button
@@ -193,7 +194,7 @@ export default function WhyChoose({ sectionId = 'why', title = 'Build out your p
                       aria-label={`Decrease ${item.label}`}
                       disabled={!enabled}
                       onClick={() => adjustRands(item.key, -item.step)}
-                      className="grid h-full w-10 shrink-0 place-items-center font-manrope text-3xl font-medium leading-none text-neutral-900 disabled:cursor-not-allowed disabled:opacity-60 sm:w-12 sm:text-4xl"
+                      className="grid h-full w-10 shrink-0 place-items-center font-manrope text-3xl font-semibold leading-none text-neutral-900 disabled:cursor-not-allowed disabled:opacity-60 sm:w-12 sm:text-4xl"
                     >
                       −
                     </button>
@@ -222,33 +223,10 @@ export default function WhyChoose({ sectionId = 'why', title = 'Build out your p
                         disabled={!enabled}
                         className="w-full min-w-0 border-0 bg-transparent p-0 text-center font-manrope text-2xl font-bold! leading-none text-neutral-900 outline-none focus:rounded focus:bg-white/60 disabled:opacity-60"
                       />
-                      {isDataKey(item.key) ? (
-                        <div role="group" aria-label={`${item.label} unit`} className="flex rounded-full bg-neutral-900/10 p-0.5">
-                          {(['MB', 'GB'] as const).map((unit) => {
-                            const key = item.key as 'data' | 'whatsapp'
-                            const selected = dataUnits[key] === unit
-                            return (
-                              <button
-                                key={unit}
-                                type="button"
-                                aria-pressed={selected}
-                                disabled={!enabled}
-                                onClick={() => setDataUnits((prev) => ({ ...prev, [key]: unit }))}
-                                className={`rounded-full px-2 font-manrope text-[11px] font-bold leading-4 ${
-                                  selected ? 'bg-neutral-900 text-white' : 'text-neutral-900/70 hover:text-neutral-900'
-                                }`}
-                              >
-                                {unit}
-                              </button>
-                            )
-                          })}
-                        </div>
-                      ) : (
-                        item.unitLabel && (
-                          <span className="font-manrope text-[11px] font-bold leading-4 text-neutral-900/70" aria-hidden>
-                            {item.unitLabel}
-                          </span>
-                        )
+                      {unitText && (
+                        <span className="font-manrope text-[11px] font-bold leading-4 text-neutral-900/70" aria-hidden>
+                          {unitText}
+                        </span>
                       )}
                     </div>
                     <button
@@ -256,7 +234,7 @@ export default function WhyChoose({ sectionId = 'why', title = 'Build out your p
                       aria-label={`Increase ${item.label}`}
                       disabled={!enabled}
                       onClick={() => adjustRands(item.key, item.step)}
-                      className="grid h-full w-10 shrink-0 place-items-center font-manrope text-3xl font-medium leading-none text-neutral-900 disabled:cursor-not-allowed disabled:opacity-60 sm:w-12 sm:text-4xl"
+                      className="grid h-full w-10 shrink-0 place-items-center font-manrope text-3xl font-semibold leading-none text-neutral-900 disabled:cursor-not-allowed disabled:opacity-60 sm:w-12 sm:text-4xl"
                     >
                       +
                     </button>
@@ -301,7 +279,7 @@ export default function WhyChoose({ sectionId = 'why', title = 'Build out your p
                   saveCustomPlan(allocation)
                   navigate(configurePathForPlan(CUSTOM_PLAN_ID))
                 }}
-                className="inline-flex h-10 items-center justify-center rounded-lg bg-[#ABFF63] px-5 font-manrope text-sm font-semibold text-neutral-900 transition-colors hover:bg-[#99FF4D] disabled:cursor-not-allowed disabled:opacity-50"
+                className="inline-flex h-10 items-center justify-center rounded-lg bg-[#ABFF63] px-5 font-manrope text-sm font-bold text-neutral-900 transition-colors hover:bg-[#99FF4D] disabled:cursor-not-allowed disabled:opacity-50"
               >
                 Buy now
               </button>

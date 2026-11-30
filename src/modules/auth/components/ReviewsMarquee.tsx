@@ -16,13 +16,13 @@ const reviews = [
 export default function ReviewsMarquee() {
   return (
     <section className="scroll-mt-24 px-6 py-16 md:py-20">
-      <div className="mx-auto max-w-6xl">
+      <div className="mx-auto max-w-[1280px]">
         <div className="flex items-center justify-center gap-2 font-manrope text-sm text-neutral-400">
           <span className="size-1.5 rounded-full bg-[#CDA7FC]" />
           Don&apos;t just take our word for it
         </div>
 
-        <h2 className="font-manrope mt-4 text-center text-[28px] font-bold! leading-[1.15] tracking-normal text-white sm:text-[32px] md:text-[36px]">
+        <h2 className="font-manrope mt-4 text-center text-[20px] font-semibold leading-[1.3] tracking-normal text-white">
           This is what our customers have to say
         </h2>
 

@@ -82,7 +82,7 @@ export default function FileUpload({ label, onFileSelect, accept = 'image/*,appl
               aria-hidden="true"
               className="h-12 w-12 select-none"
             />
-            <div className="font-grotesque mt-4 font-semibold text-neutral-900 text-2xl">File uploaded</div>
+            <div className="font-manrope mt-4 font-semibold text-neutral-900 text-2xl">File uploaded</div>
             <div className="font-manrope mt-1 text-base text-neutral-500 break-all px-6">{uploadedFileName}</div>
           </div>
         ) : (
@@ -93,7 +93,7 @@ export default function FileUpload({ label, onFileSelect, accept = 'image/*,appl
               aria-hidden="true"
               className="h-12 w-12 select-none"
             />
-            <div className="font-grotesque mt-4 font-semibold text-neutral-900 text-2xl">
+            <div className="font-manrope mt-4 font-semibold text-neutral-900 text-2xl">
               {isDragging ? 'Drop file here' : 'Click to upload or drag and drop'}
             </div>
             <div className="font-manrope mt-2 text-base text-neutral-400">PDF, JPG, PNG (Max 10MB)</div>

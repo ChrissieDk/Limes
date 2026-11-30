@@ -52,11 +52,11 @@ export default function HowToActivate() {
       <Navbar />
 
       {/* Hero */}
-      <section className="mx-auto max-w-6xl px-6 pt-10 pb-6">
+      <section className="mx-auto max-w-[1280px] px-6 pt-10 pb-6">
         <div className="font-manrope flex items-center justify-center text-sm text-neutral-400">
           <span className="size-1.5 rounded-full bg-[#ABFF63] mr-2" /> How To&apos;s
         </div>
-        <h1 className="mt-4 font-grotesque font-bold text-center leading-[1.05]">
+        <h1 className="mt-4 font-manrope font-bold text-center leading-[1.05]">
           <span className="block text-[36px] sm:text-[48px] md:text-[64px]">How to Activate</span>
           <span className="block text-[36px] sm:text-[48px] md:text-[64px]">Your SIM</span>
         </h1>
@@ -74,14 +74,14 @@ export default function HowToActivate() {
       </section>
 
       {/* Scenarios */}
-      <section className="mx-auto max-w-6xl px-6 pb-10">
+      <section className="mx-auto max-w-[1280px] px-6 pb-10">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
           {scenarios.map((s) => (
             <div
               key={s.title}
               className={`rounded-[28px] ${s.colour} text-neutral-900 border-2 border-black/70 shadow-[4px_4px_0_0_rgba(0,0,0,0.7)] p-6 md:p-8`}
             >
-              <h3 className="font-grotesque font-bold text-[22px] md:text-[24px] leading-[1.05]">
+              <h3 className="font-manrope font-bold text-[22px] md:text-[24px] leading-[1.05]">
                 {s.title}
               </h3>
               <ul className="mt-4 space-y-3 text-[15px] md:text-base text-neutral-900/80 font-manrope leading-relaxed">
@@ -98,11 +98,11 @@ export default function HowToActivate() {
       </section>
 
       {/* Notes */}
-      <section className="mx-auto max-w-6xl px-6 pb-24">
+      <section className="mx-auto max-w-[1280px] px-6 pb-24">
         <div className="rounded-[28px] bg-[#26252C] border border-white/10 p-6 md:p-10">
           <div className="flex items-center gap-3 mb-6">
             <span className="w-2.5 h-2.5 rounded-full bg-[#5BA0FF]" />
-            <h2 className="font-grotesque font-bold text-[24px] md:text-[32px] leading-[1.05]">
+            <h2 className="font-manrope font-bold text-[24px] md:text-[32px] leading-[1.05]">
               Activation FAQ
             </h2>
           </div>
@@ -110,7 +110,7 @@ export default function HowToActivate() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-6">
             {notes.map((note) => (
               <div key={note.title}>
-                <h3 className="font-grotesque font-bold text-white text-lg">{note.title}</h3>
+                <h3 className="font-manrope font-bold text-white text-lg">{note.title}</h3>
                 <p className="mt-1 text-sm text-neutral-400 font-manrope leading-relaxed">{note.body}</p>
               </div>
             ))}
@@ -135,13 +135,13 @@ export default function HowToActivate() {
         <div className="mt-8 flex items-center justify-center gap-3">
           <Link
             to="/how-to"
-            className="inline-flex items-center justify-center rounded-xl bg-neutral-800 text-white font-semibold text-sm px-5 h-10 border-2 border-black/70 shadow-[4px_4px_0_0_rgba(0,0,0,0.7)] hover:bg-neutral-700 transition-colors"
+            className="inline-flex items-center justify-center rounded-xl bg-neutral-800 text-white font-bold text-sm px-5 h-10 border-2 border-black/70 shadow-[4px_4px_0_0_rgba(0,0,0,0.7)] hover:bg-neutral-700 transition-colors"
           >
             <span className="font-manrope">← Back to How To&apos;s</span>
           </Link>
           <Link
             to="/dashboard"
-            className="inline-flex items-center justify-center rounded-xl bg-[#ABFF63] text-neutral-900 font-semibold text-sm px-5 h-10 shadow-[4px_4px_0_0_rgba(0,0,0,0.7)] border-2 border-black/70 hover:bg-[#ABFF63]/90 transition-colors"
+            className="inline-flex items-center justify-center rounded-xl bg-[#ABFF63] text-neutral-900 font-bold text-sm px-5 h-10 shadow-[4px_4px_0_0_rgba(0,0,0,0.7)] border-2 border-black/70 hover:bg-[#ABFF63]/90 transition-colors"
           >
             <span className="font-manrope">Go to dashboard</span>
           </Link>

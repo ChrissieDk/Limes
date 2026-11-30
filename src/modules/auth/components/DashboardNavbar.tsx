@@ -197,8 +197,8 @@ export default function DashboardNavbar() {
 
   return (
     <div className="sticky top-3 z-20">
-      <div className="mx-auto max-w-7xl px-6">
-        <nav className="w-full rounded-xl bg-neutral-800 text-white border border-neutral-700">
+      <div className="mx-auto max-w-[1280px] px-6">
+        <nav className="w-full rounded-xl bg-neutral-800 text-white">
           <div className="flex items-center justify-between px-4 py-3">
             <div className="flex items-center">
               <Link to={hasProvisionedSim === true ? '/dashboard' : '/dashboard/packages'}>
@@ -218,7 +218,7 @@ export default function DashboardNavbar() {
                         className="group inline-flex flex-col items-center gap-0.5 py-1 opacity-40 cursor-not-allowed select-none"
                       >
                         <span
-                          className="font-manrope font-medium transition-colors text-white/50"
+                          className="font-manrope font-semibold transition-colors text-white/50"
                         >
                           {item.label}
                         </span>
@@ -234,7 +234,7 @@ export default function DashboardNavbar() {
                         className="group inline-flex flex-col items-center gap-0.5 py-1"
                       >
                         <span
-                          className="font-manrope font-medium transition-colors"
+                          className="font-manrope font-semibold transition-colors"
                           style={{
                             color: item.to === '/dashboard/packages'
                               ? addSimColor
@@ -261,7 +261,7 @@ export default function DashboardNavbar() {
               <div ref={accountMenuRef} className="relative">
                 <button
                   onClick={() => setAccountMenuOpen((v) => !v)}
-                  className="flex items-center justify-between gap-2.5 rounded-2xl border border-neutral-700 bg-neutral-800 px-3 py-1.5 hover:bg-white/5 transition-colors min-w-[200px]"
+                  className="flex items-center justify-between gap-2.5 rounded-2xl bg-neutral-800 px-3 py-1.5 hover:bg-white/5 transition-colors min-w-[200px]"
                 >
                   <div className="flex items-center gap-3 min-w-0">
                     <img
@@ -270,13 +270,13 @@ export default function DashboardNavbar() {
                       aria-hidden="true"
                       className="w-7 h-7 rounded-full flex-shrink-0"
                     />
-                    <span className="font-grotesque text-white text-[15px] font-semibold truncate">{displayName}</span>
+                    <span className="font-manrope text-white text-[15px] font-semibold truncate">{displayName}</span>
                   </div>
                   <ChevronDown className="w-4 h-4 text-white/80 flex-shrink-0" />
                 </button>
 
                 {accountMenuOpen && (
-                  <div className="absolute right-0 top-full mt-2 w-48 rounded-xl border border-neutral-700 bg-neutral-800 shadow-lg p-2 text-sm">
+                  <div className="absolute right-0 top-full mt-2 w-48 rounded-xl bg-neutral-800 shadow-lg p-2 text-sm">
                     <Link
                       to="/dashboard/edit-details"
                       onClick={() => setAccountMenuOpen(false)}
@@ -298,7 +298,7 @@ export default function DashboardNavbar() {
 
             <button 
               aria-label="Menu" 
-              className="lg:hidden inline-flex items-center justify-center size-10 rounded-lg border border-white/10 hover:bg-white/5 transition" 
+              className="lg:hidden inline-flex items-center justify-center size-10 rounded-lg hover:bg-white/5 transition" 
               onClick={() => setMobileMenuOpen((v) => !v)}
             >
               <div className="relative w-5 h-5">
@@ -320,7 +320,7 @@ export default function DashboardNavbar() {
                       title={DISABLED_TAB_TITLE}
                       className="flex items-center justify-between rounded-lg px-3 py-2.5 text-sm opacity-40 cursor-not-allowed select-none"
                     >
-                      <span className="font-manrope font-medium text-white/50">{item.label}</span>
+                      <span className="font-manrope font-semibold text-white/50">{item.label}</span>
                       <span
                         className={`size-1.5 rounded-full ${
                           isNavItemActive(item.to) ? 'opacity-100 bg-white/50' : 'opacity-0'
@@ -334,7 +334,7 @@ export default function DashboardNavbar() {
                       className="flex items-center justify-between rounded-lg px-3 py-2.5 text-sm transition-colors hover:bg-white/5"
                     >
                       <span
-                        className="font-manrope font-medium"
+                        className="font-manrope font-semibold"
                         style={{
                           color: item.to === '/dashboard/packages'
                             ? addSimColor

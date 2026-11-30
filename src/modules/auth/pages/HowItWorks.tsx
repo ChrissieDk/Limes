@@ -62,11 +62,11 @@ export default function HowItWorks() {
       <Navbar />
 
       {/* Hero */}
-      <section className="mx-auto max-w-6xl px-6 pt-10 pb-6">
+      <section className="mx-auto max-w-[1280px] px-6 pt-10 pb-6">
         <div className="font-manrope flex items-center justify-center text-sm text-neutral-400">
           <span className="size-1.5 rounded-full bg-lime-400 mr-2" /> How It Works
         </div>
-        <h1 className="mt-4 font-grotesque font-bold text-center leading-[1.05]">
+        <h1 className="mt-4 font-manrope font-bold text-center leading-[1.05]">
           <span className="block text-[36px] sm:text-[48px] md:text-[64px]">Joining Limes is</span>
           <span className="block text-[36px] sm:text-[48px] md:text-[64px]">refreshingly simple</span>
         </h1>
@@ -77,17 +77,17 @@ export default function HowItWorks() {
       </section>
 
       {/* Steps */}
-      <section className="mx-auto max-w-6xl px-6 pb-10">
+      <section className="mx-auto max-w-[1280px] px-6 pb-10">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
           {steps.map((step) => (
             <div
               key={step.number}
               className={`rounded-[28px] ${step.colour} ${step.textColour} border-2 border-black/70 shadow-[4px_4px_0_0_rgba(0,0,0,0.7)] p-6 md:p-8`}
             >
-              <div className="font-grotesque font-bold text-[48px] md:text-[64px] leading-none opacity-30">
+              <div className="font-manrope font-bold text-[48px] md:text-[64px] leading-none opacity-30">
                 {step.number}
               </div>
-              <h3 className="mt-2 font-grotesque font-bold text-[24px] md:text-[28px] leading-[1.05]">
+              <h3 className="mt-2 font-manrope font-bold text-[24px] md:text-[28px] leading-[1.05]">
                 {step.title}
               </h3>
               <p className="mt-3 text-[15px] md:text-base text-neutral-900/80 font-manrope leading-relaxed max-w-[52ch]">
@@ -100,19 +100,19 @@ export default function HowItWorks() {
         <div className="mt-8 flex items-center justify-center gap-3">
           <Link
             to="/signup"
-            className="inline-flex items-center justify-center rounded-xl bg-[#ABFF63] text-neutral-900 font-semibold text-sm px-5 h-10 shadow-[4px_4px_0_0_rgba(0,0,0,0.7)] border-2 border-black/70 hover:bg-[#ABFF63]/90 transition-colors"
+            className="inline-flex items-center justify-center rounded-xl bg-[#ABFF63] text-neutral-900 font-bold text-sm px-5 h-10 shadow-[4px_4px_0_0_rgba(0,0,0,0.7)] border-2 border-black/70 hover:bg-[#ABFF63]/90 transition-colors"
           >
             <span className="font-manrope">Get started</span>
           </Link>
           <Link
             to="/faqs"
-            className="inline-flex items-center justify-center rounded-xl bg-neutral-800 text-white font-semibold text-sm px-5 h-10 border-2 border-black/70 shadow-[4px_4px_0_0_rgba(0,0,0,0.7)] hover:bg-neutral-700 transition-colors"
+            className="inline-flex items-center justify-center rounded-xl bg-neutral-800 text-white font-bold text-sm px-5 h-10 border-2 border-black/70 shadow-[4px_4px_0_0_rgba(0,0,0,0.7)] hover:bg-neutral-700 transition-colors"
           >
             <span className="font-manrope">Read FAQs</span>
           </Link>
           <Link
             to="/how-to"
-            className="inline-flex items-center justify-center rounded-xl bg-[#26252C] text-white font-semibold text-sm px-5 h-10 border-2 border-black/70 shadow-[4px_4px_0_0_rgba(0,0,0,0.7)] hover:bg-neutral-700 transition-colors"
+            className="inline-flex items-center justify-center rounded-xl bg-[#26252C] text-white font-bold text-sm px-5 h-10 border-2 border-black/70 shadow-[4px_4px_0_0_rgba(0,0,0,0.7)] hover:bg-neutral-700 transition-colors"
           >
             <span className="font-manrope">All How To&apos;s</span>
           </Link>
@@ -120,11 +120,11 @@ export default function HowItWorks() {
       </section>
 
       {/* Porting deep-dive */}
-      <section className="mx-auto max-w-6xl px-6 pb-24">
+      <section className="mx-auto max-w-[1280px] px-6 pb-24">
         <div className="rounded-[28px] bg-[#26252C] border border-white/10 p-6 md:p-10">
           <div className="flex items-center gap-3 mb-6">
             <span className="w-2.5 h-2.5 rounded-full bg-pink-300" />
-            <h2 className="font-grotesque font-bold text-[24px] md:text-[32px] leading-[1.05]">
+            <h2 className="font-manrope font-bold text-[24px] md:text-[32px] leading-[1.05]">
               Switching your number? Here&apos;s the full picture
             </h2>
           </div>
@@ -132,7 +132,7 @@ export default function HowItWorks() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-6">
             {portingNotes.map((note) => (
               <div key={note.title}>
-                <h3 className="font-grotesque font-bold text-white text-lg">{note.title}</h3>
+                <h3 className="font-manrope font-bold text-white text-lg">{note.title}</h3>
                 <p className="mt-1 text-sm text-neutral-400 font-manrope leading-relaxed">{note.body}</p>
               </div>
             ))}

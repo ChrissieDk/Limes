@@ -17,7 +17,7 @@ export function StatusBadge({ status }: StatusBadgeProps) {
   }
   const s = styles[status.toLowerCase()] || { text: 'text-gray-400', bg: 'bg-gray-400/10', dot: 'bg-gray-400' }
   return (
-    <div className={`inline-flex items-center space-x-1 px-2 py-1 rounded-full text-xs font-medium ${s.text} ${s.bg}`}>
+    <div className={`inline-flex items-center space-x-1 px-2 py-1 rounded-full text-xs font-semibold ${s.text} ${s.bg}`}>
       <span className={`w-2.5 h-2.5 rounded-full ${s.dot}`} />
       <span className="capitalize">{status}</span>
     </div>
@@ -37,7 +37,7 @@ export function TransactionHistory({ transactions, loading, className, onOpenFul
   return (
     <div className={`bg-neutral-800 rounded-xl p-3 md:p-6 h-full border border-neutral-700 ${className ?? ''}`}>
       <div className="flex items-center justify-between mb-4 md:mb-6">
-        <h3 className="font-grotesque text-white font-semibold text-base md:text-lg">Recent Transaction History</h3>
+        <h3 className="font-manrope text-white font-semibold text-base md:text-lg">Recent Transaction History</h3>
         <button
           type="button"
           onClick={onOpenFullView}
@@ -112,7 +112,7 @@ export function TransactionsModal({ open, onClose, transactions }: TransactionsM
       <div className="relative w-full max-w-3xl mx-0 sm:mx-4 rounded-2xl bg-neutral-900 text-white shadow-2xl max-h-[82vh] sm:max-h-[85vh] flex flex-col border border-neutral-700">
         <div className="flex items-center justify-between px-5 py-4 border-b border-neutral-800 sticky top-0 bg-neutral-900 z-10 rounded-t-2xl">
           <div>
-            <h2 className="font-grotesque font-extrabold text-lg">All Transactions</h2>
+            <h2 className="font-manrope font-extrabold text-lg">All Transactions</h2>
             <p className="font-manrope text-xs sm:text-sm text-neutral-400">A detailed view of your recent activity.</p>
           </div>
           <button

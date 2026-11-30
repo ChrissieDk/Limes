@@ -242,7 +242,7 @@ function Dashboard() {
           } : undefined}
         />
       )}
-      <main className="mx-auto mt-6 max-w-[calc(72rem+2rem)] space-y-7 px-4 sm:mt-10 md:max-w-[calc(72rem+3rem)] md:px-6">
+      <main className="mx-auto mt-6 max-w-[1280px] space-y-7 px-4 sm:mt-10 md:px-6">
         {balancesLoading ? (
           <div className="space-y-5" aria-busy="true">
             <div className="h-14 animate-pulse rounded-xl bg-[#2e2d33]" />

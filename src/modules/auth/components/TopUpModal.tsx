@@ -59,14 +59,14 @@ function ProductList({ products, selectedProduct, onSelect, categoryId }: Produc
         >
           <div className="flex items-center justify-between gap-4">
             <div className="flex-1 min-w-0">
-              <div className="font-grotesque font-bold text-white text-base">{product.name}</div>
+              <div className="font-manrope font-bold text-white text-base">{product.name}</div>
               <div className="font-manrope text-sm text-neutral-300 mt-1.5 line-clamp-1">{product.description}</div>
             </div>
             <div className="text-right flex-shrink-0">
               <div className={`inline-block px-3 py-1.5 rounded-lg ${priceBgColor}`}>
                 <div className="font-bold text-lg text-white">R{product.price.toFixed(2)}</div>
               </div>
-              <div className="font-manrope text-xs text-neutral-400 font-medium mt-1">once-off</div>
+              <div className="font-manrope text-xs text-neutral-400 font-semibold mt-1">once-off</div>
             </div>
           </div>
         </button>
@@ -94,13 +94,13 @@ function PriceInput({ price, onChange, onAdjust }: { price: number; onChange: (v
         −
       </button>
       <div className="flex items-center justify-center gap-1">
-        <span className="font-grotesque font-extrabold text-6xl tracking-tight text-white">R</span>
+        <span className="font-manrope font-extrabold text-6xl tracking-tight text-white">R</span>
         <input
           type="text"
           inputMode="numeric"
           value={price}
           onChange={handleInput}
-          className="w-32 text-center font-grotesque font-extrabold text-6xl tracking-tight bg-transparent border-0 outline-none focus:ring-0 p-0 text-white"
+          className="w-32 text-center font-manrope font-extrabold text-6xl tracking-tight bg-transparent border-0 outline-none focus:ring-0 p-0 text-white"
           style={{ appearance: 'none' }}
         />
       </div>
@@ -125,12 +125,12 @@ function PaymentSummary({ label, amount, onPurchase, isProcessing, isSuccess }: 
     <div className="space-y-3 pt-2">
       <div className="rounded-2xl bg-[#26252c] p-5 space-y-3">
         <div className="flex items-center justify-between text-sm">
-          <span className="text-neutral-300 font-medium">{label}</span>
+          <span className="text-neutral-300 font-semibold">{label}</span>
           <span className="font-semibold text-white">{label === 'Subscription' ? amount : 'Airtime'}</span>
         </div>
         <div className="border-t border-white/10 pt-3 flex items-center justify-between">
-          <span className="font-grotesque font-bold text-white text-base">Total</span>
-          <span className="font-grotesque font-bold text-3xl text-white">{amount}</span>
+          <span className="font-manrope font-bold text-white text-base">Total</span>
+          <span className="font-manrope font-bold text-3xl text-white">{amount}</span>
         </div>
       </div>
 
@@ -671,7 +671,7 @@ export default function TopUpModal({ open, onClose, phoneNumber, phoneNumbers }:
       <div className="relative w-full max-w-lg sm:max-w-xl mx-0 sm:mx-4 rounded-3xl bg-[#2e2d33] text-white shadow-2xl animate-in fade-in zoom-in duration-200 max-h-[82vh] sm:max-h-[85vh] flex flex-col">
         <div className="flex items-center justify-between px-6 py-5 border-b border-white/10 sticky top-0 bg-[#2e2d33] z-10 rounded-t-3xl">
           <div>
-            <div className="font-grotesque font-bold text-xl text-white">Top-up</div>
+            <div className="font-manrope font-bold text-xl text-white">Top-up</div>
             <div className="font-manrope text-sm text-neutral-400 mt-0.5">Enter the details below to top-up</div>
           </div>
           <button aria-label="Close" className="size-10 grid place-items-center rounded-full text-neutral-400 hover:bg-[#2e2d33]/10 hover:text-neutral-300 text-2xl transition-colors" onClick={onClose}>×</button>
@@ -708,7 +708,7 @@ export default function TopUpModal({ open, onClose, phoneNumber, phoneNumbers }:
                 <div className="flex items-center justify-center">
                   <div className="inline-flex items-center gap-2 rounded-full bg-[#ABFF63]/20 px-4 py-2.5">
                     <span className="font-manrope text-sm text-neutral-300">You'll get:</span>
-                    <span className="font-grotesque text-sm font-bold text-white">
+                    <span className="font-manrope text-sm font-bold text-white">
                       {getServiceDisplayValue(kind.toUpperCase() as ServiceType, price)}
                     </span>
                   </div>
@@ -718,7 +718,7 @@ export default function TopUpModal({ open, onClose, phoneNumber, phoneNumbers }:
 
             {kind === 'bundles' && !selectedCategory && (
               <div className="space-y-4">
-                <h3 className="font-grotesque text-white font-semibold text-base">Choose Bundle Type</h3>
+                <h3 className="font-manrope text-white font-semibold text-base">Choose Bundle Type</h3>
 
                 {loading && (
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -731,7 +731,7 @@ export default function TopUpModal({ open, onClose, phoneNumber, phoneNumbers }:
                 {error && (
                   <div className="text-center py-8">
                     <div className="inline-block rounded-xl bg-red-50 border-2 border-red-200 px-6 py-4">
-                      <p className="text-sm font-medium text-red-700">{error}</p>
+                      <p className="text-sm font-semibold text-red-700">{error}</p>
                     </div>
                   </div>
                 )}
@@ -745,7 +745,7 @@ export default function TopUpModal({ open, onClose, phoneNumber, phoneNumbers }:
             {kind === 'bundles' && selectedCategory && !selectedProduct && (
               <div className="space-y-4">
                 <div className="flex items-center justify-between">
-                  <h3 className="font-grotesque text-white font-semibold text-base">Select a Bundle</h3>
+                  <h3 className="font-manrope text-white font-semibold text-base">Select a Bundle</h3>
                   <button
                     onClick={handleBackToCategories}
                     className="text-sm text-neutral-300 hover:text-white font-semibold transition-colors inline-flex items-center gap-1"
@@ -771,11 +771,11 @@ export default function TopUpModal({ open, onClose, phoneNumber, phoneNumbers }:
 
             {(selectedProduct || kind !== 'bundles') && (
               <div className="space-y-2">
-                <div className="font-grotesque text-neutral-300 text-sm font-semibold">Phone number to top-up</div>
+                <div className="font-manrope text-neutral-300 text-sm font-semibold">Phone number to top-up</div>
                 <div className="relative">
                   <button className="w-full flex items-center gap-3 rounded-xl ring-1 ring-white/20 px-4 py-3 bg-[#2e2d33] text-left hover:ring-white/40 transition-all" onClick={() => setIsPhoneMenuOpen((v) => !v)}>
                     <img src={`${import.meta.env.BASE_URL}images/plan_phone.svg`} alt="" className="h-6 w-6" />
-                    <span className="flex-1 text-white font-medium">{selectedPhoneNumber || 'Select a SIM'}</span>
+                    <span className="flex-1 text-white font-semibold">{selectedPhoneNumber || 'Select a SIM'}</span>
                     <span className={`text-neutral-400 transition-transform text-xl leading-none ${isPhoneMenuOpen ? 'rotate-180' : ''}`}>▾</span>
                   </button>
                   {isPhoneMenuOpen && (
@@ -783,7 +783,7 @@ export default function TopUpModal({ open, onClose, phoneNumber, phoneNumbers }:
                       {(phoneNumbers && phoneNumbers.length > 0 ? phoneNumbers : [selectedPhoneNumber]).filter(Boolean).map((num) => (
                         <button key={num} className="w-full flex items-center gap-3 px-4 py-3 hover:bg-[#2e2d33]/5 text-left transition-colors" onClick={() => { setSelectedPhoneNumber(num); setIsPhoneMenuOpen(false) }}>
                           <span className="font-manrope inline-flex items-center justify-center size-6 rounded bg-[#ABFF63] text-neutral-900 text-xs font-bold">SIM</span>
-                          <span className="text-white font-medium">{num}</span>
+                          <span className="text-white font-semibold">{num}</span>
                         </button>
                       ))}
                     </div>
@@ -794,14 +794,14 @@ export default function TopUpModal({ open, onClose, phoneNumber, phoneNumbers }:
 
             {paymentError && (
               <div className="rounded-xl bg-red-50 border-2 border-red-200 p-4">
-                <p className="text-sm font-medium text-red-700">{paymentError}</p>
+                <p className="text-sm font-semibold text-red-700">{paymentError}</p>
               </div>
             )}
 
             {paymentSuccess && (
               <div className="rounded-xl bg-green-50 border-2 border-green-200 p-4 flex items-center gap-3">
                 <Loader2 className="w-5 h-5 text-green-600 animate-spin" />
-                <p className="font-manrope text-sm font-medium text-green-700">Payment successful! Closing...</p>
+                <p className="font-manrope text-sm font-semibold text-green-700">Payment successful! Closing...</p>
               </div>
             )}
 
@@ -824,7 +824,7 @@ export default function TopUpModal({ open, onClose, phoneNumber, phoneNumbers }:
                   disabled={isPaymentProcessing || paymentSuccess}
                   className="w-4 h-4 rounded border-white/20 text-[#ABFF63] focus:ring-[#ABFF63] focus:ring-offset-0 accent-[#ABFF63]"
                 />
-                <span className="text-sm text-neutral-300 font-medium">Save this card for faster checkout next time</span>
+                <span className="text-sm text-neutral-300 font-semibold">Save this card for faster checkout next time</span>
               </label>
             )}
 

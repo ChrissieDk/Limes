@@ -77,7 +77,7 @@ export default function Notifications() {
     <div className="min-h-screen bg-[#1a1a1f] text-white">
       <DashboardNav />
 
-      <main className="mx-auto max-w-3xl px-4 pb-10 pt-12 md:px-6">
+      <main className="mx-auto max-w-[1280px] px-4 pb-10 pt-12 md:px-6">
         <h1 className="font-manrope text-center text-4xl font-bold md:text-5xl">Notifications</h1>
 
         <div role="group" aria-label="Filter notifications" className="font-manrope mt-12 flex gap-3 overflow-x-auto pb-1">
@@ -87,7 +87,7 @@ export default function Notifications() {
               type="button"
               aria-pressed={filter === f}
               onClick={() => setFilter(f)}
-              className={`shrink-0 rounded-full border border-white px-3.5 py-1 text-base font-medium transition-colors ${
+              className={`shrink-0 rounded-full border border-white px-3.5 py-1 text-base font-semibold transition-colors ${
                 filter === f ? 'bg-white text-neutral-900' : 'text-white hover:bg-white/10'
               }`}
             >
