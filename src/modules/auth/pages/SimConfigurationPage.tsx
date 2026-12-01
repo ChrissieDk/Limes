@@ -1,6 +1,6 @@
 import { useId, useState } from 'react'
 import { Link, Navigate, useNavigate, useParams } from 'react-router'
-import { CircleCheck, CreditCard, Smartphone } from 'lucide-react'
+import { CircleCheck, CreditCard } from 'lucide-react'
 import clsx from 'classnames'
 import PlanBadge from '../components/PlanBadge'
 import Navbar from '../components/Navbar'
@@ -10,8 +10,10 @@ import { formatRands, type PublicPlan, type PublicPlanFees } from '../../catalog
 import { useFlowPlan } from '../flow/useFlowPlan'
 import { checkSimPublic, isValidIccidFormat, normalizeIccid } from '../../inventory/stubs/publicSimCheck'
 import AddToCartSheet from '../components/AddToCartSheet'
-import EsimCompatibilitySheet from '../components/EsimCompatibilitySheet'
 import { usePackageSelectionStore, type PackageSelection, type SimOption } from '../flow/packageSelectionStore'
+import { useAuthState } from '../hooks/useAuthState'
+import { userService } from '../services/userService'
+import { isEligibleForDirectPurchase, selectedPackageFromPlan } from '../flow/directPurchase'
 
 export const CART_PATH = '/cart'
 
@@ -24,19 +26,15 @@ type OptionConfig = {
   title: string
   description: string
   price: string
-  icon: typeof Smartphone
+  icon: typeof CreditCard
 }
 
-/** Prices follow the server quote rule: a SIM fee for eSIM and physical, delivery for physical only. */
+/**
+ * The SIM choices on sale: a delivered SIM (SIM fee plus delivery, as the server quotes it) or a
+ * SIM already in hand (free). eSIM is not available yet, so it is not offered.
+ */
 function optionsFor(fees: PublicPlanFees): OptionConfig[] {
   return [
-    {
-      value: 'esim',
-      title: 'I want a Limes eSIM',
-      description: 'Activate Limes on your eSIM-enabled phone.',
-      price: formatRands(fees.simPriceCents),
-      icon: Smartphone,
-    },
     {
       value: 'physical',
       title: 'I want a physical Limes SIM',
@@ -83,19 +81,20 @@ export default function SimConfigurationPage() {
   const { planId = '' } = useParams()
   const navigate = useNavigate()
   const { selection, save } = usePackageSelectionStore()
+  const { user } = useAuthState()
   const groupId = useId()
   const iccidErrorId = `${groupId}-iccid-error`
 
   const planState = useFlowPlan(planId)
   const flow = planState.status === 'ready' ? planState.flow : null
+  // A stored eSIM choice predates eSIM being withdrawn, so the customer picks again.
   const [simOption, setSimOption] = useState<SimOption | null>(
-    selection?.planId === planId ? selection.simOption : null,
+    selection?.planId === planId && selection.simOption !== 'esim' ? selection.simOption : null,
   )
   const [iccid, setIccid] = useState(selection?.planId === planId ? (selection.iccid ?? '') : '')
   const [iccidError, setIccidError] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
   const [sheetOpen, setSheetOpen] = useState(false)
-  const [compatOpen, setCompatOpen] = useState(false)
 
   if (planState.status === 'missing') {
     return <Navigate to="/subscriptions" replace />
@@ -104,15 +103,38 @@ export default function SimConfigurationPage() {
   const canContinue =
     !submitting && simOption !== null && (simOption !== 'has-sim' || isValidIccidFormat(iccid))
 
+  /**
+   * Signed-in customers with RICA and a line go straight to the dashboard payment modal with this plan.
+   * Everyone else (and anyone whose account can't be read right now) gets the usual choices.
+   */
+  const proceed = async () => {
+    if (!flow || (simOption !== 'physical' && simOption !== 'has-sim')) return
+    if (user) {
+      const selectedPackage = selectedPackageFromPlan(flow, simOption, normalizeIccid(iccid))
+      if (selectedPackage) {
+        try {
+          if (isEligibleForDirectPurchase(await userService.getCurrentUser())) {
+            navigate('/dashboard', { state: { selectedPackage } })
+            return
+          }
+        } catch {
+          // Fall through to the usual choices.
+        }
+      }
+    }
+    setSheetOpen(true)
+  }
+
   const handleContinue = async () => {
     if (!flow || !simOption || submitting) return
 
-    if (simOption === 'esim') {
-      setCompatOpen(true)
-      return
-    }
     if (simOption !== 'has-sim') {
-      setSheetOpen(true)
+      setSubmitting(true)
+      try {
+        await proceed()
+      } finally {
+        setSubmitting(false)
+      }
       return
     }
 
@@ -129,7 +151,7 @@ export default function SimConfigurationPage() {
         setIccidError(outcome.message)
         return
       }
-      setSheetOpen(true)
+      await proceed()
     } finally {
       setSubmitting(false)
     }
@@ -219,23 +241,6 @@ export default function SimConfigurationPage() {
                         <span className="font-manrope block text-[15px] font-semibold text-white">{option.title}</span>
                         <span className="font-manrope block text-xs text-neutral-400">
                           {option.description}
-                          {option.value === 'esim' && (
-                            <>
-                              {' '}
-                              <button
-                                type="button"
-                                onClick={(e) => {
-                                  e.preventDefault()
-                                  setSimOption('esim')
-                                  setIccidError(null)
-                                  setCompatOpen(true)
-                                }}
-                                className="underline underline-offset-2 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#ABFF63]"
-                              >
-                                Check device compatibility
-                              </button>
-                            </>
-                          )}
                         </span>
                       </span>
                       <span className="font-manrope shrink-0 text-sm font-bold text-white">{option.price}</span>
@@ -287,25 +292,13 @@ export default function SimConfigurationPage() {
                 disabled={!canContinue}
                 className="inline-flex h-10 items-center justify-center rounded-lg bg-[#ABFF63] px-5 font-manrope text-sm font-bold text-black transition-colors hover:bg-[#99FF4D] focus:outline-none focus-visible:ring-2 focus-visible:ring-white disabled:cursor-not-allowed disabled:opacity-50"
               >
-                {submitting ? 'Checking SIM…' : 'Continue'}
+                {submitting ? (simOption === 'has-sim' ? 'Checking SIM…' : 'Please wait…') : 'Continue'}
               </button>
             </div>
           </>
         )}
       </main>
       <Footer />
-      <EsimCompatibilitySheet
-        open={compatOpen}
-        onContinueWithEsim={() => {
-          setCompatOpen(false)
-          setSheetOpen(true)
-        }}
-        onGetPhysicalSim={() => {
-          setSimOption('physical')
-          setCompatOpen(false)
-        }}
-        onClose={() => setCompatOpen(false)}
-      />
       {flow && (
         <AddToCartSheet
           open={sheetOpen}

@@ -1,9 +1,10 @@
 import axios from 'axios'
-import { z } from 'zod'
 import { apiClient } from '../../../config/api'
 import { SIGNUP_SESSION_HEADER } from '../../../config/publicApi'
 import { clearSignupSession, getStoredSignupSession, isSessionRejectedResponse, SignupSessionLostError } from './signupSession'
 import { saveSignupOrder, type SignupOrder } from './signupOrderStore'
+import { toSignupOrder } from './signupOrders'
+import { getPackageSelection } from './packageSelectionStore'
 
 /** A claim the server refused, with its error code (for example `SIGNUP_INCOMPLETE`). */
 export class SignupClaimError extends Error {
@@ -15,20 +16,6 @@ export class SignupClaimError extends Error {
     this.code = code
   }
 }
-
-const claimResponseSchema = z.object({
-  orderId: z.string().min(1),
-  planId: z.string().min(1),
-  sim: z.object({ type: z.enum(['esim', 'physical', 'has-sim']) }),
-  planPriceCents: z.number().int().nonnegative(),
-  simPriceCents: z.number().int().nonnegative(),
-  deliveryFeeCents: z.number().int().nonnegative(),
-  discountPercent: z.number().int().min(0).max(100),
-  totalCents: z.number().int().nonnegative(),
-  priceChanged: z.boolean(),
-  packageCode: z.string().nullish(),
-  packagePriceCents: z.number().int().nonnegative().nullish(),
-})
 
 /**
  * Turns the guest session into an order on the server (`POST /api/signup/claim`). Needs the
@@ -59,23 +46,8 @@ export async function claimSignupOrder(): Promise<SignupOrder> {
     throw err
   }
 
-  const parsed = claimResponseSchema.safeParse(data)
-  if (!parsed.success) throw new Error('Unexpected claim response')
-
-  const response = parsed.data
-  const order: SignupOrder = {
-    orderId: response.orderId,
-    planId: response.planId,
-    simType: response.sim.type,
-    planPriceCents: response.planPriceCents,
-    simPriceCents: response.simPriceCents,
-    deliveryFeeCents: response.deliveryFeeCents,
-    discountPercent: response.discountPercent,
-    totalCents: response.totalCents,
-    priceChanged: response.priceChanged,
-    ...(response.packageCode ? { packageCode: response.packageCode } : {}),
-    ...(response.packagePriceCents != null ? { packagePriceCents: response.packagePriceCents } : {}),
-  }
+  const order = toSignupOrder(data, getPackageSelection()?.iccid)
+  if (!order) throw new Error('Unexpected claim response')
   saveSignupOrder(order)
   clearSignupSession()
   return order

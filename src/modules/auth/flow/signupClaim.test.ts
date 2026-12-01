@@ -3,6 +3,7 @@ import { apiClient } from '../../../config/api'
 import { claimSignupOrder, SignupClaimError } from './signupClaim'
 import { getSignupOrder, clearSignupOrder } from './signupOrderStore'
 import { SignupSessionLostError, getStoredSignupSession } from './signupSession'
+import { savePackageSelection, clearPackageSelection } from './packageSelectionStore'
 
 vi.mock('../../../config/api', () => ({ apiClient: { post: vi.fn() } }))
 vi.mock('../../../config/publicApi', () => ({
@@ -75,6 +76,17 @@ describe('claimSignupOrder', () => {
     const order = await claimSignupOrder()
 
     expect(order).toMatchObject({ packageCode: 'DATA5', packagePriceCents: 5000, priceChanged: true })
+  })
+
+  it('keeps the ICCID of a SIM in hand from the selection, because the claim response leaves it out', async () => {
+    storeSession()
+    savePackageSelection({ planId: 'limes130', simOption: 'has-sim', iccid: '8927078220008762165' })
+    post.mockResolvedValue({ data: { ...claimBody, sim: { type: 'has-sim' } } })
+
+    const order = await claimSignupOrder()
+
+    expect(order.iccid).toBe('8927078220008762165')
+    clearPackageSelection()
   })
 
   it('turns a refused claim into a SignupClaimError carrying the server code', async () => {

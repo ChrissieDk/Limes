@@ -35,6 +35,15 @@ const meta = {
     customerEmail: 'demo@limes.co.za',
     customerName: 'Demo User',
     customerPhone: '0820000000',
+    defaultAddress: {
+      streetNo: '12',
+      streetName: 'Protea Street',
+      suburb: 'Pearly Beach',
+      city: 'Gansbaai',
+      stateOrProvince: 'Western Cape',
+      postCode: '7220',
+      country: 'South Africa',
+    },
   },
   parameters: designerMeta({
     subtitle: 'Delivery vs activate-on-existing-SIM',
@@ -57,4 +66,26 @@ export const NeedsSimWithShipping: Story = {
 export const HasSimFreeDelivery: Story = {
   args: { selectedPackage: hasSimPackage },
   parameters: designerStory('SIM already in hand. No address form — confirm activation on the existing ICCID.'),
+};
+
+const signupPlanPackage: SelectedPackage = {
+  productId: '7023225P',
+  simPackageProductId: '7023225P',
+  name: 'Mobile Contract Package',
+  price: 368.1,
+  priceInCents: 36810,
+  deliveryCents: 6000,
+  packageType: 'contract',
+  simStatus: 'needs-sim',
+  planChargeType: 'once-off',
+  isSignupPlan: true,
+  signupPlanId: 'd96a2b69-7a1a-4a67-8024-b2da564967e9',
+  features: { description: '30GB data, Unlimited SMS' },
+};
+
+export const SignupPlanAddASim: Story = {
+  args: { selectedPackage: signupPlanPackage },
+  parameters: designerStory(
+    'A signed-in customer adding a SIM from the plan catalogue. Price is the plan plus the SIM fee; delivery comes from the catalogue.',
+  ),
 };

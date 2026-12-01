@@ -5,6 +5,7 @@ import { createMemoryRouter, RouterProvider } from 'react-router'
 import PayPage from './PayPage'
 import { apiClient } from '../../../config/api'
 import { paymentService } from '../../payment/services/paymentService'
+import { subscriptionService } from '../../subscription/services/subscriptionService'
 import { clearSignupOrder, getSignupOrder, saveSignupOrder, type SignupOrder } from '../flow/signupOrderStore'
 import { clearPackageSelection, getPackageSelection, savePackageSelection } from '../flow/packageSelectionStore'
 import { TEST_CATALOGUE } from '../../../test/publicCatalogue'
@@ -12,7 +13,12 @@ import { TEST_CATALOGUE } from '../../../test/publicCatalogue'
 vi.mock('../components/Navbar', () => ({ default: () => <nav /> }))
 vi.mock('../components/Footer', () => ({ default: () => <footer /> }))
 vi.mock('../../../config/api', () => ({ apiClient: { post: vi.fn() }, API_BASE_URL: '/api' }))
-vi.mock('../../payment/services/paymentService', () => ({ paymentService: { verifyPayment: vi.fn() } }))
+vi.mock('../../payment/services/paymentService', () => ({
+  paymentService: { verifyPayment: vi.fn(), requestRefund: vi.fn() },
+}))
+vi.mock('../../subscription/services/subscriptionService', () => ({
+  subscriptionService: { createSubscription: vi.fn() },
+}))
 vi.mock('../../catalog/services/publicPlans', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../../catalog/services/publicPlans')>()
   return { ...actual, loadPublicPlanCatalogue: vi.fn(async () => TEST_CATALOGUE) }
@@ -20,6 +26,8 @@ vi.mock('../../catalog/services/publicPlans', async (importOriginal) => {
 
 const post = vi.mocked(apiClient.post)
 const verify = vi.mocked(paymentService.verifyPayment)
+const refund = vi.mocked(paymentService.requestRefund)
+const createSubscriber = vi.mocked(subscriptionService.createSubscription)
 const resumeTransaction = vi.fn()
 
 /** Stands in for the Paystack popup script loaded by the page. */
@@ -30,12 +38,12 @@ class FakePaystackPop {
 const order: SignupOrder = {
   orderId: 'order-1',
   planId: 'limes130',
-  simType: 'esim',
+  simType: 'physical',
   planPriceCents: 9900,
   simPriceCents: 2900,
-  deliveryFeeCents: 0,
+  deliveryFeeCents: 6500,
   discountPercent: 0,
-  totalCents: 12800,
+  totalCents: 19300,
   priceChanged: false,
 }
 
@@ -66,6 +74,8 @@ describe('PayPage', () => {
     clearPackageSelection()
     post.mockReset().mockResolvedValue(initResponse)
     verify.mockReset().mockResolvedValue({ success: true, message: 'ok' })
+    refund.mockReset().mockResolvedValue({ success: true, message: 'ok' })
+    createSubscriber.mockReset().mockResolvedValue({ detail: { msisdn: '27612345678' } })
     resumeTransaction.mockReset()
     vi.stubGlobal('PaystackPop', FakePaystackPop)
   })
@@ -83,40 +93,98 @@ describe('PayPage', () => {
     saveSignupOrder(order)
     renderPage()
     expect(await screen.findByText('Limes130')).toBeInTheDocument()
-    expect(screen.getByTestId('pay-total')).toHaveTextContent('R128')
-    expect(screen.getByRole('button', { name: 'Pay R128' })).toBeEnabled()
+    expect(screen.getByTestId('pay-total')).toHaveTextContent('R193')
+    expect(screen.getByRole('button', { name: 'Pay R193' })).toBeEnabled()
     expect(screen.queryByRole('status')).not.toBeInTheDocument()
   })
 
   it('tells the customer when the price changed at claim, with the new total', async () => {
     saveSignupOrder({ ...order, priceChanged: true })
     renderPage()
-    expect(await screen.findByRole('status')).toHaveTextContent('Your new total is R128.')
+    expect(await screen.findByRole('status')).toHaveTextContent('Your new total is R193.')
   })
 
   it('starts payment for the order and opens the Paystack popup with the access code', async () => {
     const user = userEvent.setup()
     saveSignupOrder(order)
     renderPage()
-    await user.click(await screen.findByRole('button', { name: 'Pay R128' }))
+    await user.click(await screen.findByRole('button', { name: 'Pay R193' }))
     expect(post).toHaveBeenCalledWith('/signup/orders/order-1/payment', {})
     expect(resumeTransaction).toHaveBeenCalledWith('AC-1', expect.objectContaining({ onSuccess: expect.any(Function) }))
   })
 
-  it('confirms the payment, clears the signup and goes to order received', async () => {
+  it('still opens checkout when the payment start has no reference yet', async () => {
+    const user = userEvent.setup()
+    post.mockResolvedValue({
+      data: {
+        success: true,
+        data: { authorization_url: 'https://paystack.test/x', access_code: 'AC-1', reference: null },
+      },
+    })
+    saveSignupOrder(order)
+    renderPage()
+    await user.click(await screen.findByRole('button', { name: 'Pay R193' }))
+
+    expect(resumeTransaction).toHaveBeenCalledWith('AC-1', expect.any(Object))
+    const options = resumeTransaction.mock.calls[0][1] as { onSuccess: (t: Record<string, unknown>) => void }
+    await act(async () => options.onSuccess({ reference: 'REF-FROM-POPUP' }))
+    expect(verify).toHaveBeenCalledWith({ reference: 'REF-FROM-POPUP' })
+  })
+
+  it('confirms the payment, creates the line, clears the signup and goes to order received', async () => {
     const user = userEvent.setup()
     saveSignupOrder(order)
     savePackageSelection({ planId: 'limes130', simOption: 'esim' })
     renderPage()
-    await user.click(await screen.findByRole('button', { name: 'Pay R128' }))
+    await user.click(await screen.findByRole('button', { name: 'Pay R193' }))
 
     const options = resumeTransaction.mock.calls[0][1] as { onSuccess: (t: Record<string, unknown>) => void }
     await act(async () => options.onSuccess({ reference: 'REF-1' }))
 
     expect(verify).toHaveBeenCalledWith({ reference: 'REF-1' })
     expect(await screen.findByText('Order received page')).toBeInTheDocument()
+    expect(createSubscriber).toHaveBeenCalledWith({ productId: '7023225P', eSim: false, address: [] })
     expect(getSignupOrder()).toBeNull()
     expect(getPackageSelection()).toBeNull()
+  })
+
+  it('does not create the line until the payment is confirmed', async () => {
+    const user = userEvent.setup()
+    saveSignupOrder(order)
+    verify.mockRejectedValueOnce(new Error('network'))
+    renderPage()
+    await user.click(await screen.findByRole('button', { name: 'Pay R193' }))
+
+    const options = resumeTransaction.mock.calls[0][1] as { onSuccess: (t: Record<string, unknown>) => void }
+    await act(async () => options.onSuccess({ reference: 'REF-1' }))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent("We couldn't confirm your payment yet")
+    expect(createSubscriber).not.toHaveBeenCalled()
+  })
+
+  it('reports a refund and offers no second payment when the line cannot be created', async () => {
+    const user = userEvent.setup()
+    saveSignupOrder(order)
+    createSubscriber.mockRejectedValue(new Error('MVNX down'))
+    renderPage()
+    await user.click(await screen.findByRole('button', { name: 'Pay R193' }))
+
+    const options = resumeTransaction.mock.calls[0][1] as { onSuccess: (t: Record<string, unknown>) => void }
+    await act(async () => options.onSuccess({ reference: 'REF-1' }))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('A refund has been requested')
+    expect(refund).toHaveBeenCalledWith(expect.objectContaining({ transactionReference: 'REF-1' }))
+    expect(screen.queryByRole('button')).not.toBeInTheDocument()
+    expect(screen.queryByText('Order received page')).not.toBeInTheDocument()
+  })
+
+  it('goes straight to order received when the line already exists, without creating another', async () => {
+    saveSignupOrder({ ...order, subscriberMsisdn: '27612345678' })
+    renderPage()
+    expect(await screen.findByText('Order received page')).toBeInTheDocument()
+    expect(createSubscriber).not.toHaveBeenCalled()
+    expect(post).not.toHaveBeenCalled()
+    expect(getSignupOrder()).toBeNull()
   })
 
   it('keeps the customer on the page when confirmation fails, and lets them check again', async () => {
@@ -124,7 +192,7 @@ describe('PayPage', () => {
     saveSignupOrder(order)
     verify.mockRejectedValueOnce(new Error('network'))
     renderPage()
-    await user.click(await screen.findByRole('button', { name: 'Pay R128' }))
+    await user.click(await screen.findByRole('button', { name: 'Pay R193' }))
 
     const options = resumeTransaction.mock.calls[0][1] as { onSuccess: (t: Record<string, unknown>) => void }
     await act(async () => options.onSuccess({ reference: 'REF-1' }))
@@ -141,13 +209,13 @@ describe('PayPage', () => {
     const user = userEvent.setup()
     saveSignupOrder(order)
     renderPage()
-    await user.click(await screen.findByRole('button', { name: 'Pay R128' }))
+    await user.click(await screen.findByRole('button', { name: 'Pay R193' }))
 
     const options = resumeTransaction.mock.calls[0][1] as { onCancel: () => void }
     act(() => options.onCancel())
 
     expect(await screen.findByRole('alert')).toHaveTextContent('Payment was cancelled')
-    expect(screen.getByRole('button', { name: 'Pay R128' })).toBeEnabled()
+    expect(screen.getByRole('button', { name: 'Pay R193' })).toBeEnabled()
     expect(verify).not.toHaveBeenCalled()
   })
 
@@ -161,7 +229,7 @@ describe('PayPage', () => {
       }),
     )
     renderPage()
-    await user.click(await screen.findByRole('button', { name: 'Pay R128' }))
+    await user.click(await screen.findByRole('button', { name: 'Pay R193' }))
     expect(await screen.findByRole('alert')).toHaveTextContent('Payment could not be started. Try again.')
     expect(resumeTransaction).not.toHaveBeenCalled()
   })

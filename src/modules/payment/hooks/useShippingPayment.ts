@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { paymentService } from '../services/paymentService'
 import { subscriptionService } from '../../subscription/services/subscriptionService'
 import { log } from '../../../lib/sentry-logger'
@@ -7,8 +7,17 @@ import { buildServicesFromAllocation, convertRandsToServiceValue, getDefaultExpi
 import { SHIPPING_COST_CENTS } from '../../../constants/shipping'
 import { getAxiosErrorMessage } from '../../../utils/errorMessage'
 import type { SelectedPackage, RicaData } from '../../auth/components/ShippingModal'
+import { placeDirectSignupOrder, startSignupOrderPayment } from '../../auth/flow/signupOrders'
+import { createSubscriberForOrder, SubscriberCreationError } from '../../auth/flow/createSubscriberForOrder'
+import { signupAddressFromRica } from '../../auth/flow/directPurchase'
+import { clearSignupOrder, type SignupOrder } from '../../auth/flow/signupOrderStore'
 
-
+/** Delivery charged with the package: the catalogue fee for a signup plan, else the fixed cost for a SIM on order. */
+function shippingCentsFor(selectedPackage: SelectedPackage | undefined): number {
+  if (!selectedPackage) return 0
+  if (selectedPackage.deliveryCents !== undefined) return selectedPackage.deliveryCents
+  return selectedPackage.simStatus === 'needs-sim' ? SHIPPING_COST_CENTS : 0
+}
 
 export interface ShippingPaymentState {
   isInitializing: boolean
@@ -16,6 +25,8 @@ export interface ShippingPaymentState {
   verificationError: string | null
   paymentSuccess: boolean
   refundRequested: boolean
+  /** Set when a signup plan's server price differs from the one shown; paying again uses the new price. */
+  priceNotice: string | null
   initializePayment: () => Promise<void>
 }
 
@@ -30,6 +41,9 @@ export function useShippingPayment(
   const [verificationError, setVerificationError] = useState<string | null>(null)
   const [paymentSuccess, setPaymentSuccess] = useState(false)
   const [refundRequested, setRefundRequested] = useState(false)
+  const [priceNotice, setPriceNotice] = useState<string | null>(null)
+  // A signup plan's order, placed once per modal so paying again never creates a second order.
+  const signupOrderRef = useRef<SignupOrder | null>(null)
 
   const handlePaymentVerification = async (reference: string) => {
     setIsVerifyingPayment(true)
@@ -59,6 +73,19 @@ export function useShippingPayment(
         // Existing SIM mode: skip subscriber creation and RICA check
         targetMsisdn = assignToMsisdn
         log.info('payment_verification_existing_sim', { reference, msisdn: targetMsisdn })
+      } else if (selectedPackage?.isSignupPlan && signupOrderRef.current) {
+        // Same step as /pay: the product and ICCID come from the order, and a failure is refunded.
+        try {
+          targetMsisdn = await createSubscriberForOrder(signupOrderRef.current, reference)
+          log.info('subscriber_created', { reference, msisdn: targetMsisdn })
+        } catch (subscriberErr) {
+          log.error('subscriber_creation_failed', { reference, error: String(subscriberErr) })
+          if (subscriberErr instanceof SubscriberCreationError) setRefundRequested(subscriberErr.refundRequested)
+          throw subscriberErr
+        } finally {
+          signupOrderRef.current = null
+          clearSignupOrder()
+        }
       } else {
         // New SIM mode: create subscriber
         if (!ricaData) throw new Error('RICA data is required for subscriber creation')
@@ -97,47 +124,50 @@ export function useShippingPayment(
         }
       }
 
-      let simStatus: Awaited<ReturnType<typeof subscriptionService.checkSimActive>>
-      try {
-        simStatus = await subscriptionService.checkSimActive(targetMsisdn)
-      } catch (checkErr) {
-        log.error('sim_active_check_failed', { reference, msisdn: targetMsisdn, error: String(checkErr) })
-        throw new Error('Failed to verify SIM status. Please contact support.')
-      }
-
-      try {
-        if (selectedPackage!.isDynamicPlan && selectedPackage!.planAllocation) {
-          await handleDynamicPlanFlow(targetMsisdn, reference, simStatus.isActive)
-        } else {
-          await handleRegularOrderFlow(targetMsisdn, reference, simStatus.isActive)
-        }
-      } catch (orderErr) {
-        log.error('order_creation_failed', { reference, msisdn: targetMsisdn, error: String(orderErr) })
+      // A signup plan is the subscription itself: once the line exists there is no plan order to place.
+      if (!selectedPackage!.isSignupPlan) {
+        let simStatus: Awaited<ReturnType<typeof subscriptionService.checkSimActive>>
         try {
-          await paymentService.requestRefund({ transactionReference: reference, amountInCents: null, reason: 'Order creation failed for existing SIM' })
-          setRefundRequested(true)
-          log.info('refund_requested', { reference, reason: 'order_creation_failed_existing_sim' })
-        } catch (refundErr) {
-          log.error('refund_request_failed', { reference, error: String(refundErr) })
-        }
-        throw new Error('Order creation failed. A refund has been requested and will be processed within 5-7 business days.')
-      }
-
-      if (isSubscription) {
-        if (assignToMsisdn && !verifyResponse.cardSaved) {
-          log.error('recurring_card_not_saved', { reference, msisdn: targetMsisdn })
-          throw new Error(
-            'Your card could not be saved, so the monthly plan was not started. Your first payment went through — please contact support if you need help completing the plan.'
-          )
+          simStatus = await subscriptionService.checkSimActive(targetMsisdn)
+        } catch (checkErr) {
+          log.error('sim_active_check_failed', { reference, msisdn: targetMsisdn, error: String(checkErr) })
+          throw new Error('Failed to verify SIM status. Please contact support.')
         }
 
-        if (verifyResponse.cardSaved) {
-          await handleRecurringSubscription(targetMsisdn)
+        try {
+          if (selectedPackage!.isDynamicPlan && selectedPackage!.planAllocation) {
+            await handleDynamicPlanFlow(targetMsisdn, reference, simStatus.isActive)
+          } else {
+            await handleRegularOrderFlow(targetMsisdn, reference, simStatus.isActive)
+          }
+        } catch (orderErr) {
+          log.error('order_creation_failed', { reference, msisdn: targetMsisdn, error: String(orderErr) })
+          try {
+            await paymentService.requestRefund({ transactionReference: reference, amountInCents: null, reason: 'Order creation failed for existing SIM' })
+            setRefundRequested(true)
+            log.info('refund_requested', { reference, reason: 'order_creation_failed_existing_sim' })
+          } catch (refundErr) {
+            log.error('refund_request_failed', { reference, error: String(refundErr) })
+          }
+          throw new Error('Order creation failed. A refund has been requested and will be processed within 5-7 business days.')
+        }
+
+        if (isSubscription) {
+          if (assignToMsisdn && !verifyResponse.cardSaved) {
+            log.error('recurring_card_not_saved', { reference, msisdn: targetMsisdn })
+            throw new Error(
+              'Your card could not be saved, so the monthly plan was not started. Your first payment went through — please contact support if you need help completing the plan.'
+            )
+          }
+
+          if (verifyResponse.cardSaved) {
+            await handleRecurringSubscription(targetMsisdn)
+          }
         }
       }
 
       const totalPriceRands = selectedPackage?.price || 0
-      const shippingRands = selectedPackage?.simStatus === 'needs-sim' ? SHIPPING_COST_CENTS / 100 : 0
+      const shippingRands = shippingCentsFor(selectedPackage) / 100
 
       trackPurchase({
         transactionId: reference,
@@ -268,6 +298,56 @@ export function useShippingPayment(
     return subscriptionId
   }
 
+  /**
+   * A catalogue signup plan is paid like `/pay`: a server-priced signup order (placed once), then Paystack
+   * for the order's total. The legacy initialize endpoint only takes numeric top-up products.
+   */
+  const initializeSignupPlanPayment = async (pkg: SelectedPackage) => {
+    let order = signupOrderRef.current
+    if (!order) {
+      if (!pkg.signupPlanId) {
+        setVerificationError('This plan is missing its details. Please choose it again.')
+        return
+      }
+      const simOption = pkg.simStatus === 'has-sim' ? 'has-sim' : 'physical'
+      const deliveryAddress = simOption === 'physical' ? signupAddressFromRica(ricaData?.address) : null
+      if (simOption === 'physical' && !deliveryAddress) {
+        setVerificationError('Your delivery address is incomplete. Please update your account details and try again.')
+        return
+      }
+      order = await placeDirectSignupOrder({
+        planId: pkg.signupPlanId,
+        simOption,
+        iccid: pkg.iccid,
+        ...(deliveryAddress ? { deliveryAddress } : {}),
+      })
+      signupOrderRef.current = order
+
+      const shownCents = toCents(pkg.price) + shippingCentsFor(pkg)
+      if (order.totalCents !== shownCents) {
+        setPriceNotice(`The total is now R${order.totalCents / 100}. Press Pay to continue at this price.`)
+        return
+      }
+    }
+
+    setPriceNotice(null)
+    const payment = await startSignupOrderPayment(order.orderId)
+    const popup = new PaystackPop()
+    popup.resumeTransaction(payment.accessCode, {
+      onSuccess: (transaction: Record<string, unknown>) => {
+        const reference = String(transaction.reference || payment.reference || '')
+        if (!reference) {
+          setVerificationError("We couldn't confirm your payment. Please try again.")
+          return
+        }
+        handlePaymentVerification(reference)
+      },
+      onCancel: () => {
+        setVerificationError(null)
+      },
+    })
+  }
+
   const initializePayment = async () => {
     if (!selectedPackage) {
       setVerificationError('Please select a subscription')
@@ -291,6 +371,11 @@ export function useShippingPayment(
         is_combo_bundle: !!selectedPackage.isComboBundle,
       }
 
+      if (selectedPackage.isSignupPlan) {
+        await initializeSignupPlanPayment(selectedPackage)
+        return
+      }
+
       const existingMsisdn = selectedPackage.assignToMsisdn || null
 
       if (selectedPackage.packageType === 'contract' && selectedPackage.isDynamicPlan && selectedPackage.planAllocation) {
@@ -308,7 +393,7 @@ export function useShippingPayment(
         log.info('payment_initializing', { ...baseLogAttrs, flow: 'combo_bundle' })
         initResponse = await paymentService.initializeTransaction({
           productId: String(selectedPackage.productId),
-          amount: toCents(selectedPackage.price) + (selectedPackage.simStatus === 'needs-sim' ? SHIPPING_COST_CENTS : 0),
+          amount: toCents(selectedPackage.price) + shippingCentsFor(selectedPackage),
           msisdn: existingMsisdn,
         })
       } else {
@@ -317,7 +402,7 @@ export function useShippingPayment(
         initResponse = await paymentService.initializeTransaction({
           productId: String(selectedPackage.productId),
           msisdn: existingMsisdn,
-          amount: toCents(selectedPackage.price) + (selectedPackage.simStatus === 'needs-sim' ? SHIPPING_COST_CENTS : 0),
+          amount: toCents(selectedPackage.price) + shippingCentsFor(selectedPackage),
         })
       }
 
@@ -330,7 +415,7 @@ export function useShippingPayment(
       log.info('payment_initialized', { ...baseLogAttrs, reference: initResponse.data.reference || 'null' })
 
       const totalPriceRands = selectedPackage?.price || 0
-      const shippingRands = selectedPackage?.simStatus === 'needs-sim' ? SHIPPING_COST_CENTS / 100 : 0
+      const shippingRands = shippingCentsFor(selectedPackage) / 100
 
       trackBeginCheckout({
         value: totalPriceRands + shippingRands,
@@ -365,5 +450,5 @@ export function useShippingPayment(
     }
   }
 
-  return { isInitializing, isVerifyingPayment, verificationError, paymentSuccess, refundRequested, initializePayment }
+  return { isInitializing, isVerifyingPayment, verificationError, paymentSuccess, refundRequested, priceNotice, initializePayment }
 }

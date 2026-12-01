@@ -51,3 +51,13 @@ describe('packageSelectionStore', () => {
     expect(simProductIdFor('physical')).toBe(PRODUCT_IDS.CONTRACT_SOA)
   })
 })
+
+describe('simProductIdFor', () => {
+  it('maps a SIM in hand to the contract SIM-in-hand package', () => {
+    expect(simProductIdFor('has-sim')).toBe('7027225P')
+  })
+
+  it('maps a delivered SIM to the contract SIM-on-order package', () => {
+    expect(simProductIdFor('physical')).toBe('7023225P')
+  })
+})

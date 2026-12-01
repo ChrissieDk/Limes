@@ -168,14 +168,21 @@ describe('CheckoutPage', () => {
     expect(await screen.findByTestId('order-total')).toHaveTextContent('R193')
   })
 
-  it('defaults to Apple Pay and saves the chosen method', async () => {
+  it('defaults to SnapScan, does not offer Apple Pay, and saves the chosen method', async () => {
     const user = userEvent.setup()
     savePackageSelection({ planId: 'limes130', simOption: 'esim', inCart: true })
     renderPage()
-    expect(await screen.findByRole('radio', { name: 'Apple Pay' })).toBeChecked()
+    expect(await screen.findByRole('radio', { name: 'SnapScan' })).toBeChecked()
+    expect(screen.queryByRole('radio', { name: 'Apple Pay' })).not.toBeInTheDocument()
     await user.click(screen.getByRole('radio', { name: 'EFT' }))
     expect(screen.getByRole('radio', { name: 'EFT' })).toBeChecked()
     expect(getPackageSelection()?.paymentMethod).toBe('eft')
+  })
+
+  it('treats a saved Apple Pay choice as the SnapScan default', async () => {
+    savePackageSelection({ planId: 'limes130', simOption: 'esim', inCart: true, paymentMethod: 'apple-pay' })
+    renderPage()
+    expect(await screen.findByRole('radio', { name: 'SnapScan' })).toBeChecked()
   })
 
   it('Edit goes to details for the shipping address', async () => {
@@ -200,7 +207,7 @@ describe('CheckoutPage', () => {
     renderPage()
     await user.click(await screen.findByRole('button', { name: 'Continue' }))
     expect(await screen.findByText('Register page')).toBeInTheDocument()
-    expect(getPackageSelection()?.paymentMethod).toBe('apple-pay')
+    expect(getPackageSelection()?.paymentMethod).toBe('snapscan')
     expect(claim).not.toHaveBeenCalled()
   })
 

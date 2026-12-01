@@ -19,13 +19,13 @@ export const CHECKOUT_PATH = '/checkout'
 export const CHECKOUT_BACK_PATH = '/upload-documents'
 /** Guests register here. Registration claims the order and goes on to payment (see `postAuthDestination`). */
 export const CHECKOUT_NEXT_STEP_PATH = '/register'
-export const DEFAULT_PAYMENT_METHOD: PaymentMethod = 'apple-pay'
+/** Apple Pay is not offered; SnapScan is the default for now. */
+export const DEFAULT_PAYMENT_METHOD: PaymentMethod = 'snapscan'
 
 const base = import.meta.env.BASE_URL
 const planIcon = `${base}images/plan_pink.png`
 
 const PAYMENT_OPTIONS: { value: PaymentMethod; label: string }[] = [
-  { value: 'apple-pay', label: 'Apple Pay' },
   { value: 'snapscan', label: 'SnapScan' },
   { value: 'eft', label: 'EFT' },
 ]
@@ -61,7 +61,10 @@ export default function CheckoutPage() {
     return <Navigate to={checkout.route.path} replace state={checkout.route.state} />
   }
 
-  const paymentMethod = selection.paymentMethod ?? DEFAULT_PAYMENT_METHOD
+  // A method no longer offered (Apple Pay saved earlier) falls back to the default.
+  const paymentMethod = PAYMENT_OPTIONS.some((option) => option.value === selection.paymentMethod)
+    ? (selection.paymentMethod as PaymentMethod)
+    : DEFAULT_PAYMENT_METHOD
   const flow = planState.status === 'ready' ? planState.flow : null
   const quote = checkout.status === 'ready' ? checkout.quote : null
   const totals = flow && quote ? applyQuote(buildCartTotals(flow.plan, selection.simOption, flow.fees), quote) : null

@@ -13,6 +13,10 @@ export interface SignupOrder {
   priceChanged: boolean
   packageCode?: string
   packagePriceCents?: number
+  /** The SIM already in hand, kept from the selection because the claim response doesn't return it. */
+  iccid?: string
+  /** Set once the subscriber exists, so a retry or reload never creates a second line. */
+  subscriberMsisdn?: string
 }
 
 const STORAGE_KEY = 'limes_signup_order'
@@ -29,6 +33,8 @@ const storedOrderSchema = z.object({
   priceChanged: z.boolean(),
   packageCode: z.string().optional(),
   packagePriceCents: z.number().int().nonnegative().optional(),
+  iccid: z.string().regex(/^\d{19,20}$/).optional(),
+  subscriberMsisdn: z.string().min(1).optional(),
 })
 
 /** Used when sessionStorage rejects reads/writes. */

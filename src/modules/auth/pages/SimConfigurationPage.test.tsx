@@ -1,9 +1,28 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { createMemoryRouter, RouterProvider } from 'react-router'
+import { createMemoryRouter, RouterProvider, useLocation } from 'react-router'
 import SimConfigurationPage from './SimConfigurationPage'
-import { clearPackageSelection, getPackageSelection } from '../flow/packageSelectionStore'
+import { clearPackageSelection, getPackageSelection, savePackageSelection } from '../flow/packageSelectionStore'
+import { userService } from '../services/userService'
+import type { SelectedPackage } from '../components/ShippingModal'
+
+const mockAuth = vi.hoisted(() => ({ user: null as { uid: string } | null }))
+vi.mock('../hooks/useAuthState', () => ({ useAuthState: () => ({ ready: true, user: mockAuth.user }) }))
+vi.mock('../services/userService', () => ({ userService: { getCurrentUser: vi.fn() } }))
+
+const getCurrentUser = vi.mocked(userService.getCurrentUser)
+
+/** Shows the package the configure page handed to the dashboard payment modal. */
+function DashboardStub() {
+  const selectedPackage = (useLocation().state as { selectedPackage?: SelectedPackage } | null)?.selectedPackage
+  return (
+    <div>
+      Dashboard with {selectedPackage?.name} {selectedPackage?.simStatus} {selectedPackage?.deliveryCents}{' '}
+      {selectedPackage?.iccid ?? 'no-iccid'}
+    </div>
+  )
+}
 
 vi.mock('../components/Navbar', () => ({ default: () => <nav /> }))
 // The plan catalogue comes from the public endpoint; tests serve a fixed copy.
@@ -40,6 +59,7 @@ function renderAt(path: string) {
       { path: '/cart', element: <div>Cart page</div> },
       { path: '/register', element: <div>Register page</div> },
       { path: '/signin', element: <div>Signin page</div> },
+      { path: '/dashboard', element: <DashboardStub /> },
     ],
     { initialEntries: [path] },
   )
@@ -151,45 +171,19 @@ describe('SimConfigurationPage', () => {
     expect(await screen.findByText('Signin page')).toBeInTheDocument()
   })
 
-  it('shows the eSIM compatibility sheet first, then Add to cart', async () => {
-    const user = userEvent.setup()
+  it('offers only a delivered SIM or a SIM in hand, because eSIM is not available', async () => {
     renderAt('/subscriptions/limes35/configure')
-    await user.click(await screen.findByRole('radio', { name: /Limes eSIM/i }))
-    await user.click(screen.getByRole('button', { name: 'Continue' }))
-    const compat = await screen.findByRole('dialog', { name: /Dial \*#06# to check/ })
-    expect(compat).toHaveTextContent('EID number')
-    await user.click(screen.getByRole('button', { name: 'Continue with eSIM' }))
-    expect(await screen.findByRole('dialog', { name: 'Add to cart?' })).toBeInTheDocument()
-    expect(screen.queryByRole('dialog', { name: /Dial/ })).not.toBeInTheDocument()
+    expect(await screen.findByRole('radio', { name: /I want a physical Limes SIM/i })).toBeInTheDocument()
+    expect(screen.getByRole('radio', { name: /I already have a physical Limes SIM/i })).toBeInTheDocument()
+    expect(screen.queryByRole('radio', { name: /eSIM/i })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Check device compatibility' })).not.toBeInTheDocument()
   })
 
-  it('"Get a physical SIM" switches the selection and closes the sheet', async () => {
-    const user = userEvent.setup()
+  it('does not preselect a stored eSIM choice', async () => {
+    savePackageSelection({ planId: 'limes35', simOption: 'esim' })
     renderAt('/subscriptions/limes35/configure')
-    await user.click(await screen.findByRole('radio', { name: /Limes eSIM/i }))
-    await user.click(screen.getByRole('button', { name: 'Continue' }))
-    await user.click(await screen.findByRole('button', { name: 'Get a physical SIM' }))
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
-    expect(screen.getByRole('radio', { name: /I want a physical Limes SIM/i })).toBeChecked()
-  })
-
-  it('closing the compatibility sheet keeps eSIM selected and saves nothing', async () => {
-    const user = userEvent.setup()
-    renderAt('/subscriptions/limes35/configure')
-    await user.click(await screen.findByRole('radio', { name: /Limes eSIM/i }))
-    await user.click(screen.getByRole('button', { name: 'Continue' }))
-    await user.click(await screen.findByRole('button', { name: 'Close' }))
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
-    expect(screen.getByRole('radio', { name: /Limes eSIM/i })).toBeChecked()
-    expect(getPackageSelection()).toBeNull()
-  })
-
-  it('the "Check device compatibility" link opens the sheet and selects eSIM', async () => {
-    const user = userEvent.setup()
-    renderAt('/subscriptions/limes35/configure')
-    await user.click(await screen.findByRole('button', { name: 'Check device compatibility' }))
-    expect(await screen.findByRole('dialog', { name: /Dial/ })).toBeInTheDocument()
-    expect(screen.getByRole('radio', { name: /Limes eSIM/i })).toBeChecked()
+    expect(await screen.findByRole('radio', { name: /I want a physical Limes SIM/i })).not.toBeChecked()
+    expect(screen.getByRole('button', { name: 'Continue' })).toBeDisabled()
   })
 })
 
@@ -202,8 +196,8 @@ describe('SimConfigurationPage prices and loading', () => {
   it('prices each SIM option from the catalogue fees', async () => {
     renderAt('/subscriptions/limes130/configure')
     expect(await screen.findByText(/for Limes130/)).toBeInTheDocument()
-    expect(screen.getByText('R29')).toBeInTheDocument()
     expect(screen.getByText('R94')).toBeInTheDocument()
+    expect(screen.getByText('FREE')).toBeInTheDocument()
   })
 
   it('shows a retryable error when the plan cannot be loaded, then recovers', async () => {
@@ -216,5 +210,80 @@ describe('SimConfigurationPage prices and loading', () => {
 
     await user.click(screen.getByRole('button', { name: 'Try again' }))
     expect(await screen.findByText(/for Limes130/)).toBeInTheDocument()
+  })
+})
+
+describe('SimConfigurationPage for signed-in customers', () => {
+  const line = {
+    msisdn: '27612345678',
+    hasActiveSubscription: true,
+    isAutoRenewing: false,
+    subscriptionStatus: 'active',
+    nextPaymentDate: '',
+    productId: '7027225P',
+    amountInCents: 9900,
+  }
+  const account = { id: '1', externalId: 'x', emailAddress: 'a@b.co', displayName: 'A' }
+
+  beforeEach(() => {
+    sessionStorage.clear()
+    clearPackageSelection()
+    mockAuth.user = { uid: 'u1' }
+    getCurrentUser.mockReset().mockResolvedValue({ ...account, ricaComplete: true, msisdns: [line] })
+  })
+  afterEach(() => {
+    mockAuth.user = null
+  })
+
+  it('sends a customer with RICA and a line straight to the dashboard payment modal for a delivered SIM', async () => {
+    const user = userEvent.setup()
+    renderAt('/subscriptions/limes130/configure')
+    await user.click(await screen.findByRole('radio', { name: /I want a physical Limes SIM/i }))
+    await user.click(screen.getByRole('button', { name: 'Continue' }))
+
+    expect(await screen.findByText('Dashboard with Limes130 needs-sim 6500 no-iccid')).toBeInTheDocument()
+    expect(screen.queryByRole('dialog', { name: 'Add to cart?' })).not.toBeInTheDocument()
+    expect(getPackageSelection()).toBeNull()
+  })
+
+  it('carries the checked ICCID for a SIM in hand', async () => {
+    const user = userEvent.setup()
+    renderAt('/subscriptions/limes130/configure')
+    await user.click(await screen.findByRole('radio', { name: /I already have a physical Limes SIM/i }))
+    await user.type(screen.getByLabelText(/ICCID/), '8927078220008762165')
+    await user.click(screen.getByRole('button', { name: 'Continue' }))
+
+    expect(await screen.findByText('Dashboard with Limes130 has-sim 0 8927078220008762165')).toBeInTheDocument()
+  })
+
+  it('shows the usual choices to a signed-in customer without RICA', async () => {
+    const user = userEvent.setup()
+    getCurrentUser.mockResolvedValue({ ...account, ricaComplete: false, msisdns: [] })
+    renderAt('/subscriptions/limes130/configure')
+    await user.click(await screen.findByRole('radio', { name: /I want a physical Limes SIM/i }))
+    await user.click(screen.getByRole('button', { name: 'Continue' }))
+
+    expect(await screen.findByRole('dialog', { name: 'Add to cart?' })).toBeInTheDocument()
+  })
+
+  it('shows the usual choices when the account cannot be read', async () => {
+    const user = userEvent.setup()
+    getCurrentUser.mockRejectedValue(new Error('offline'))
+    renderAt('/subscriptions/limes130/configure')
+    await user.click(await screen.findByRole('radio', { name: /I want a physical Limes SIM/i }))
+    await user.click(screen.getByRole('button', { name: 'Continue' }))
+
+    expect(await screen.findByRole('dialog', { name: 'Add to cart?' })).toBeInTheDocument()
+  })
+
+  it('does not look up the account for a signed-out visitor', async () => {
+    const user = userEvent.setup()
+    mockAuth.user = null
+    renderAt('/subscriptions/limes130/configure')
+    await user.click(await screen.findByRole('radio', { name: /I want a physical Limes SIM/i }))
+    await user.click(screen.getByRole('button', { name: 'Continue' }))
+
+    expect(await screen.findByRole('dialog', { name: 'Add to cart?' })).toBeInTheDocument()
+    expect(getCurrentUser).not.toHaveBeenCalled()
   })
 })

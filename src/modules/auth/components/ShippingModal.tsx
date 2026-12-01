@@ -1,8 +1,9 @@
-import { useEffect, useState } from 'react'
-import { AlertCircle, CheckCircle2, Loader2 } from 'lucide-react'
+import { useEffect, useId, useState } from 'react'
+import { AlertCircle, CheckCircle2, Loader2, MapPin } from 'lucide-react'
 import TextField from './TextField'
 import { SHIPPING_COST_RANDS } from '../../../constants/shipping'
 import { useShippingPayment } from '../../payment/hooks/useShippingPayment'
+import { formatRands } from '../../catalog/services/publicPlans'
 
 
 
@@ -37,6 +38,9 @@ export interface SelectedPackage {
   }
   comboDetails?: unknown  // Full combo package details (benefits, pricing, etc.)
   assignToMsisdn?: string  // When assigning a plan to an existing active SIM
+  isSignupPlan?: boolean  // A catalogue signup plan: paid as a server-priced signup order, no plan order follows
+  signupPlanId?: string  // The catalogue plan id, required when isSignupPlan is set
+  deliveryCents?: number  // Delivery fee from the plan catalogue; replaces the fixed shipping cost when set
   features?: {
     mobileData?: string
     description?: string
@@ -80,6 +84,7 @@ interface ShippingModalProps {
 // Calculate shipping cost based on SIM status
 const getShippingCost = (selectedPackage: SelectedPackage | null): number => {
   if (!selectedPackage) return 0
+  if (selectedPackage.deliveryCents !== undefined) return selectedPackage.deliveryCents / 100
   return selectedPackage.simStatus === 'needs-sim' ? SHIPPING_COST_RANDS : 0
 }
 
@@ -100,6 +105,7 @@ export default function ShippingModal({
   customerPhone = '',
   ricaData
 }: ShippingModalProps) {
+  const titleId = useId()
   const [showAddAddress, setShowAddAddress] = useState(false)
   const [selectedAddressIndex, setSelectedAddressIndex] = useState(0)
   
@@ -127,6 +133,7 @@ export default function ShippingModal({
     verificationError,
     paymentSuccess,
     refundRequested,
+    priceNotice,
     initializePayment,
   } = useShippingPayment(selectedPackage, ricaData, onPay, onClose)
 
@@ -202,324 +209,233 @@ export default function ShippingModal({
 
   if (!open) return null
 
+  const rands = (amount: number) => formatRands(Math.round(amount * 100))
+  const shippingCost = selectedPackage ? getShippingCost(selectedPackage) : 0
+  const featureTiles = selectedPackage
+    ? selectedPackage.isDynamicPlan && selectedPackage.planAllocation
+      ? [
+          { label: 'Mobile data', value: selectedPackage.planAllocation.data },
+          { label: 'Airtime', value: selectedPackage.planAllocation.airtime },
+          { label: 'SMS', value: selectedPackage.planAllocation.sms },
+          { label: 'Voice minutes', value: selectedPackage.planAllocation.voice },
+          { label: 'WhatsApp', value: selectedPackage.planAllocation.whatsapp },
+        ]
+          .filter((tile) => tile.value > 0)
+          .map((tile) => ({ label: tile.label, value: rands(tile.value) }))
+      : [
+          { label: 'Mobile data', value: selectedPackage.features?.mobileData },
+          { label: 'Messaging', value: selectedPackage.features?.messaging },
+          { label: 'Phone', value: selectedPackage.features?.phone },
+          { label: 'Airtime', value: selectedPackage.features?.airtime },
+          { label: 'Includes', value: selectedPackage.features?.description },
+        ].filter((tile): tile is { label: string; value: string } => !!tile.value)
+    : []
+
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3">
       {/* Backdrop click disabled - user must explicitly click X to close during payment flow */}
-      <div className="absolute inset-0 bg-black/60" />
-      <div className="relative w-full max-w-2xl mx-0 sm:mx-4 rounded-[28px] bg-white text-neutral-900 shadow-2xl animate-in fade-in zoom-in duration-200 max-h-[82vh] sm:max-h-[85vh] flex flex-col overflow-hidden">
-        <div className="flex items-start justify-between px-5 py-4 border-b border-neutral-200 sticky top-0 bg-white z-10 rounded-t-[28px]">
+      <div className="absolute inset-0 bg-black/60" aria-hidden />
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+        className="relative mx-0 flex max-h-[82vh] w-full max-w-2xl flex-col overflow-hidden rounded-3xl bg-[#2e2d33] text-white shadow-2xl animate-in fade-in zoom-in duration-200 sm:mx-4 sm:max-h-[85vh]"
+      >
+        <div className="flex items-start justify-between gap-4 border-b border-white/10 px-6 py-5">
           <div>
-            <div className="font-manrope text-[20px] sm:text-[22px] font-semibold leading-[1.1]">
+            <h2 id={titleId} className="font-manrope text-[22px] font-semibold leading-[1.1]">
               Confirm SIM delivery
-            </div>
-            <div className="font-manrope text-sm text-neutral-500 mt-0.5">
-              Review your subscription and shipping details
-            </div>
+            </h2>
+            <p className="font-manrope mt-1 text-sm text-neutral-400">Review your subscription and shipping details</p>
           </div>
-          <button 
-            aria-label="Close" 
-            className="size-10 grid place-items-center rounded-xl text-neutral-500 hover:bg-neutral-100 text-2xl" 
+          <button
+            type="button"
+            aria-label="Close"
             onClick={onClose}
+            className="grid size-10 shrink-0 place-items-center rounded-full text-2xl text-neutral-400 transition-colors hover:bg-white/10 hover:text-neutral-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
           >
             ×
           </button>
         </div>
 
         <div className="flex-1 overflow-y-auto">
-          <div className="px-5 pt-4 pb-5 space-y-5">
-            
+          <div className="space-y-6 px-6 pt-5 pb-6">
             {/* Selected Package Section */}
             {selectedPackage && (
-              <div className="space-y-3">
-                <h3 className="font-manrope text-neutral-900 font-semibold text-[20px] leading-[1.1]">
-                  Selected subscription
-                </h3>
-                <div className="rounded-[22px] border border-[#ABFF63] bg-[#EEFFD9] p-5">
-                  <div className="flex items-start justify-between mb-3">
-                    <div className="flex items-center gap-3">
+              <section className="space-y-3">
+                <h3 className="font-manrope text-lg font-semibold text-white">Selected subscription</h3>
+                <div className="rounded-lg border border-[#ABFF63] bg-white/5 p-4">
+                  <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
+                    <div className="flex min-w-0 items-center gap-3">
                       <img
-                        src={`${import.meta.env.BASE_URL}images/lime-icon.png`}
+                        src={`${import.meta.env.BASE_URL}images/plan_pink.png`}
                         alt=""
                         aria-hidden="true"
-                        className="hidden sm:block h-8 w-8 select-none"
+                        className="size-9 shrink-0 object-contain select-none"
                       />
-                      <div>
-                        <div className="font-manrope font-semibold text-[28px] leading-[1.05] tracking-tight text-neutral-900">
-                          {selectedPackage.name}
-                        </div>
-                        <div className="font-manrope text-sm text-neutral-600">Product ID: {selectedPackage.productId}</div>
-                        {selectedPackage.simPackageProductId && (
-                          <div className="font-manrope text-sm text-neutral-600">SIM Subscription: {selectedPackage.simPackageProductId}</div>
+                      <div className="min-w-0">
+                        <p className="font-manrope text-xl font-bold leading-tight text-white">{selectedPackage.name}</p>
+                        {selectedPackage.packageType && (
+                          <p className="font-manrope text-xs font-bold text-[#ABFF63]">
+                            {selectedPackage.packageType === 'contract' ? 'Monthly subscription' : 'Prepaid'}
+                          </p>
                         )}
                       </div>
                     </div>
-                    <div className="text-right">
-                      <div className="font-manrope text-[28px] font-semibold leading-[1.05] text-neutral-900">
-                        R{selectedPackage.price}
-                      </div>
-                      <div className="font-manrope text-sm text-neutral-600">
-                        {selectedPackage.planChargeType === 'once-off' ? 'Once-off payment' : 'First month (then auto-renews)'}
-                      </div>
-                      {selectedPackage.packageType && (
-                        <div className="font-manrope text-sm text-lime-700 font-semibold mt-1">
-                          {selectedPackage.packageType === 'contract' ? 'Subscription' : 'Prepaid'}
-                        </div>
-                      )}
+                    <div className="shrink-0 sm:text-right">
+                      <p className="font-manrope text-xl font-bold text-white">{rands(selectedPackage.price)}</p>
+                      <p className="font-manrope text-xs text-neutral-400">
+                        {selectedPackage.isSignupPlan
+                          ? 'Plan and SIM, due today'
+                          : selectedPackage.planChargeType === 'once-off'
+                            ? 'Once-off payment'
+                            : 'First month, then auto-renews'}
+                      </p>
                     </div>
                   </div>
-                  
-                  {/* Package Features - Dynamic Plan Allocation */}
-                  {selectedPackage.isDynamicPlan && selectedPackage.planAllocation ? (
-                    <div className="grid grid-cols-2 gap-3 mt-4">
-                      {selectedPackage.planAllocation.data > 0 && (
-                        <div className="rounded-[18px] bg-[#ABFF63] p-4">
-                          <div className="font-manrope text-neutral-900 text-base">Mobile data</div>
-                          <div className="text-neutral-900 font-semibold text-lg">R{selectedPackage.planAllocation.data}</div>
+
+                  {featureTiles.length > 0 && (
+                    <div className="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                      {featureTiles.map((tile) => (
+                        <div key={tile.label} className="rounded-lg bg-white/5 px-4 py-3">
+                          <p className="font-manrope text-xs text-neutral-400">{tile.label}</p>
+                          <p className="font-manrope text-base font-bold text-white">{tile.value}</p>
                         </div>
-                      )}
-                      {selectedPackage.planAllocation.airtime > 0 && (
-                        <div className="rounded-[18px] bg-[#ABFF63] p-4">
-                          <div className="font-manrope text-neutral-900 text-base">Airtime</div>
-                          <div className="text-neutral-900 font-semibold text-lg">R{selectedPackage.planAllocation.airtime}</div>
-                        </div>
-                      )}
-                      {selectedPackage.planAllocation.sms > 0 && (
-                        <div className="rounded-[18px] bg-[#ABFF63] p-4">
-                          <div className="font-manrope text-neutral-900 text-base">SMS</div>
-                          <div className="text-neutral-900 font-semibold text-lg">R{selectedPackage.planAllocation.sms}</div>
-                        </div>
-                      )}
-                      {selectedPackage.planAllocation.voice > 0 && (
-                        <div className="rounded-[18px] bg-[#ABFF63] p-4">
-                          <div className="font-manrope text-neutral-900 text-base">Voice minutes</div>
-                          <div className="text-neutral-900 font-semibold text-lg">R{selectedPackage.planAllocation.voice}</div>
-                        </div>
-                      )}
-                      {selectedPackage.planAllocation.whatsapp > 0 && (
-                        <div className="rounded-[18px] bg-[#ABFF63] p-4">
-                          <div className="font-manrope text-neutral-900 text-base">WhatsApp</div>
-                          <div className="text-neutral-900 font-semibold text-lg">R{selectedPackage.planAllocation.whatsapp}</div>
-                        </div>
-                      )}
+                      ))}
                     </div>
-                  ) : (
-                  /* Package Features - Regular Bundle */
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-4">
-                    {selectedPackage.features?.mobileData && (
-                      <div className="rounded-[18px] bg-[#ABFF63] p-4">
-                        <div className="font-manrope text-neutral-900 text-base">Mobile data</div>
-                        <div className="text-neutral-900 font-semibold text-lg">{selectedPackage.features.mobileData}</div>
-                      </div>
-                    )}
-                    {selectedPackage.features?.messaging && (
-                      <div className="rounded-[18px] bg-[#ABFF63] p-4">
-                        <div className="font-manrope text-neutral-900 text-base">Messaging</div>
-                        <div className="text-neutral-900 font-semibold text-lg">{selectedPackage.features.messaging}</div>
-                      </div>
-                    )}
-                    {selectedPackage.features?.phone && (
-                      <div className="rounded-[18px] bg-[#ABFF63] p-4">
-                        <div className="font-manrope text-neutral-900 text-base">Phone</div>
-                        <div className="text-neutral-900 font-semibold text-lg">{selectedPackage.features.phone}</div>
-                      </div>
-                    )}
-                    {selectedPackage.features?.airtime && (
-                      <div className="rounded-[18px] bg-[#ABFF63] p-4">
-                        <div className="font-manrope text-neutral-900 text-base">Airtime</div>
-                        <div className="text-neutral-900 font-semibold text-lg">{selectedPackage.features.airtime}</div>
-                      </div>
-                    )}
-                  </div>
                   )}
                 </div>
-              </div>
+              </section>
             )}
 
             {/* Shipping Address Section */}
-            <div className="space-y-3">
-              <div className="flex items-center justify-between">
-                <h3 className="font-manrope text-neutral-900 font-semibold text-[20px] leading-[1.1]">
-                  Shipping address
-                </h3>
-                {/* {!showAddAddress && (
-                  <button
-                    onClick={() => setShowAddAddress(true)}
-                    className="inline-flex items-center gap-1 text-sm font-semibold text-lime-700 hover:text-lime-800"
-                  >
-                    <Plus className="w-4 h-4" />
-                    Add New Address
-                  </button>
-                )} */}
-              </div>
+            <section className="space-y-3">
+              <h3 className="font-manrope text-lg font-semibold text-white">Shipping address</h3>
 
-              {/* Address List */}
               {!showAddAddress && addresses.length > 0 && (
-                <div className="space-y-2">
-                  {addresses.map((addr, idx) => (
-                    <div
-                      key={idx}
-                      onClick={() => setSelectedAddressIndex(idx)}
-                      className={`rounded-[22px] border cursor-pointer transition-all ${
-                        selectedAddressIndex === idx
-                          ? 'border-[#ABFF63] bg-[#EEFFD9]'
-                          : 'border-neutral-200 bg-white hover:border-neutral-300'
-                      } p-4`}
-                    >
-                      <div className="flex items-start justify-between">
-                        <div className="flex items-start gap-3">
-                          <img
-                            src={`${import.meta.env.BASE_URL}images/location.png`}
-                            alt=""
-                            aria-hidden="true"
-                            className="hidden sm:block h-10 w-10 select-none"
-                          />
-                          <div className="flex-1">
-                            <div className="font-manrope font-semibold text-neutral-900 text-[28px] leading-[1.05] mb-0.5">
-                              {idx === 0 ? 'Default Address' : `Address ${idx + 1}`}
-                            </div>
-                            <div className="font-manrope text-sm text-neutral-600 leading-relaxed">
-                              {formatAddress(addr)}
-                            </div>
-                          </div>
-                        </div>
-                        {selectedAddressIndex === idx && (
-                          <img
-                            src={`${import.meta.env.BASE_URL}images/doc_success.png`}
-                            alt=""
-                            aria-hidden="true"
-                            className="h-10 w-10 select-none"
-                          />
-                        )}
-                      </div>
-                    </div>
-                  ))}
+                <div className="space-y-2.5">
+                  {addresses.map((addr, idx) => {
+                    const selected = selectedAddressIndex === idx
+                    return (
+                      <button
+                        key={idx}
+                        type="button"
+                        onClick={() => setSelectedAddressIndex(idx)}
+                        aria-pressed={selected}
+                        className={`flex w-full items-start gap-3 rounded-lg bg-white/5 p-4 text-left transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#ABFF63] ${
+                          selected ? 'ring-2 ring-white' : 'ring-1 ring-transparent hover:ring-white/20'
+                        }`}
+                      >
+                        <MapPin className="mt-0.5 size-5 shrink-0 text-[#ABFF63]" aria-hidden />
+                        <span className="min-w-0 flex-1">
+                          <span className="font-manrope block text-base font-semibold text-white">
+                            {idx === 0 ? 'Default address' : `Address ${idx + 1}`}
+                          </span>
+                          <span className="font-manrope block text-sm break-words text-neutral-400">{formatAddress(addr)}</span>
+                        </span>
+                        {selected && <CheckCircle2 className="size-5 shrink-0 text-[#ABFF63]" aria-hidden />}
+                      </button>
+                    )
+                  })}
                 </div>
               )}
 
-              {/* Add New Address Form */}
               {showAddAddress && (
-                <div className="rounded-xl border-2 border-neutral-900 bg-neutral-50 p-4 space-y-4">
-                  <div className="flex items-center justify-between mb-2">
-                    <h4 className="font-manrope font-semibold text-neutral-900">New Shipping Address</h4>
+                <div className="space-y-4 rounded-lg bg-white/5 p-4">
+                  <div className="flex items-center justify-between">
+                    <h4 className="font-manrope font-semibold text-white">New shipping address</h4>
                     <button
+                      type="button"
                       onClick={() => setShowAddAddress(false)}
-                      className="text-sm text-neutral-600 hover:text-neutral-900"
+                      className="font-manrope text-sm font-semibold text-neutral-400 hover:text-white"
                     >
                       Cancel
                     </button>
                   </div>
 
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <TextField
-                      label="Street Number"
-                      value={streetNo}
-                      onChange={(e) => setStreetNo(e.target.value)}
-                    />
-                    <TextField
-                      label="Street Name"
-                      value={streetName}
-                      onChange={(e) => setStreetName(e.target.value)}
-                    />
-                    <TextField
-                      label="Suburb (Optional)"
-                      value={suburb}
-                      onChange={(e) => setSuburb(e.target.value)}
-                    />
-                    <TextField
-                      label="City"
-                      value={city}
-                      onChange={(e) => setCity(e.target.value)}
-                    />
-                    <TextField
-                      label="State/Province"
-                      value={stateOrProvince}
-                      onChange={(e) => setStateOrProvince(e.target.value)}
-                    />
-                    <TextField
-                      label="Post Code"
-                      value={postCode}
-                      onChange={(e) => setPostCode(e.target.value)}
-                    />
-                    <TextField
-                      label="Country"
-                      value={country}
-                      onChange={(e) => setCountry(e.target.value)}
-                    />
+                  <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                    <TextField variant="dark" label="Street number" value={streetNo} onChange={(e) => setStreetNo(e.target.value)} />
+                    <TextField variant="dark" label="Street name" value={streetName} onChange={(e) => setStreetName(e.target.value)} />
+                    <TextField variant="dark" label="Suburb (optional)" value={suburb} onChange={(e) => setSuburb(e.target.value)} />
+                    <TextField variant="dark" label="City" value={city} onChange={(e) => setCity(e.target.value)} />
+                    <TextField variant="dark" label="Province" value={stateOrProvince} onChange={(e) => setStateOrProvince(e.target.value)} />
+                    <TextField variant="dark" label="Post code" value={postCode} onChange={(e) => setPostCode(e.target.value)} />
+                    <TextField variant="dark" label="Country" value={country} onChange={(e) => setCountry(e.target.value)} />
                   </div>
 
                   <button
+                    type="button"
                     onClick={handleAddAddress}
                     disabled={!streetNo || !streetName || !city || !stateOrProvince || !postCode}
-                    className="w-full bg-neutral-900 text-white py-2.5 px-4 rounded-xl font-bold hover:bg-neutral-800 disabled:opacity-50 disabled:cursor-not-allowed transition"
+                    className="inline-flex h-10 w-full items-center justify-center rounded-lg bg-white font-manrope text-sm font-bold text-black transition-colors hover:bg-neutral-100 disabled:cursor-not-allowed disabled:opacity-50"
                   >
-                    Save Address
+                    Save address
                   </button>
                 </div>
               )}
 
               {!showAddAddress && addresses.length === 0 && (
-                <div className="text-center py-8 text-neutral-500">
-                  <img
-                    src={`${import.meta.env.BASE_URL}images/location.png`}
-                    alt=""
-                    aria-hidden="true"
-                    className="hidden sm:block h-12 w-12 mx-auto mb-3 opacity-40 select-none"
-                  />
-                  <p className="font-manrope text-sm">No addresses available. Please add one.</p>
+                <div className="flex flex-col items-center gap-2 rounded-lg bg-white/5 px-4 py-8 text-center">
+                  <MapPin className="size-6 text-neutral-500" aria-hidden />
+                  <p className="font-manrope text-sm text-neutral-400">No address on your account yet. Add one in your account details.</p>
                 </div>
               )}
-            </div>
+            </section>
 
             {/* Customer Details for Payment */}
             {!showAddAddress && addresses.length > 0 && selectedPackage && (
-              <div className="space-y-3">
-                <h3 className="font-manrope text-neutral-900 font-semibold text-[20px] leading-[1.1]">
-                  Payment details
-                </h3>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <section className="space-y-3">
+                <h3 className="font-manrope text-lg font-semibold text-white">Payment details</h3>
+                <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
                   <TextField
+                    variant="dark"
                     label="Email"
                     type="email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="your@email.com"
                   />
-                  <TextField
-                    label="Full Name"
-                    value={name}
-                    onChange={(e) => setName(e.target.value)}
-                    placeholder="John Doe"
-                  />
-                  <TextField
-                    label="Contact Phone"
-                    value={phone}
-                    onChange={(e) => setPhone(e.target.value)}
-                    placeholder="27123456789"
-                    className="md:col-span-2"
-                  />
+                  <TextField variant="dark" label="Full name" value={name} onChange={(e) => setName(e.target.value)} placeholder="John Doe" />
+                  <div className="md:col-span-2">
+                    <TextField
+                      variant="dark"
+                      label="Contact phone"
+                      value={phone}
+                      onChange={(e) => setPhone(e.target.value)}
+                      placeholder="27123456789"
+                    />
+                  </div>
                 </div>
-                <div className="space-y-2">
-                  {selectedPackage.planChargeType === 'monthly' && (
-                    <div className="font-manrope rounded-lg bg-purple-50 border border-purple-200 p-3 text-xs text-purple-800">
-                      <strong>Monthly Subscription:</strong> You'll be charged today for Month 1. Your card will be saved and 
-                      automatically charged monthly starting 1 month from today. You can cancel anytime.
-                    </div>
-                  )}
+                {selectedPackage.planChargeType === 'monthly' && (
+                  <p className="font-manrope rounded-lg bg-white/5 p-3 text-xs text-neutral-300">
+                    <span className="font-bold text-white">Monthly subscription:</span> you'll be charged today for month 1. Your
+                    card is saved and charged monthly, starting a month from today. You can cancel anytime.
+                  </p>
+                )}
+              </section>
+            )}
+
+            {/* Payment Status Messages */}
+            {priceNotice && !verificationError && (
+              <div role="status" className="flex items-start gap-3 rounded-lg bg-white/5 p-4 ring-1 ring-amber-300/40">
+                <AlertCircle className="mt-0.5 size-5 shrink-0 text-amber-300" aria-hidden />
+                <div className="flex-1">
+                  <h4 className="font-manrope mb-1 font-semibold text-white">The price has changed</h4>
+                  <p className="font-manrope text-sm text-neutral-300">{priceNotice}</p>
                 </div>
               </div>
             )}
 
-            {/* Payment Status Messages */}
             {verificationError && (
-              <div className="rounded-xl bg-red-50 border-2 border-red-200 p-4 flex items-start gap-3">
-                <AlertCircle className="w-5 h-5 text-red-600 flex-shrink-0 mt-0.5" />
+              <div role="alert" className="flex items-start gap-3 rounded-lg bg-white/5 p-4 ring-1 ring-red-400/40">
+                <AlertCircle className="mt-0.5 size-5 shrink-0 text-red-400" aria-hidden />
                 <div className="flex-1">
-                  <h4 className="font-manrope font-semibold text-red-900 mb-1">
-                    {refundRequested ? 'Payment Failed - Refund Requested' : 'Payment Verification Failed'}
+                  <h4 className="font-manrope mb-1 font-semibold text-white">
+                    {refundRequested ? 'Payment failed, refund requested' : 'Payment failed'}
                   </h4>
-                  <p className="text-sm text-red-700">{verificationError}</p>
+                  <p className="font-manrope text-sm text-neutral-300">{verificationError}</p>
                   {refundRequested && (
-                    <p className="text-sm text-red-600 mt-2 font-semibold">
+                    <p className="font-manrope mt-2 text-sm font-semibold text-red-300">
                       Your payment will be refunded within 5-7 business days.
                     </p>
                   )}
@@ -528,72 +444,72 @@ export default function ShippingModal({
             )}
 
             {paymentSuccess && (
-              <div className="rounded-xl bg-green-50 border-2 border-green-200 p-4 flex items-start gap-3">
-                <CheckCircle2 className="w-5 h-5 text-green-600 flex-shrink-0 mt-0.5" />
+              <div role="status" className="flex items-start gap-3 rounded-lg bg-white/5 p-4 ring-1 ring-[#ABFF63]/50">
+                <CheckCircle2 className="mt-0.5 size-5 shrink-0 text-[#ABFF63]" aria-hidden />
                 <div className="flex-1">
-                  <h4 className="font-manrope font-semibold text-green-900 mb-1">Payment Successful!</h4>
-                  <p className="font-manrope text-sm text-green-700">Your SIM card will be shipped to your address. Redirecting...</p>
+                  <h4 className="font-manrope mb-1 font-semibold text-white">Payment successful</h4>
+                  <p className="font-manrope text-sm text-neutral-300">Your SIM card will be shipped to your address. Redirecting…</p>
                 </div>
               </div>
             )}
 
             {isVerifyingPayment && (
-              <div className="rounded-xl bg-blue-50 border-2 border-blue-200 p-4 flex items-start gap-3">
-                <Loader2 className="w-5 h-5 text-blue-600 flex-shrink-0 mt-0.5 animate-spin" />
+              <div role="status" className="flex items-start gap-3 rounded-lg bg-white/5 p-4">
+                <Loader2 className="mt-0.5 size-5 shrink-0 animate-spin text-white" aria-hidden />
                 <div className="flex-1">
-                  <h4 className="font-manrope font-semibold text-blue-900 mb-1">Verifying Payment...</h4>
-                  <p className="font-manrope text-sm text-blue-700">Please wait while we confirm your payment with the bank.</p>
+                  <h4 className="font-manrope mb-1 font-semibold text-white">Confirming your payment…</h4>
+                  <p className="font-manrope text-sm text-neutral-300">Please wait while we confirm your payment with the bank.</p>
                 </div>
               </div>
             )}
 
             {/* Summary & Pay Button */}
             {!showAddAddress && addresses.length > 0 && selectedPackage && (
-              <div className="space-y-4 pt-2">
-                <div className="rounded-[18px] bg-neutral-100 p-5 space-y-3">
-                  <div className="flex items-center justify-between text-sm">
-                    <span className="text-neutral-600">Subscription</span>
-                    <span className="font-semibold text-neutral-900">R{selectedPackage.price}</span>
+              <div className="space-y-4">
+                <div className="overflow-hidden rounded-lg bg-white/5">
+                  <div className="space-y-2 px-4 pt-4 pb-3">
+                    <div className="flex items-center justify-between">
+                      <span className="font-manrope text-sm text-neutral-400">Subscription</span>
+                      <span className="font-manrope text-base font-bold text-white">{rands(selectedPackage.price)}</span>
+                    </div>
+                    <div className="flex items-center justify-between">
+                      <span className="font-manrope text-sm text-neutral-400">Shipping</span>
+                      <span className="font-manrope text-base font-bold text-white">
+                        {shippingCost > 0 ? rands(shippingCost) : 'FREE'}
+                      </span>
+                    </div>
                   </div>
-                  <div className="flex items-center justify-between text-sm">
-                    <span className="text-neutral-600">Shipping</span>
-                    {selectedPackage.simStatus === 'needs-sim' ? (
-                      <span className="font-semibold text-neutral-900">R{SHIPPING_COST_RANDS}</span>
-                    ) : (
-                      <span className="font-semibold text-lime-600">FREE</span>
-                    )}
-                  </div>
-                  <div className="border-t border-neutral-300 pt-2 flex items-center justify-between">
-                    <span className="font-manrope font-semibold text-neutral-900 text-base">Total</span>
-                    <span className="font-manrope font-semibold text-2xl text-lime-700">
-                      R{getTotalWithShipping(selectedPackage)}
+                  <div className="flex items-center justify-between border-t border-white/10 bg-white/[0.03] px-4 py-3">
+                    <span className="font-manrope text-base font-semibold text-white">Total due today</span>
+                    <span className="font-manrope text-lg font-bold text-[#ABFF63]" data-testid="shipping-total">
+                      {rands(getTotalWithShipping(selectedPackage))}
                     </span>
                   </div>
                 </div>
 
                 {email && name && phone ? (
                   isInitializing || isVerifyingPayment || paymentSuccess ? (
-                    <button 
+                    <button
+                      type="button"
                       disabled
-                      className="w-full bg-neutral-300 text-neutral-600 py-3.5 px-4 rounded-xl font-bold cursor-not-allowed inline-flex items-center justify-center gap-2 text-lg"
+                      className="inline-flex h-11 w-full cursor-not-allowed items-center justify-center gap-2 rounded-lg bg-[#ABFF63] font-manrope text-sm font-bold text-black opacity-60"
                     >
-                      <Loader2 className="w-5 h-5 animate-spin" />
-                      {isInitializing && 'Initializing Payment...'}
-                      {isVerifyingPayment && 'Verifying Payment...'}
-                      {paymentSuccess && 'Payment Successful'}
+                      <Loader2 className="size-4 animate-spin" aria-hidden />
+                      {isInitializing && 'Starting payment…'}
+                      {isVerifyingPayment && 'Confirming payment…'}
+                      {paymentSuccess && 'Payment successful'}
                     </button>
                   ) : (
                     <button
+                      type="button"
                       onClick={handleInitializePayment}
-                      className="w-full bg-[#ABFF63] text-neutral-900 py-3.5 px-4 rounded-[18px] font-bold hover:brightness-95 active:scale-[0.99] transition inline-flex items-center justify-center gap-2 text-sm"
+                      className="inline-flex h-11 w-full items-center justify-center rounded-lg bg-[#ABFF63] font-manrope text-sm font-bold text-black transition-colors hover:bg-[#99FF4D] focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
                     >
                       Pay now
                     </button>
                   )
                 ) : (
-                  <div className="text-center py-2">
-                    <p className="font-manrope text-sm text-neutral-600">Please fill in all payment details above</p>
-                  </div>
+                  <p className="font-manrope text-center text-sm text-neutral-400">Please fill in all payment details above.</p>
                 )}
               </div>
             )}

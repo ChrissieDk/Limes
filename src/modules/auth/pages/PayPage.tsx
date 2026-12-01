@@ -1,7 +1,5 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Navigate, useNavigate } from 'react-router'
-import { z } from 'zod'
-import { apiClient } from '../../../config/api'
 import Navbar from '../components/Navbar'
 import Footer from '../components/Footer'
 import { formatRands } from '../../catalog/services/publicPlans'
@@ -9,16 +7,9 @@ import { paymentService } from '../../payment/services/paymentService'
 import { getAxiosErrorMessage } from '../../../utils/errorMessage'
 import { getSignupOrder, type SignupOrder } from '../flow/signupOrderStore'
 import { resetSignupFlow } from '../flow/resetSignupFlow'
+import { createSubscriberForOrder, SubscriberCreationError } from '../flow/createSubscriberForOrder'
 import { useFlowPlan } from '../flow/useFlowPlan'
-
-const paymentInitSchema = z.object({
-  success: z.boolean(),
-  data: z.object({
-    authorization_url: z.string().min(1),
-    access_code: z.string().min(1),
-    reference: z.string().min(1),
-  }),
-})
+import { startSignupOrderPayment } from '../flow/signupOrders'
 
 const SIM_LABEL: Record<SignupOrder['simType'], string> = {
   esim: 'eSIM',
@@ -26,11 +17,13 @@ const SIM_LABEL: Record<SignupOrder['simType'], string> = {
   'has-sim': 'SIM already in hand',
 }
 
-type Phase = 'ready' | 'starting' | 'verifying' | 'failed'
+/** `lineFailed` is final: the payment is being refunded, so paying again is not offered. */
+type Phase = 'ready' | 'starting' | 'verifying' | 'creating' | 'failed' | 'lineFailed'
 
 /**
- * Takes payment for a claimed order. The amount is the server's order total. Payment is confirmed
- * with the verify endpoint; the Paystack webhook is the backstop if this page is closed early.
+ * Takes payment for a claimed order, then creates the line. The amount is the server's order total.
+ * Payment is confirmed with the verify endpoint (the Paystack webhook is the backstop if this page is
+ * closed early); the subscriber is created right after, as the dashboard purchase flow does.
  */
 export default function PayPage() {
   const navigate = useNavigate()
@@ -39,6 +32,14 @@ export default function PayPage() {
   const [phase, setPhase] = useState<Phase>('ready')
   const [message, setMessage] = useState<string | null>(null)
   const [pendingReference, setPendingReference] = useState<string | null>(null)
+
+  // The line already exists (the tab was reloaded before the flow was cleared): nothing is left to pay.
+  const lineReady = !!order?.subscriberMsisdn
+  useEffect(() => {
+    if (!lineReady) return
+    resetSignupFlow()
+    navigate('/order-received', { replace: true })
+  }, [lineReady, navigate])
 
   if (!order) {
     return <Navigate to="/subscriptions" replace />
@@ -51,23 +52,30 @@ export default function PayPage() {
     try {
       const result = await paymentService.verifyPayment({ reference })
       if (!result.success) throw new Error(result.message)
-      resetSignupFlow()
-      navigate('/order-received', { replace: true })
     } catch {
       setPhase('failed')
       setMessage("We couldn't confirm your payment yet. Please try again in a moment.")
+      return
     }
+
+    setPhase('creating')
+    try {
+      await createSubscriberForOrder(getSignupOrder() ?? order, reference)
+    } catch (err) {
+      setPhase('lineFailed')
+      setMessage(err instanceof SubscriberCreationError ? err.message : 'We could not set up your line. Please contact support.')
+      return
+    }
+    resetSignupFlow()
+    navigate('/order-received', { replace: true })
   }
 
   const startPayment = async () => {
     setPhase('starting')
     setMessage(null)
-    let payment: z.infer<typeof paymentInitSchema>['data']
+    let payment: { accessCode: string; reference: string | null }
     try {
-      const { data } = await apiClient.post<unknown>(`/signup/orders/${order.orderId}/payment`, {})
-      const parsed = paymentInitSchema.safeParse(data)
-      if (!parsed.success) throw new Error('Unexpected payment response')
-      payment = parsed.data.data
+      payment = await startSignupOrderPayment(order.orderId)
     } catch (err) {
       setPhase('failed')
       setMessage(getAxiosErrorMessage(err, "We couldn't start your payment. Please try again."))
@@ -76,9 +84,15 @@ export default function PayPage() {
 
     setPhase('ready')
     const popup = new PaystackPop()
-    popup.resumeTransaction(payment.access_code, {
+    popup.resumeTransaction(payment.accessCode, {
       onSuccess: (transaction) => {
-        void confirmPayment(String(transaction.reference ?? payment.reference))
+        const reference = String(transaction.reference ?? payment.reference ?? '')
+        if (!reference) {
+          setPhase('failed')
+          setMessage("We couldn't start your payment. Please try again.")
+          return
+        }
+        void confirmPayment(reference)
       },
       onCancel: () => {
         setMessage('Payment was cancelled. You can try again when you are ready.')
@@ -88,7 +102,7 @@ export default function PayPage() {
 
   const plan = planState.status === 'ready' ? planState.flow.plan : null
   const simLine = order.simPriceCents + order.deliveryFeeCents
-  const busy = phase === 'starting' || phase === 'verifying'
+  const busy = phase === 'starting' || phase === 'verifying' || phase === 'creating'
 
   return (
     <div className="min-h-screen overflow-x-hidden bg-neutral-900 text-white">
@@ -137,28 +151,32 @@ export default function PayPage() {
           </p>
         )}
 
-        <div className="mt-8 flex justify-center">
-          <button
-            type="button"
-            disabled={busy}
-            onClick={() => {
-              if (phase === 'failed' && pendingReference) {
-                void confirmPayment(pendingReference)
-              } else {
-                void startPayment()
-              }
-            }}
-            className="inline-flex h-11 items-center justify-center rounded-lg bg-[#ABFF63] px-6 font-manrope text-sm font-bold text-black transition-colors hover:bg-[#99FF4D] focus:outline-none focus-visible:ring-2 focus-visible:ring-white disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            {phase === 'verifying'
-              ? 'Confirming payment…'
-              : phase === 'starting'
-                ? 'Starting payment…'
-                : phase === 'failed' && pendingReference
-                  ? 'Check payment'
-                  : `Pay ${formatRands(order.totalCents)}`}
-          </button>
-        </div>
+        {phase !== 'lineFailed' && (
+          <div className="mt-8 flex justify-center">
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => {
+                if (phase === 'failed' && pendingReference) {
+                  void confirmPayment(pendingReference)
+                } else {
+                  void startPayment()
+                }
+              }}
+              className="inline-flex h-11 items-center justify-center rounded-lg bg-[#ABFF63] px-6 font-manrope text-sm font-bold text-black transition-colors hover:bg-[#99FF4D] focus:outline-none focus-visible:ring-2 focus-visible:ring-white disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              {phase === 'creating'
+                ? 'Setting up your line…'
+                : phase === 'verifying'
+                  ? 'Confirming payment…'
+                  : phase === 'starting'
+                    ? 'Starting payment…'
+                    : phase === 'failed' && pendingReference
+                      ? 'Check payment'
+                      : `Pay ${formatRands(order.totalCents)}`}
+            </button>
+          </div>
+        )}
       </main>
       <Footer />
     </div>
