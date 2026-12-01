@@ -1,6 +1,6 @@
 import { describeUnits, unitsForRands } from '../utils/planBuilderInput'
 import type { ServiceType } from '../../payment/config/ratingTable'
-import type { PublicPlan } from '../../catalog/stubs/publicPlans'
+import type { PublicPlan } from '../../catalog/services/publicPlans'
 
 /**
  * The "Build your own plan" allocation, in whole rands per service.

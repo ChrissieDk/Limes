@@ -14,6 +14,7 @@ import { firebaseAuthService } from '../services/firebaseAuthService'
 import { userService } from '../services/userService'
 import { getFirebaseAuthErrorMessage, isFirebaseAuthError } from '../utils/firebaseAuthErrorMessage'
 import { getAxiosErrorMessage } from '../../../utils/errorMessage'
+import { continuePurchaseAfterAuth } from '../flow/postAuth'
 import { isEmail, isSaPhone } from '../utils/validation'
 
 const identifierSchema = z.object({
@@ -86,7 +87,12 @@ export default function SignUp() {
         firstName,
         lastName: rest.join(' ') || 'User',
       })
-      // The Cloud Function sends the verification email on user creation.
+      // A pending purchase continues straight away; the verification email is sent either way.
+      const purchase = await continuePurchaseAfterAuth()
+      if (purchase) {
+        navigate(purchase.path, { state: purchase.state })
+        return
+      }
       setStep('verify')
     } catch (err: unknown) {
       if (isFirebaseAuthError(err)) {

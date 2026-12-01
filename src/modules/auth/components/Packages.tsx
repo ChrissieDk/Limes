@@ -1,16 +1,18 @@
 import { Link } from 'react-router'
 import PlanBadge from './PlanBadge'
-import { configurePathForPlan, formatRands, publicPlansSync, type PublicPlan } from '../../catalog/stubs/publicPlans'
+import { configurePathForPlan, formatRands } from '../../catalog/services/publicPlans'
+import { usePublicPlanCatalogue } from '../../catalog/hooks/usePublicPlanCatalogue'
 
 const base = import.meta.env.BASE_URL
 const featureIcon = `${base}images/plan_pink.png`
 
-const featuredPlanIds = ['limes35', 'limes130', 'unlimited']
-const plans = featuredPlanIds
-  .map((id) => publicPlansSync.get(id))
-  .filter((plan): plan is PublicPlan => plan !== null)
+/** The landing page features the first three plans in the catalogue's sort order. */
+const FEATURED_PLAN_COUNT = 3
 
 export default function Packages() {
+  const catalogue = usePublicPlanCatalogue()
+  const plans = catalogue.catalogue?.plans.slice(0, FEATURED_PLAN_COUNT) ?? []
+
   return (
     <section id="packages" className="scroll-mt-24 px-6 py-16 md:py-20">
       <div className="mx-auto max-w-[1280px]">
@@ -26,6 +28,18 @@ export default function Packages() {
           Choose from our monthly subscription options with better value built in. Cancel anytime.
         </p>
 
+        {catalogue.status === 'error' && (
+          <div role="alert" className="mt-10 flex flex-col items-center gap-3 text-center">
+            <p className="font-manrope text-sm text-white">We couldn't load our subscriptions. Please try again.</p>
+            <button
+              type="button"
+              onClick={catalogue.retry}
+              className="inline-flex h-9 items-center justify-center rounded-md bg-white px-4 font-manrope text-xs font-bold text-neutral-900 transition-colors hover:bg-neutral-100"
+            >
+              Try again
+            </button>
+          </div>
+        )}
         <div className="mt-10 grid grid-cols-1 gap-5 md:grid-cols-3">
           {plans.map((plan) => (
             <article

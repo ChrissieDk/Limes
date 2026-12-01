@@ -1,4 +1,4 @@
-import { useEffect, useId, useState } from 'react'
+import { useId, useState } from 'react'
 import { Link, Navigate, useNavigate, useParams } from 'react-router'
 import { CircleCheck, CreditCard, Smartphone } from 'lucide-react'
 import clsx from 'classnames'
@@ -6,9 +6,8 @@ import PlanBadge from '../components/PlanBadge'
 import Navbar from '../components/Navbar'
 import Footer from '../components/Footer'
 import TextField from '../components/TextField'
-import { SHIPPING_COST_RANDS, SIM_CARD_COST_RANDS } from '../../../constants/shipping'
-import { formatRands, type PublicPlan } from '../../catalog/stubs/publicPlans'
-import { getPlanForFlow } from '../flow/planLookup'
+import { formatRands, type PublicPlan, type PublicPlanFees } from '../../catalog/services/publicPlans'
+import { useFlowPlan } from '../flow/useFlowPlan'
 import { checkSimPublic, isValidIccidFormat, normalizeIccid } from '../../inventory/stubs/publicSimCheck'
 import AddToCartSheet from '../components/AddToCartSheet'
 import EsimCompatibilitySheet from '../components/EsimCompatibilitySheet'
@@ -28,29 +27,32 @@ type OptionConfig = {
   icon: typeof Smartphone
 }
 
-const OPTIONS: OptionConfig[] = [
-  {
-    value: 'esim',
-    title: 'I want a Limes eSIM',
-    description: 'Activate Limes on your eSIM-enabled phone.',
-    price: 'FREE',
-    icon: Smartphone,
-  },
-  {
-    value: 'physical',
-    title: 'I want a physical Limes SIM',
-    description: 'Physical SIM will be delivered to you.',
-    price: `R${SIM_CARD_COST_RANDS + SHIPPING_COST_RANDS}`,
-    icon: CreditCard,
-  },
-  {
-    value: 'has-sim',
-    title: 'I already have a physical Limes SIM',
-    description: 'Limes SIM card already in hand.',
-    price: 'FREE',
-    icon: CircleCheck,
-  },
-]
+/** Prices follow the server quote rule: a SIM fee for eSIM and physical, delivery for physical only. */
+function optionsFor(fees: PublicPlanFees): OptionConfig[] {
+  return [
+    {
+      value: 'esim',
+      title: 'I want a Limes eSIM',
+      description: 'Activate Limes on your eSIM-enabled phone.',
+      price: formatRands(fees.simPriceCents),
+      icon: Smartphone,
+    },
+    {
+      value: 'physical',
+      title: 'I want a physical Limes SIM',
+      description: 'Physical SIM will be delivered to you.',
+      price: formatRands(fees.simPriceCents + fees.deliveryFeeCents),
+      icon: CreditCard,
+    },
+    {
+      value: 'has-sim',
+      title: 'I already have a physical Limes SIM',
+      description: 'Limes SIM card already in hand.',
+      price: 'FREE',
+      icon: CircleCheck,
+    },
+  ]
+}
 
 function PlanSummary({ plan }: { plan: PublicPlan }) {
   return (
@@ -84,7 +86,8 @@ export default function SimConfigurationPage() {
   const groupId = useId()
   const iccidErrorId = `${groupId}-iccid-error`
 
-  const [plan, setPlan] = useState<PublicPlan | null | undefined>(undefined)
+  const planState = useFlowPlan(planId)
+  const flow = planState.status === 'ready' ? planState.flow : null
   const [simOption, setSimOption] = useState<SimOption | null>(
     selection?.planId === planId ? selection.simOption : null,
   )
@@ -94,17 +97,7 @@ export default function SimConfigurationPage() {
   const [sheetOpen, setSheetOpen] = useState(false)
   const [compatOpen, setCompatOpen] = useState(false)
 
-  useEffect(() => {
-    let cancelled = false
-    getPlanForFlow(planId).then((result) => {
-      if (!cancelled) setPlan(result)
-    })
-    return () => {
-      cancelled = true
-    }
-  }, [planId])
-
-  if (plan === null) {
+  if (planState.status === 'missing') {
     return <Navigate to="/subscriptions" replace />
   }
 
@@ -112,7 +105,7 @@ export default function SimConfigurationPage() {
     !submitting && simOption !== null && (simOption !== 'has-sim' || isValidIccidFormat(iccid))
 
   const handleContinue = async () => {
-    if (!plan || !simOption || submitting) return
+    if (!flow || !simOption || submitting) return
 
     if (simOption === 'esim') {
       setCompatOpen(true)
@@ -143,9 +136,9 @@ export default function SimConfigurationPage() {
   }
 
   const buildSelection = (inCart: boolean): PackageSelection | null => {
-    if (!plan || !simOption) return null
+    if (!flow || !simOption) return null
     return {
-      planId: plan.id,
+      planId: flow.plan.id,
       simOption,
       ...(simOption === 'has-sim' ? { iccid: normalizeIccid(iccid) } : {}),
       ...(inCart ? { inCart: true } : {}),
@@ -153,7 +146,7 @@ export default function SimConfigurationPage() {
   }
 
   const commitAndGo = (path: string) => {
-    const next = buildSelection(selection?.planId === plan?.id && selection?.inCart === true)
+    const next = buildSelection(selection?.planId === flow?.plan.id && selection?.inCart === true)
     if (!next) return
     save(next)
     navigate(path)
@@ -171,21 +164,32 @@ export default function SimConfigurationPage() {
     <div className="min-h-screen overflow-x-hidden bg-neutral-900 text-white">
       <Navbar />
       <main className="mx-auto w-full max-w-[490px] px-4 pt-10 pb-16 sm:pt-14">
-        {plan === undefined ? (
+        {planState.status === 'error' ? (
+          <div role="alert" className="flex flex-col items-center gap-3 py-24 text-center">
+            <p className="font-manrope text-sm text-white">We couldn't load your plan. Please try again.</p>
+            <button
+              type="button"
+              onClick={planState.retry}
+              className="inline-flex h-10 items-center justify-center rounded-lg bg-[#ABFF63] px-5 font-manrope text-sm font-bold text-black transition-colors hover:bg-[#99FF4D]"
+            >
+              Try again
+            </button>
+          </div>
+        ) : flow === null ? (
           <div className="flex justify-center py-24" role="status">
             <div className="size-8 animate-spin rounded-full border-2 border-white/20 border-t-white" aria-hidden />
             <span className="sr-only">Loading your plan</span>
           </div>
         ) : (
           <>
-            <PlanSummary plan={plan} />
+            <PlanSummary plan={flow.plan} />
 
             <h1 className="font-manrope mt-10 text-center text-xl font-semibold text-white" id={`${groupId}-label`}>
               Do you have a SIM?
             </h1>
 
             <div role="radiogroup" aria-labelledby={`${groupId}-label`} className="mt-5 space-y-2.5">
-              {OPTIONS.map((option) => {
+              {optionsFor(flow.fees).map((option) => {
                 const selected = simOption === option.value
                 const Icon = option.icon
                 return (
@@ -302,10 +306,10 @@ export default function SimConfigurationPage() {
         }}
         onClose={() => setCompatOpen(false)}
       />
-      {plan && (
+      {flow && (
         <AddToCartSheet
           open={sheetOpen}
-          planName={plan.name}
+          planName={flow.plan.name}
           onCreateAccount={() => commitAndGo('/register')}
           onLogin={() => commitAndGo('/signin')}
           onCreateLater={addToCartLater}

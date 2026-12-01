@@ -90,3 +90,28 @@ describe('DetailsPage', () => {
     expect(getDetailsDraft()).toMatchObject({ firstname: 'John' })
   })
 })
+
+describe('DetailsPage sent back by another step', () => {
+  beforeEach(() => {
+    sessionStorage.clear()
+    clearPackageSelection()
+    clearDetailsDraft()
+  })
+
+  it('explains why the customer is here when the session has expired', async () => {
+    savePackageSelection({ planId: 'limes130', simOption: 'esim', inCart: true })
+    const router = createMemoryRouter(
+      [
+        { path: '/your-details', element: <DetailsPage /> },
+        { path: '/subscriptions', element: <div>All subscriptions</div> },
+      ],
+      {
+        initialEntries: [
+          { pathname: '/your-details', state: { flowError: 'Your session has expired. Please re-enter your details to continue.' } },
+        ],
+      },
+    )
+    render(<RouterProvider router={router} />)
+    expect(await screen.findByRole('alert')).toHaveTextContent('Your session has expired.')
+  })
+})

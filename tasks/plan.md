@@ -42,3 +42,6 @@ Make Limes portable and safe for AI-only engineering through repository-owned co
 | Agent performs irreversible action | Explicit approval boundaries and no deployment workflow. |
 | CI configuration differs from local | Both use committed npm scripts and lockfiles. |
 | Dependency audits are currently noisy | Advisory workflow plus explicit remediation task; no forced upgrades. |
+
+## Pre-login claim and payment
+See `docs/specs/pre-login-claim-and-payment.md` and `tasks/todo.md` for the status of each step.

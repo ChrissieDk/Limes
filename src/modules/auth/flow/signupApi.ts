@@ -1,6 +1,12 @@
 import axios from 'axios'
 import { publicApiClient, SIGNUP_SESSION_HEADER } from '../../../config/publicApi'
-import { withSignupSession, clearSignupSession, getStoredSignupSession } from './signupSession'
+import {
+  withSignupSession,
+  clearSignupSession,
+  getStoredSignupSession,
+  isSessionRejectedResponse,
+  SignupSessionLostError,
+} from './signupSession'
 import { TurnstileError } from './turnstile'
 import type { PackageSelection } from './packageSelectionStore'
 import { parseStreetAddress, type PreLoginDetailsValues } from '../validation/preLoginDetailsSchema'
@@ -47,16 +53,44 @@ export function parseDraftQuote(data: unknown): SignupDraftQuote | null {
   }
 }
 
-/** Saves the plan and SIM choice and returns the server's price quote. */
+/** Address as the server stores it: the street number is split from the street name. */
+export interface SignupAddress {
+  streetNo: string
+  streetName: string
+  suburb: string
+  city: string
+  stateOrProvince: string
+  postCode: string
+  country: string
+}
+
+type AddressSource = Partial<Pick<PreLoginDetailsValues, 'streetAddress' | 'suburb' | 'city' | 'stateOrProvince' | 'postCode' | 'country'>>
+
+/** Builds the server address from the details form, or `null` while any part is missing. */
+export function signupAddressFrom(values: AddressSource): SignupAddress | null {
+  const street = values.streetAddress ? parseStreetAddress(values.streetAddress) : null
+  const { suburb, city, stateOrProvince, postCode, country } = values
+  if (!street || !suburb || !city || !stateOrProvince || !postCode || !country) return null
+  return { streetNo: street.streetNo, streetName: street.streetName, suburb, city, stateOrProvince, postCode, country }
+}
+
+/**
+ * Saves the plan and SIM choice and returns the server's price quote. A physical SIM needs the
+ * delivery address, because the server rejects a physical draft without one.
+ */
 export async function saveSignupDraft(
   selection: Pick<PackageSelection, 'planId' | 'simOption' | 'iccid'>,
+  deliveryAddress: SignupAddress | null = null,
 ): Promise<SignupDraftQuote> {
+  if (selection.simOption === 'physical' && !deliveryAddress) {
+    throw new Error('A delivery address is required for a physical SIM')
+  }
   const body = {
     planId: selection.planId,
     sim: {
       type: selection.simOption,
       iccid: selection.simOption === 'has-sim' ? (selection.iccid ?? null) : null,
-      deliveryAddress: null,
+      deliveryAddress: selection.simOption === 'physical' ? deliveryAddress : null,
     },
   }
   const { data } = await withSignupSession((headers) =>
@@ -68,8 +102,8 @@ export async function saveSignupDraft(
 }
 
 export function toDetailsPayload(values: PreLoginDetailsValues) {
-  const street = parseStreetAddress(values.streetAddress)
-  if (!street) throw new Error('Street address must include a street number')
+  const address = signupAddressFrom(values)
+  if (!address) throw new Error('Street address must include a street number')
   return {
     title: values.title,
     firstname: values.firstname,
@@ -77,44 +111,59 @@ export function toDetailsPayload(values: PreLoginDetailsValues) {
     idType: values.idType,
     idNumber: values.idNumber,
     billEmail: values.billEmail,
-    address: {
-      streetNo: street.streetNo,
-      streetName: street.streetName,
-      suburb: values.suburb,
-      city: values.city,
-      stateOrProvince: values.stateOrProvince,
-      postCode: values.postCode,
-      country: values.country,
-    },
+    address,
   }
 }
 
+/** Re-sends the whole details form, so it also recreates a session the server has dropped. */
 export async function saveSignupDetails(values: PreLoginDetailsValues): Promise<void> {
   const body = toDetailsPayload(values)
-  await withSignupSession((headers) =>
-    publicApiClient.put('/public/signup-sessions/current/details', body, { headers }),
+  await withSignupSession(
+    (headers) => publicApiClient.put('/public/signup-sessions/current/details', body, { headers }),
+    { recreate: true },
   )
 }
 
 export type UploadedDocumentFlags = { id: boolean; poa: boolean }
 
+export interface SignupSessionState {
+  detailsSaved: boolean
+  documents: UploadedDocumentFlags
+}
+
 /**
- * Which RICA documents the server already holds for this guest session, so the documents page
- * can show them after a reload. Best effort and read-only: with no session (or any failure) it
- * returns null rather than creating a session, which would trigger a security check on page load.
+ * The server's view of this guest session. Read-only: with no stored session it returns `null`
+ * rather than creating one (that would trigger a security check on page load). Throws
+ * `SignupSessionLostError` when the server has dropped the session, and any other error as is.
  */
-export async function fetchUploadedDocuments(): Promise<UploadedDocumentFlags | null> {
+export async function fetchSignupSessionState(): Promise<SignupSessionState | null> {
   const token = getStoredSignupSession()
   if (!token) return null
   try {
     const { data } = await publicApiClient.get<unknown>('/public/signup-sessions/current', {
       headers: { [SIGNUP_SESSION_HEADER]: token },
     })
-    const documents = (data as { documents?: Record<string, unknown> } | null)?.documents
-    if (!documents) return null
-    return { id: documents.id === true, poa: documents.poa === true }
+    const state = data as { detailsSaved?: unknown; documents?: Record<string, unknown> } | null
+    if (!state?.documents) return null
+    return {
+      detailsSaved: state.detailsSaved === true,
+      documents: { id: state.documents.id === true, poa: state.documents.poa === true },
+    }
   } catch (err) {
-    if (axios.isAxiosError(err) && err.response?.status === 401) clearSignupSession()
+    if (isSessionRejectedResponse(err)) {
+      clearSignupSession()
+      throw new SignupSessionLostError()
+    }
+    throw err
+  }
+}
+
+/** Which RICA documents the server holds, for the documents page. Best effort: null on any failure. */
+export async function fetchUploadedDocuments(): Promise<UploadedDocumentFlags | null> {
+  try {
+    const state = await fetchSignupSessionState()
+    return state?.documents ?? null
+  } catch {
     return null
   }
 }

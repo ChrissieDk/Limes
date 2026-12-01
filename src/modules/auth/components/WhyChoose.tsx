@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router'
-import { configurePathForPlan } from '../../catalog/stubs/publicPlans'
+import { configurePathForPlan } from '../../catalog/services/publicPlans'
 import { CUSTOM_PLAN_ID, getCustomPlan, saveCustomPlan } from '../flow/customPlanStore'
 import {
   formatUnits,

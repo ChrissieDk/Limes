@@ -1,6 +1,13 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { publicApiClient } from '../../../config/publicApi'
-import { clearSignupSession, ensureSignupSession, getStoredSignupSession, withSignupSession } from './signupSession'
+import {
+  clearSignupSession,
+  ensureSignupSession,
+  getStoredSignupSession,
+  isSignupSessionLost,
+  SignupSessionLostError,
+  withSignupSession,
+} from './signupSession'
 import { getTurnstileToken } from './turnstile'
 
 vi.mock('../../../config/publicApi', () => ({
@@ -53,12 +60,36 @@ describe('signupSession', () => {
     await expect(ensureSignupSession()).rejects.toThrow(/unexpected/i)
   })
 
-  it('retries once with a fresh session when the server rejects the token', async () => {
+  it('reports a rejected session as lost and clears it, without creating a new one', async () => {
+    post.mockResolvedValueOnce({ data: { sessionToken: 'stale', expiresAt: inTwoHours() } })
+    const request = vi.fn().mockRejectedValueOnce(sessionRejected())
+
+    const failure = await withSignupSession(request).catch((err: unknown) => err)
+    expect(isSignupSessionLost(failure)).toBe(true)
+    expect(failure).toBeInstanceOf(SignupSessionLostError)
+    expect(request).toHaveBeenCalledTimes(1)
+    expect(getStoredSignupSession()).toBeNull()
+    expect(post).toHaveBeenCalledTimes(1)
+  })
+
+  it('treats an expired session (410) the same way', async () => {
+    post.mockResolvedValueOnce({ data: { sessionToken: 'old', expiresAt: inTwoHours() } })
+    const expired = Object.assign(new Error('410'), {
+      isAxiosError: true,
+      response: { status: 410, data: { error: 'SESSION_EXPIRED' } },
+    })
+    const request = vi.fn().mockRejectedValueOnce(expired)
+
+    await expect(withSignupSession(request)).rejects.toBeInstanceOf(SignupSessionLostError)
+    expect(getStoredSignupSession()).toBeNull()
+  })
+
+  it('recreates the session once when the caller opts in', async () => {
     post.mockResolvedValueOnce({ data: { sessionToken: 'stale', expiresAt: inTwoHours() } })
     post.mockResolvedValueOnce({ data: { sessionToken: 'fresh', expiresAt: inTwoHours() } })
     const request = vi.fn().mockRejectedValueOnce(sessionRejected()).mockResolvedValueOnce('ok')
 
-    await expect(withSignupSession(request)).resolves.toBe('ok')
+    await expect(withSignupSession(request, { recreate: true })).resolves.toBe('ok')
     expect(request).toHaveBeenNthCalledWith(1, { 'X-Signup-Session': 'stale' })
     expect(request).toHaveBeenNthCalledWith(2, { 'X-Signup-Session': 'fresh' })
   })

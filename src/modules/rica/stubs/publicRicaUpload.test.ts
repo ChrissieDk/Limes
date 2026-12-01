@@ -8,7 +8,10 @@ vi.mock('../../../config/publicApi', () => ({
   publicApiClient: { put: vi.fn() },
   SIGNUP_SESSION_HEADER: 'X-Signup-Session',
 }))
-vi.mock('../../auth/flow/signupSession', () => ({ withSignupSession: vi.fn() }))
+vi.mock('../../auth/flow/signupSession', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../../auth/flow/signupSession')>()),
+  withSignupSession: vi.fn(),
+}))
 
 const put = vi.mocked(publicApiClient.put)
 const session = vi.mocked(withSignupSession)

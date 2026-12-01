@@ -1,5 +1,4 @@
-import { SHIPPING_COST_CENTS, SIM_CARD_COST_CENTS } from '../../../constants/shipping'
-import type { PublicPlan } from '../../catalog/stubs/publicPlans'
+import type { PublicPlan, PublicPlanFees } from '../../catalog/services/publicPlans'
 import type { SimOption } from './packageSelectionStore'
 import type { SignupDraftQuote } from './signupApi'
 
@@ -21,27 +20,32 @@ export interface CartTotals {
   monthlyCents: number
 }
 
-const SIM_LINES: Record<SimOption, CartSimLine> = {
+const SIM_COPY: Record<SimOption, Pick<CartSimLine, 'title' | 'description'>> = {
   esim: {
     title: 'I want a Limes eSIM',
     description: 'Activate Limes on your eSIM-enabled phone',
-    priceCents: 0,
   },
   physical: {
     title: 'I want a physical Limes SIM',
     description: 'Insert into your device',
-    priceCents: SIM_CARD_COST_CENTS,
   },
   'has-sim': {
     title: 'I already have a physical Limes SIM',
     description: 'Limes SIM card already in hand',
-    priceCents: 0,
   },
 }
 
-export function buildCartTotals(plan: PublicPlan, simOption: SimOption): CartTotals {
-  const sim = SIM_LINES[simOption]
-  const deliveryCents = simOption === 'physical' ? SHIPPING_COST_CENTS : 0
+/**
+ * Local estimate using the catalogue fees. Matches the server rule: a SIM fee applies to eSIM and
+ * physical SIMs, delivery applies to physical SIMs only, and a SIM already in hand is free.
+ * The server quote replaces this once the draft is saved (see `applyQuote`).
+ */
+export function buildCartTotals(plan: PublicPlan, simOption: SimOption, fees: PublicPlanFees): CartTotals {
+  const sim: CartSimLine = {
+    ...SIM_COPY[simOption],
+    priceCents: simOption === 'has-sim' ? 0 : fees.simPriceCents,
+  }
+  const deliveryCents = simOption === 'physical' ? fees.deliveryFeeCents : 0
   const discountPercent = plan.firstPurchaseDiscountPercent ?? 0
   const discountCents = Math.round((plan.priceCents * discountPercent) / 100)
   return {

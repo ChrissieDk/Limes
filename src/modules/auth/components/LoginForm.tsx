@@ -8,7 +8,7 @@ import Button from './Button'
 import Checkbox from './Checkbox'
 import { firebaseAuthService } from '../services/firebaseAuthService'
 import { getFirebaseAuthErrorMessage } from '../utils/firebaseAuthErrorMessage'
-import { getPostAuthRedirectPath } from '../utils/getPostAuthRedirect'
+import { postAuthDestination } from '../flow/postAuth'
 
 const schema = z.object({
   email: z.string().trim().email('Enter a valid email address'),
@@ -33,7 +33,8 @@ export default function LoginForm() {
     setSubmitting(true)
     try {
       await firebaseAuthService.signInWithEmailPassword(values)
-      navigate(await getPostAuthRedirectPath())
+      const destination = await postAuthDestination()
+      navigate(destination.path, { state: destination.state })
     } catch (err: unknown) {
       setSubmitError(getFirebaseAuthErrorMessage(err, 'signIn'))
     } finally {

@@ -14,7 +14,8 @@ vi.mock('../../../config/publicApi', () => ({
   publicApiClient: { put: vi.fn(), get: vi.fn() },
   SIGNUP_SESSION_HEADER: 'X-Signup-Session',
 }))
-vi.mock('../flow/signupSession', () => ({
+vi.mock('../flow/signupSession', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../flow/signupSession')>()),
   withSignupSession: (request: (headers: Record<string, string>) => Promise<unknown>) =>
     request({ 'X-Signup-Session': 'token' }),
   getStoredSignupSession: vi.fn(),

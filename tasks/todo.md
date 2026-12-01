@@ -36,3 +36,16 @@
 - [x] Non-forced dependency remediation and high/critical finding triage; React Router exception remains until a compatible fix is validated
 - [x] Bundle-size and accessibility budgets
 - [ ] Confirm whether `master` remains the protected default branch before applying branch protection
+
+## Pre-login claim and payment (2026-12-01)
+- [x] Spec `docs/specs/pre-login-claim-and-payment.md`, ADR `docs/decisions/0002-claim-signup-after-registration.md`
+- [x] Real plan catalogue service and hook (replaces the stub)
+- [x] Cart, SIM choice and checkout use catalogue fees and the server quote
+- [x] Session-lost handling (details recreate only), checkout server-state guard
+- [x] Claim after sign-up, sign-in and social sign-in; post-auth routing
+- [x] `/pay` page: order payment via Paystack popup, verify, reset
+- [x] Unit, component and mocked browser journey (`e2e/pre-login-purchase.spec.ts`)
+- [ ] Start-over action
+- [ ] Subscriber creation after payment (needs confirmation)
+- [ ] Paystack channel mapping for apple-pay, snapscan, eft
+- [ ] Backend `GET /api/signup/orders/current` for resuming an unpaid claimed order

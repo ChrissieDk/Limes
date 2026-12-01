@@ -91,25 +91,46 @@ export function ensureSignupSession(): Promise<string> {
   return inflight
 }
 
-function isSessionRejected(err: unknown): boolean {
-  if (!axios.isAxiosError(err) || err.response?.status !== 401) return false
-  return (err.response.data as { error?: unknown } | undefined)?.error === 'SESSION_REQUIRED'
+/** The server no longer recognises this session (expired, or already claimed). Local state is cleared. */
+export class SignupSessionLostError extends Error {
+  constructor() {
+    super('Signup session lost')
+    this.name = 'SignupSessionLostError'
+  }
+}
+
+/** Shown when a guest must start the details again because the session is gone. */
+export const SIGNUP_SESSION_LOST_MESSAGE = 'Your session has expired. Please re-enter your details to continue.'
+
+export function isSignupSessionLost(err: unknown): err is SignupSessionLostError {
+  return err instanceof SignupSessionLostError
+}
+
+/** `401 SESSION_REQUIRED` (unknown or missing token) or `410 SESSION_EXPIRED` from the server. */
+export function isSessionRejectedResponse(err: unknown): boolean {
+  if (!axios.isAxiosError(err)) return false
+  const status = err.response?.status
+  const error = (err.response?.data as { error?: unknown } | undefined)?.error
+  return (status === 401 && error === 'SESSION_REQUIRED') || (status === 410 && error === 'SESSION_EXPIRED')
 }
 
 /**
- * Runs a public request with the current session header, creating a session first when
- * needed and retrying once with a fresh one if the server no longer recognises ours.
+ * Runs a public request with the current session header, creating a session first when none
+ * exists. When the server rejects the session the local copy is cleared and `SignupSessionLostError`
+ * is thrown, unless `recreate` is set: the details submit uses that, because it re-sends everything.
  */
 export async function withSignupSession<T>(
   request: (headers: Record<string, string>) => Promise<T>,
+  options: { recreate?: boolean } = {},
 ): Promise<T> {
   const headersFor = (token: string) => ({ [SIGNUP_SESSION_HEADER]: token })
 
   try {
     return await request(headersFor(await ensureSignupSession()))
   } catch (err) {
-    if (!isSessionRejected(err)) throw err
+    if (!isSessionRejectedResponse(err)) throw err
     clearSignupSession()
+    if (!options.recreate) throw new SignupSessionLostError()
     return request(headersFor(await ensureSignupSession()))
   }
 }

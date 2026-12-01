@@ -27,6 +27,7 @@ const DetailsPage = lazy(() => import('./modules/auth/pages/DetailsPage'))
 const DocumentsPage = lazy(() => import('./modules/auth/pages/DocumentsPage'))
 const CheckoutPage = lazy(() => import('./modules/auth/pages/CheckoutPage'))
 const OrderReceivedPage = lazy(() => import('./modules/auth/pages/OrderReceivedPage'))
+const PayPage = lazy(() => import('./modules/auth/pages/PayPage'))
 const HowToHub = lazy(() => import('./modules/auth/pages/HowToHub'))
 const HowToJoinPage = lazy(() => import('./modules/auth/pages/HowToJoinPage'))
 const HowToActivate = lazy(() => import('./modules/auth/pages/HowToActivate'))
@@ -92,6 +93,14 @@ const router = sentryCreateBrowserRouter(
           element: (
             <AuthenticatedRoute>
               <OrderReceivedPage />
+            </AuthenticatedRoute>
+          ),
+        },
+        {
+          path: '/pay',
+          element: (
+            <AuthenticatedRoute>
+              <PayPage />
             </AuthenticatedRoute>
           ),
         },

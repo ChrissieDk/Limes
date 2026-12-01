@@ -1,27 +1,24 @@
-import { useEffect, useId, useState } from 'react'
-import { Link, Navigate, useNavigate } from 'react-router'
+import { useId, useState } from 'react'
+import { Link, Navigate, useLocation, useNavigate } from 'react-router'
 import clsx from 'classnames'
 import { useAuthState } from '../hooks/useAuthState'
 import Navbar from '../components/Navbar'
 import Footer from '../components/Footer'
-import { formatRands, type PublicPlan } from '../../catalog/stubs/publicPlans'
-import { getPlanForFlow } from '../flow/planLookup'
+import { formatRands } from '../../catalog/services/publicPlans'
 import { usePackageSelectionStore, type PaymentMethod } from '../flow/packageSelectionStore'
 import { applyQuote, buildCartTotals } from '../flow/cartPricing'
-import { getQuoteFor } from '../flow/signupQuoteStore'
 import { getDetailsDraft } from '../flow/detailsDraftStore'
+import { CUSTOM_PLAN_ID } from '../flow/customPlanStore'
+import { useFlowPlan } from '../flow/useFlowPlan'
+import { useCheckoutState } from '../flow/useCheckoutState'
+import { claimSignupOrder } from '../flow/signupClaim'
+import { PAY_PATH, routeForClaimError } from '../flow/postAuth'
 import { DETAILS_PATH } from './DetailsPage'
-import { ORDER_RECEIVED_PATH } from '../utils/userProvisioning'
 
 export const CHECKOUT_PATH = '/checkout'
 export const CHECKOUT_BACK_PATH = '/upload-documents'
-/** Placeholder until the post-checkout step (account creation, then payment) is designed. */
+/** Guests register here. Registration claims the order and goes on to payment (see `postAuthDestination`). */
 export const CHECKOUT_NEXT_STEP_PATH = '/register'
-/**
- * Signed-in customers skip details/RICA, so they go back to the cart. They continue to
- * `ORDER_RECEIVED_PATH`, not the dashboard: that only opens once the account has a provisioned SIM.
- */
-export const CHECKOUT_BACK_PATH_SIGNED_IN = '/cart'
 export const DEFAULT_PAYMENT_METHOD: PaymentMethod = 'apple-pay'
 
 const base = import.meta.env.BASE_URL
@@ -39,45 +36,80 @@ function formatShippingAddress(): string | null {
   return parts.length > 0 ? parts.join(', ') : null
 }
 
+/** Reason passed on by a page that sent the customer back here, as `location.state.flowError`. */
+function flowErrorFrom(state: unknown): string | null {
+  const flowError = (state as { flowError?: unknown } | null)?.flowError
+  return typeof flowError === 'string' ? flowError : null
+}
+
 export default function CheckoutPage() {
   const navigate = useNavigate()
+  const location = useLocation()
   const { user } = useAuthState()
   const { selection, save } = usePackageSelectionStore()
   const groupId = useId()
-  const [plan, setPlan] = useState<PublicPlan | null | undefined>(undefined)
-  const planId = selection?.planId
+  const planState = useFlowPlan(selection?.planId)
+  const isCustomPlan = selection?.planId === CUSTOM_PLAN_ID
+  const checkout = useCheckoutState(selection, !!selection && !isCustomPlan)
+  const [placingOrder, setPlacingOrder] = useState(false)
+  const [orderError, setOrderError] = useState<string | null>(null)
 
-  useEffect(() => {
-    if (!planId) return
-    let cancelled = false
-    getPlanForFlow(planId).then((result) => {
-      if (!cancelled) setPlan(result)
-    })
-    return () => {
-      cancelled = true
-    }
-  }, [planId])
-
-  if (!selection || plan === null) {
+  if (!selection || planState.status === 'missing') {
     return <Navigate to="/subscriptions" replace />
+  }
+  if (checkout.status === 'redirect') {
+    return <Navigate to={checkout.route.path} replace state={checkout.route.state} />
   }
 
   const paymentMethod = selection.paymentMethod ?? DEFAULT_PAYMENT_METHOD
-  const localTotals = plan ? buildCartTotals(plan, selection.simOption) : null
-  // The cart saved the server's quote for this selection (guests only); fall back to local prices without it.
-  const quote = user ? null : getQuoteFor(selection)
-  const totals = localTotals && quote ? applyQuote(localTotals, quote) : localTotals
+  const flow = planState.status === 'ready' ? planState.flow : null
+  const quote = checkout.status === 'ready' ? checkout.quote : null
+  const totals = flow && quote ? applyQuote(buildCartTotals(flow.plan, selection.simOption, flow.fees), quote) : null
   const needsDelivery = selection.simOption === 'physical'
   const shippingAddress = needsDelivery ? formatShippingAddress() : null
+  const flowError = flowErrorFrom(location.state)
   // The design shows the physical SIM as one line: the card plus its delivery.
   const simLinePriceCents = totals ? totals.sim.priceCents + totals.deliveryCents : 0
 
   const choosePaymentMethod = (method: PaymentMethod) => save({ ...selection, paymentMethod: method })
 
-  const handleContinue = () => {
+  const handleContinue = async () => {
     save({ ...selection, paymentMethod })
-    navigate(user ? ORDER_RECEIVED_PATH : CHECKOUT_NEXT_STEP_PATH)
+    if (!user) {
+      navigate(CHECKOUT_NEXT_STEP_PATH)
+      return
+    }
+
+    // Signed in already: claim the order here, then pay.
+    setPlacingOrder(true)
+    setOrderError(null)
+    try {
+      await claimSignupOrder()
+      navigate(PAY_PATH)
+    } catch (err) {
+      const route = routeForClaimError(err, selection.planId)
+      if (route.path === CHECKOUT_PATH) {
+        setOrderError(route.state?.flowError ?? 'We could not create your order. Please try again.')
+      } else {
+        navigate(route.path, { state: route.state })
+      }
+    } finally {
+      setPlacingOrder(false)
+    }
   }
+
+  const errorBlock = (message: string, retry: () => void) => (
+    <div role="alert" className="flex flex-col items-center gap-3 py-24 text-center">
+      <p className="font-manrope text-sm text-white">{message}</p>
+      <button
+        type="button"
+        onClick={retry}
+        className="inline-flex h-10 items-center justify-center rounded-lg bg-[#ABFF63] px-5 font-manrope text-sm font-bold text-black transition-colors hover:bg-[#99FF4D]"
+      >
+        Try again
+      </button>
+    </div>
+  )
 
   return (
     <div className="min-h-screen overflow-x-hidden bg-neutral-900 text-white">
@@ -91,7 +123,29 @@ export default function CheckoutPage() {
           Checkout
         </h1>
 
-        {!plan || !totals ? (
+        {flowError && (
+          <p role="alert" className="font-manrope mt-6 rounded-lg bg-[#302F35] px-4 py-3 text-sm text-white">
+            {flowError}
+          </p>
+        )}
+
+        {isCustomPlan ? (
+          <div role="status" className="mt-12 flex flex-col items-center gap-4 rounded-lg bg-[#302F35] p-6 text-center">
+            <p className="font-manrope text-base text-white">
+              Your own plan can't be checked out yet. Choose one of our subscriptions to continue.
+            </p>
+            <Link
+              to="/subscriptions"
+              className="inline-flex h-10 items-center justify-center rounded-lg bg-[#ABFF63] px-5 font-manrope text-sm font-bold text-black transition-colors hover:bg-[#99FF4D]"
+            >
+              Choose a subscription
+            </Link>
+          </div>
+        ) : planState.status === 'error' ? (
+          errorBlock("We couldn't load your order. Please try again.", planState.retry)
+        ) : checkout.status === 'error' ? (
+          errorBlock("We couldn't save your order. Please try again.", checkout.retry)
+        ) : !flow || !totals ? (
           <div className="flex justify-center py-24" role="status">
             <div className="size-8 animate-spin rounded-full border-2 border-white/20 border-t-white" aria-hidden />
             <span className="sr-only">Loading your order</span>
@@ -107,8 +161,8 @@ export default function CheckoutPage() {
                   <li className="flex items-center gap-3">
                     <img src={planIcon} alt="" className="size-9 shrink-0 object-contain" />
                     <div className="min-w-0 flex-1">
-                      <p className="font-manrope text-lg font-semibold text-white">{plan.name}</p>
-                      {plan.features.map((feature) => (
+                      <p className="font-manrope text-lg font-semibold text-white">{flow.plan.name}</p>
+                      {flow.plan.features.map((feature) => (
                         <p key={feature.label} className="font-manrope text-xs font-bold text-neutral-400">
                           {feature.label}
                         </p>
@@ -204,19 +258,26 @@ export default function CheckoutPage() {
               </div>
             </section>
 
+            {orderError && (
+              <p role="alert" className="font-manrope mt-6 text-center text-sm text-white">
+                {orderError}
+              </p>
+            )}
+
             <div className="mt-10 flex items-center justify-center gap-3">
               <Link
-                to={user ? CHECKOUT_BACK_PATH_SIGNED_IN : CHECKOUT_BACK_PATH}
+                to={CHECKOUT_BACK_PATH}
                 className="inline-flex h-10 items-center justify-center rounded-lg bg-[#26252C] px-5 font-manrope text-sm font-bold text-white transition-colors hover:bg-[#302F35] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#ABFF63]"
               >
                 Back
               </Link>
               <button
                 type="button"
-                onClick={handleContinue}
-                className="inline-flex h-10 items-center justify-center rounded-lg bg-[#ABFF63] px-5 font-manrope text-sm font-bold text-black transition-colors hover:bg-[#99FF4D] focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                onClick={() => void handleContinue()}
+                disabled={placingOrder}
+                className="inline-flex h-10 items-center justify-center rounded-lg bg-[#ABFF63] px-5 font-manrope text-sm font-bold text-black transition-colors hover:bg-[#99FF4D] focus:outline-none focus-visible:ring-2 focus-visible:ring-white disabled:cursor-not-allowed disabled:opacity-50"
               >
-                Continue
+                {placingOrder ? 'Placing order…' : 'Continue'}
               </button>
             </div>
           </>

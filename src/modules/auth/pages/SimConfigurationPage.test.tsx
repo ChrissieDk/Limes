@@ -6,6 +6,12 @@ import SimConfigurationPage from './SimConfigurationPage'
 import { clearPackageSelection, getPackageSelection } from '../flow/packageSelectionStore'
 
 vi.mock('../components/Navbar', () => ({ default: () => <nav /> }))
+// The plan catalogue comes from the public endpoint; tests serve a fixed copy.
+vi.mock('../../catalog/services/publicPlans', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../../catalog/services/publicPlans')>()
+  const { TEST_CATALOGUE } = await import('../../../test/publicCatalogue')
+  return { ...actual, loadPublicPlanCatalogue: vi.fn(async () => TEST_CATALOGUE) }
+})
 vi.mock('../components/Footer', () => ({ default: () => <footer /> }))
 
 // The real check calls the API under a Turnstile-backed session; here only the page's reaction to each outcome matters.
@@ -184,5 +190,31 @@ describe('SimConfigurationPage', () => {
     await user.click(await screen.findByRole('button', { name: 'Check device compatibility' }))
     expect(await screen.findByRole('dialog', { name: /Dial/ })).toBeInTheDocument()
     expect(screen.getByRole('radio', { name: /Limes eSIM/i })).toBeChecked()
+  })
+})
+
+describe('SimConfigurationPage prices and loading', () => {
+  beforeEach(() => {
+    sessionStorage.clear()
+    clearPackageSelection()
+  })
+
+  it('prices each SIM option from the catalogue fees', async () => {
+    renderAt('/subscriptions/limes130/configure')
+    expect(await screen.findByText(/for Limes130/)).toBeInTheDocument()
+    expect(screen.getByText('R29')).toBeInTheDocument()
+    expect(screen.getByText('R94')).toBeInTheDocument()
+  })
+
+  it('shows a retryable error when the plan cannot be loaded, then recovers', async () => {
+    const user = userEvent.setup()
+    const { loadPublicPlanCatalogue } = await import('../../catalog/services/publicPlans')
+    vi.mocked(loadPublicPlanCatalogue).mockRejectedValueOnce(new Error('offline'))
+    renderAt('/subscriptions/limes130/configure')
+    expect(await screen.findByRole('alert')).toHaveTextContent("We couldn't load your plan")
+    expect(screen.queryByText('All subscriptions')).not.toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Try again' }))
+    expect(await screen.findByText(/for Limes130/)).toBeInTheDocument()
   })
 })

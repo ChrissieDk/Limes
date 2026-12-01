@@ -7,13 +7,14 @@
  */
 import axios from 'axios'
 import { publicApiClient } from '../../../config/publicApi'
-import { withSignupSession } from '../../auth/flow/signupSession'
+import { isSignupSessionLost, SIGNUP_SESSION_LOST_MESSAGE, withSignupSession } from '../../auth/flow/signupSession'
 import { TurnstileError } from '../../auth/flow/turnstile'
 import { MAX_DOCUMENT_BYTES, validateDocumentFile } from '../documentValidation'
 
 export type RicaDocumentKind = 'poa' | 'id'
 
-export type RicaUploadOutcome = { ok: true } | { ok: false; message: string }
+/** `sessionLost` means the guest session has gone, so the customer must re-enter their details. */
+export type RicaUploadOutcome = { ok: true } | { ok: false; message: string; sessionLost?: true }
 
 const MAX_MB = MAX_DOCUMENT_BYTES / (1024 * 1024)
 
@@ -65,6 +66,9 @@ export async function uploadRicaDocumentPublic(kind: RicaDocumentKind, file: Fil
     )
     return { ok: true }
   } catch (err) {
+    if (isSignupSessionLost(err)) {
+      return { ok: false, sessionLost: true, message: SIGNUP_SESSION_LOST_MESSAGE }
+    }
     return { ok: false, message: describeUploadError(err) }
   }
 }

@@ -69,6 +69,9 @@ export default function DocumentsPage() {
     if (outcome.ok) {
       setUploadedDocument(kind, file)
       update(kind, { status: 'success', fileName: file.name })
+    } else if (outcome.sessionLost) {
+      // The guest session is gone, so the details (and any documents) must be entered again.
+      navigate(DOCUMENTS_BACK_PATH, { state: { flowError: outcome.message } })
     } else {
       removeUploadedDocument(kind)
       update(kind, { status: 'error', errorMessage: outcome.message })

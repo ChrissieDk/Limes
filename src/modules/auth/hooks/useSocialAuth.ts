@@ -5,7 +5,7 @@ import { auth } from '../../../config/firebase'
 import { firebaseAuthService, type SocialProvider } from '../services/firebaseAuthService'
 import { userService } from '../services/userService'
 import { getFirebaseAuthErrorMessage, getFirebaseAuthErrorCode } from '../utils/firebaseAuthErrorMessage'
-import { getPostAuthRedirectPath } from '../utils/getPostAuthRedirect'
+import { postAuthDestination } from '../flow/postAuth'
 import { getAxiosErrorMessage } from '../../../utils/errorMessage'
 
 const SILENT_CODES = new Set(['auth/popup-closed-by-user', 'auth/cancelled-popup-request'])
@@ -38,7 +38,8 @@ export function useSocialAuth() {
         })
       }
 
-      navigate(await getPostAuthRedirectPath())
+      const destination = await postAuthDestination()
+      navigate(destination.path, { state: destination.state })
     } catch (err: unknown) {
       const code = getFirebaseAuthErrorCode(err)
       if (code && SILENT_CODES.has(code)) return

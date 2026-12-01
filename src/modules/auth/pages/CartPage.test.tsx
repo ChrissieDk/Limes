@@ -5,28 +5,23 @@ import { createMemoryRouter, RouterProvider } from 'react-router'
 import CartPage from './CartPage'
 import { clearPackageSelection, savePackageSelection } from '../flow/packageSelectionStore'
 import { clearCustomPlan, saveCustomPlan } from '../flow/customPlanStore'
-import { saveSignupDraft, type SignupDraftQuote } from '../flow/signupApi'
-import { clearQuote } from '../flow/signupQuoteStore'
+import { saveSignupDraft } from '../flow/signupApi'
+import { loadPublicPlanCatalogue } from '../../catalog/services/publicPlans'
+import { TEST_CATALOGUE } from '../../../test/publicCatalogue'
 
-const mockAuth = vi.hoisted(() => ({ user: null as { uid: string } | null }))
-vi.mock('../hooks/useAuthState', () => ({ useAuthState: () => ({ ready: true, user: mockAuth.user }) }))
 vi.mock('../components/Navbar', () => ({ default: () => <nav /> }))
 vi.mock('../components/Footer', () => ({ default: () => <footer /> }))
+vi.mock('../../catalog/services/publicPlans', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../../catalog/services/publicPlans')>()
+  return { ...actual, loadPublicPlanCatalogue: vi.fn(async () => TEST_CATALOGUE) }
+})
 vi.mock('../flow/signupApi', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../flow/signupApi')>()),
   saveSignupDraft: vi.fn(),
 }))
 
 const draft = vi.mocked(saveSignupDraft)
-const serverQuote: SignupDraftQuote = {
-  planId: 'limes130',
-  sim: { type: 'physical', iccid: null, deliveryAddress: null },
-  planPriceCents: 10500,
-  simPriceCents: 3000,
-  deliveryFeeCents: 7000,
-  discountPercent: 10,
-  totalCents: 19450,
-}
+const catalogue = vi.mocked(loadPublicPlanCatalogue)
 
 function renderCart() {
   const router = createMemoryRouter(
@@ -35,7 +30,6 @@ function renderCart() {
       { path: '/subscriptions', element: <div>All subscriptions</div> },
       { path: '/subscriptions/:planId/configure', element: <div>Configure page</div> },
       { path: '/your-details', element: <div>Details page</div> },
-      { path: '/checkout', element: <div>Checkout page</div> },
     ],
     { initialEntries: ['/cart'] },
   )
@@ -46,11 +40,9 @@ describe('CartPage', () => {
   beforeEach(() => {
     sessionStorage.clear()
     clearPackageSelection()
-    mockAuth.user = null
     clearCustomPlan()
-    clearQuote()
-    // Default: the server can't quote (e.g. plan not seeded yet), so the cart keeps its local prices.
-    draft.mockReset().mockRejectedValue(new Error('not available'))
+    draft.mockReset()
+    catalogue.mockClear()
   })
 
   it('redirects to /subscriptions when the cart is empty', async () => {
@@ -58,15 +50,24 @@ describe('CartPage', () => {
     expect(await screen.findByText('All subscriptions')).toBeInTheDocument()
   })
 
-  it('shows plan, physical SIM, delivery and totals', async () => {
+  it('shows plan, physical SIM, delivery and totals from the catalogue fees', async () => {
     savePackageSelection({ planId: 'limes130', simOption: 'physical', inCart: true })
     renderCart()
     expect(await screen.findByText('Limes130')).toBeInTheDocument()
     expect(screen.getByText('I want a physical Limes SIM')).toBeInTheDocument()
     expect(screen.getByText('SIM delivery')).toBeInTheDocument()
+    expect(screen.getByText('R65')).toBeInTheDocument()
     expect(screen.getByTestId('due-today')).toHaveTextContent('R193')
     expect(screen.getByTestId('monthly-total')).toHaveTextContent('R99')
     expect(screen.queryByText(/discount on/)).not.toBeInTheDocument()
+  })
+
+  it('charges the SIM fee for eSIM, as the server quote does, with no delivery', async () => {
+    savePackageSelection({ planId: 'limes130', simOption: 'esim', inCart: true })
+    renderCart()
+    expect(await screen.findByText('Limes130')).toBeInTheDocument()
+    expect(screen.queryByText('SIM delivery')).not.toBeInTheDocument()
+    expect(screen.getByTestId('due-today')).toHaveTextContent('R128')
   })
 
   it('omits delivery for SIM in hand', async () => {
@@ -85,29 +86,12 @@ describe('CartPage', () => {
     expect(await screen.findByText('Configure page')).toBeInTheDocument()
   })
 
-  it('Continue goes to your details', async () => {
-    const user = userEvent.setup()
-    savePackageSelection({ planId: 'limes130', simOption: 'esim', inCart: true })
-    renderCart()
-    await user.click(await screen.findByRole('button', { name: 'Continue' }))
-    expect(await screen.findByText('Details page')).toBeInTheDocument()
-  })
-
-  it('Continue goes to details for guests', async () => {
+  it('Continue goes to your details for guests and signed-in customers alike', async () => {
     const user = userEvent.setup()
     savePackageSelection({ planId: 'limes130', simOption: 'physical', inCart: true })
     renderCart()
     await user.click(await screen.findByRole('button', { name: 'Continue' }))
     expect(await screen.findByText('Details page')).toBeInTheDocument()
-  })
-
-  it('Continue skips details and documents for signed-in customers', async () => {
-    const user = userEvent.setup()
-    mockAuth.user = { uid: 'u1' }
-    savePackageSelection({ planId: 'limes130', simOption: 'physical', inCart: true })
-    renderCart()
-    await user.click(await screen.findByRole('button', { name: 'Continue' }))
-    expect(await screen.findByText('Checkout page')).toBeInTheDocument()
   })
 
   it('shows a built plan with the builder total and links back to the builder', async () => {
@@ -125,28 +109,22 @@ describe('CartPage', () => {
     expect(await screen.findByText('All subscriptions')).toBeInTheDocument()
   })
 
-  it('shows the server quote for guests once the draft is saved', async () => {
-    draft.mockResolvedValue(serverQuote)
+  it('shows a retryable error when the catalogue cannot be loaded, then recovers', async () => {
+    const user = userEvent.setup()
+    catalogue.mockRejectedValueOnce(new Error('offline'))
     savePackageSelection({ planId: 'limes130', simOption: 'physical', inCart: true })
     renderCart()
-    expect(await screen.findByTestId('due-today')).toHaveTextContent('R194.50')
-    expect(screen.getByTestId('monthly-total')).toHaveTextContent('R105')
-    expect(draft).toHaveBeenCalledWith({ planId: 'limes130', simOption: 'physical', iccid: undefined })
+    expect(await screen.findByRole('alert')).toHaveTextContent("We couldn't load your cart")
+    expect(screen.queryByText('All subscriptions')).not.toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Try again' }))
+    expect(await screen.findByTestId('due-today')).toHaveTextContent('R193')
   })
 
-  it('does not save a guest draft for signed-in customers', async () => {
-    mockAuth.user = { uid: 'u1' }
+  it('never saves a draft: the server quote is taken at details and checkout', async () => {
     savePackageSelection({ planId: 'limes130', simOption: 'physical', inCart: true })
     renderCart()
     expect(await screen.findByTestId('due-today')).toHaveTextContent('R193')
-    expect(draft).not.toHaveBeenCalled()
-  })
-
-  it('does not save a draft for a built plan, which the server has no plan for', async () => {
-    saveCustomPlan({ airtime: 30, data: 100, sms: 10, voice: 10, whatsapp: 0 })
-    savePackageSelection({ planId: 'custom', simOption: 'esim', inCart: true })
-    renderCart()
-    expect(await screen.findByText('Your own plan')).toBeInTheDocument()
     expect(draft).not.toHaveBeenCalled()
   })
 })

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link, Navigate, useNavigate } from 'react-router'
+import { Link, Navigate, useLocation, useNavigate } from 'react-router'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import Navbar from '../components/Navbar'
@@ -41,9 +41,13 @@ const emptyValues: PreLoginDetailsInput = {
 
 export default function DetailsPage() {
   const navigate = useNavigate()
+  const location = useLocation()
   const { selection } = usePackageSelectionStore()
   const [submitting, setSubmitting] = useState(false)
   const [submitError, setSubmitError] = useState<string | null>(null)
+  // Set when another step sent the customer back here, for example after the session expired.
+  const flowState = (location.state as { flowError?: unknown } | null)?.flowError
+  const flowError = typeof flowState === 'string' ? flowState : null
 
   const {
     register,
@@ -198,6 +202,11 @@ export default function DetailsPage() {
             />
           </div>
 
+          {flowError && !submitError && (
+            <p role="alert" className="font-manrope mt-6 text-center text-sm text-red-400">
+              {flowError}
+            </p>
+          )}
           {submitError && (
             <p role="alert" className="font-manrope mt-6 text-center text-sm text-red-400">
               {submitError}

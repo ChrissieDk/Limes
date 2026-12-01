@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   buildCustomPlan,
   clearCustomPlan,
@@ -8,6 +8,12 @@ import {
   type CustomPlanAllocation,
 } from './customPlanStore'
 import { getPlanForFlow } from './planLookup'
+
+vi.mock('../../catalog/services/publicPlans', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../../catalog/services/publicPlans')>()
+  const { TEST_CATALOGUE } = await import('../../../test/publicCatalogue')
+  return { ...actual, loadPublicPlanCatalogue: vi.fn(async () => TEST_CATALOGUE) }
+})
 
 const allocation: CustomPlanAllocation = { airtime: 30, data: 100, sms: 10, voice: 10, whatsapp: 0 }
 
@@ -45,7 +51,9 @@ describe('customPlanStore', () => {
   it('resolves the custom plan for the flow only when one was built', async () => {
     expect(await getPlanForFlow(CUSTOM_PLAN_ID)).toBeNull()
     saveCustomPlan(allocation)
-    expect((await getPlanForFlow(CUSTOM_PLAN_ID))?.priceCents).toBe(15000)
-    expect((await getPlanForFlow('limes130'))?.name).toBe('Limes130')
+    expect((await getPlanForFlow(CUSTOM_PLAN_ID))?.plan.priceCents).toBe(15000)
+    expect((await getPlanForFlow('limes130'))?.plan.name).toBe('Limes130')
+    expect((await getPlanForFlow('limes130'))?.fees).toEqual({ simPriceCents: 2900, deliveryFeeCents: 6500 })
+    expect(await getPlanForFlow('unknown')).toBeNull()
   })
 })

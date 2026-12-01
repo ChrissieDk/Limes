@@ -17,7 +17,8 @@ vi.mock('../../../config/publicApi', () => ({
   publicApiClient: { put: vi.fn(), delete: vi.fn(), get: vi.fn() },
   SIGNUP_SESSION_HEADER: 'X-Signup-Session',
 }))
-vi.mock('./signupSession', () => ({
+vi.mock('./signupSession', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('./signupSession')>()),
   withSignupSession: vi.fn(),
   clearSignupSession: vi.fn(),
   getStoredSignupSession: vi.fn(),
@@ -30,6 +31,15 @@ const stored = vi.mocked(getStoredSignupSession)
 const session = vi.mocked(withSignupSession)
 const headers = { 'X-Signup-Session': 'token' }
 
+const address = {
+  streetNo: '12',
+  streetName: 'Church Street',
+  suburb: 'Sea Point',
+  city: 'Cape Town',
+  stateOrProvince: 'Western Cape',
+  postCode: '8005',
+  country: 'South Africa',
+}
 const quoteBody = {
   planId: 'limes130',
   sim: { type: 'physical', iccid: null, deliveryAddress: null },
@@ -55,8 +65,11 @@ const values = {
   country: 'South Africa',
 } as PreLoginDetailsValues
 
-function httpError(status: number) {
-  return Object.assign(new Error(`HTTP ${status}`), { isAxiosError: true, response: { status } })
+function httpError(status: number, error?: string) {
+  return Object.assign(new Error(`HTTP ${status}`), {
+    isAxiosError: true,
+    response: { status, data: error ? { error } : {} },
+  })
 }
 
 describe('signupApi', () => {
@@ -82,15 +95,20 @@ describe('signupApi', () => {
   })
 
   describe('saveSignupDraft', () => {
-    it('sends only the plan and SIM choice (never prices) and returns the quote', async () => {
+    it('sends the plan, SIM choice and delivery address (never prices) and returns the quote', async () => {
       put.mockResolvedValue({ data: quoteBody })
-      const quote = await saveSignupDraft({ planId: 'limes130', simOption: 'physical', iccid: 'stale' })
+      const quote = await saveSignupDraft({ planId: 'limes130', simOption: 'physical', iccid: 'stale' }, address)
       expect(put).toHaveBeenCalledWith(
         '/public/signup-sessions/current/draft',
-        { planId: 'limes130', sim: { type: 'physical', iccid: null, deliveryAddress: null } },
+        { planId: 'limes130', sim: { type: 'physical', iccid: null, deliveryAddress: address } },
         { headers },
       )
       expect(quote.totalCents).toBe(19300)
+    })
+
+    it('refuses a physical draft without a delivery address, before any request', async () => {
+      await expect(saveSignupDraft({ planId: 'limes130', simOption: 'physical' })).rejects.toThrow(/delivery address/)
+      expect(put).not.toHaveBeenCalled()
     })
 
     it('sends the ICCID only for a SIM already in hand', async () => {
@@ -175,13 +193,17 @@ describe('signupApi', () => {
 
     it('forgets a session the server no longer knows, and returns null on other failures', async () => {
       stored.mockReturnValue('token')
-      get.mockRejectedValueOnce(httpError(401))
+      get.mockRejectedValueOnce(httpError(401, 'SESSION_REQUIRED'))
       expect(await fetchUploadedDocuments()).toBeNull()
       expect(clearSignupSession).toHaveBeenCalledTimes(1)
 
+      get.mockRejectedValueOnce(httpError(410, 'SESSION_EXPIRED'))
+      expect(await fetchUploadedDocuments()).toBeNull()
+      expect(clearSignupSession).toHaveBeenCalledTimes(2)
+
       get.mockRejectedValueOnce(httpError(500))
       expect(await fetchUploadedDocuments()).toBeNull()
-      expect(clearSignupSession).toHaveBeenCalledTimes(1)
+      expect(clearSignupSession).toHaveBeenCalledTimes(2)
     })
   })
 
