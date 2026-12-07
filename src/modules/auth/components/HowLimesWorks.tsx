@@ -36,24 +36,24 @@ export default function HowLimesWorks() {
           How Limes works
         </div>
 
-        <h2 className="font-manrope mt-4 text-center text-[20px] font-semibold leading-[1.3] tracking-normal text-white">
+        <h2 className="font-manrope mt-4 text-center text-[24px] font-semibold leading-[1.2] tracking-normal text-white md:text-[36px]">
           Everything you need.
           <br />
           The way you need it.
         </h2>
 
-        <div className="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-10 grid grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-4">
           {steps.map((item) => (
             <article
               key={item.step}
-              className="flex flex-col items-center rounded-lg px-5 py-6 text-center"
+              className="flex flex-col items-center rounded-lg px-3 py-5 text-center sm:px-5 sm:py-6"
               style={{ backgroundColor: '#302F35' }}
             >
               <div className={`grid size-10 place-items-center overflow-hidden rounded-md ${item.iconBg}`}>
                 <img src={item.icon} alt="" className="h-8 w-8 object-contain" />
               </div>
-              <h3 className="font-manrope mt-4 text-2xl font-bold! text-white">Step {item.step}</h3>
-              <p className="font-manrope mt-2 text-base leading-snug text-neutral-300">
+              <h3 className="font-manrope mt-3 text-lg font-bold! text-white sm:mt-4 sm:text-2xl">Step {item.step}</h3>
+              <p className="font-manrope mt-1.5 text-sm leading-snug text-neutral-300 sm:mt-2 sm:text-base">
                 {item.body}
               </p>
             </article>

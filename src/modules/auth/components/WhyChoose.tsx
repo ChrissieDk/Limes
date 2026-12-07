@@ -154,7 +154,7 @@ export default function WhyChoose({ sectionId = 'why', title = 'Build out your p
           Squeeze it your way
         </div>
 
-        <h2 className="font-manrope mt-4 text-center text-[20px] font-semibold leading-[1.3] tracking-normal text-white">
+        <h2 className="font-manrope mt-4 text-center text-[24px] font-semibold leading-[1.2] md:text-[36px] tracking-normal text-white">
           {title}
         </h2>
         <p className="font-manrope mt-3 text-center text-sm text-neutral-400 md:text-base">
@@ -198,7 +198,7 @@ export default function WhyChoose({ sectionId = 'why', title = 'Build out your p
                     >
                       −
                     </button>
-                    <div className="flex min-w-0 flex-1 flex-col items-center justify-center gap-1">
+                    <div className="flex min-w-0 flex-1 items-baseline justify-center gap-1">
                       <label className="sr-only" htmlFor={`plan-${item.key}`}>
                         {isAirtime
                           ? `${item.label} amount in rands`
@@ -221,10 +221,14 @@ export default function WhyChoose({ sectionId = 'why', title = 'Build out your p
                           }
                         }}
                         disabled={!enabled}
-                        className="w-full min-w-0 border-0 bg-transparent p-0 text-center font-manrope text-2xl font-bold! leading-none text-neutral-900 outline-none focus:rounded focus:bg-white/60 disabled:opacity-60"
+                        // Sized to its value so the fixed unit sits right beside the number.
+                        style={{ width: `${Math.max(1, (drafts[item.key] ?? fieldValue(item.key, item.serviceType, rands)).length) + 0.5}ch` }}
+                        className={`min-w-0 border-0 bg-transparent p-0 font-manrope text-2xl font-bold! leading-none text-neutral-900 outline-none focus:rounded focus:bg-white/60 disabled:opacity-60 ${
+                          unitText ? 'text-right' : 'max-w-full text-center'
+                        }`}
                       />
                       {unitText && (
-                        <span className="font-manrope text-[11px] font-bold leading-4 text-neutral-900/70" aria-hidden>
+                        <span className="shrink-0 font-manrope text-sm font-bold leading-none text-neutral-900/70" aria-hidden>
                           {unitText}
                         </span>
                       )}

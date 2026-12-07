@@ -21,7 +21,7 @@ export default function Packages() {
           Subscriptions
         </div>
 
-        <h2 className="font-manrope mt-4 text-center text-[20px] font-semibold leading-[1.3] tracking-normal text-white">
+        <h2 className="font-manrope mt-4 text-center text-[24px] font-semibold leading-[1.2] md:text-[36px] tracking-normal text-white">
           Flexible subscriptions that suit how you connect
         </h2>
         <p className="font-manrope mt-3 text-center text-sm text-neutral-400 md:text-base">
@@ -48,7 +48,7 @@ export default function Packages() {
               style={{ backgroundColor: '#302F35' }}
             >
               <div className="flex items-start justify-between gap-3">
-                <h3 className="font-manrope text-[28px] leading-none font-bold! tracking-tight text-white">
+                <h3 className="font-manrope min-w-0 text-[24px] leading-none font-bold! tracking-tight [overflow-wrap:anywhere] text-white sm:text-[28px]">
                   {plan.name}
                 </h3>
                 {plan.badge && <PlanBadge label={plan.badge.label} tone={plan.badge.tone} />}

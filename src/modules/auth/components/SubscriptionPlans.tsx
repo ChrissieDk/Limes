@@ -44,7 +44,7 @@ export default function SubscriptionPlans() {
             {catalogue.catalogue.plans.map((plan) => (
               <article key={plan.id} className="flex flex-col rounded-2xl bg-[#302F35] p-5">
                 <div className="flex items-start justify-between gap-3">
-                  <h2 className="font-manrope text-2xl leading-none font-bold! text-white">{plan.name}</h2>
+                  <h2 className="font-manrope min-w-0 text-2xl leading-none font-bold! [overflow-wrap:anywhere] text-white">{plan.name}</h2>
                   {plan.badge && <PlanBadge label={plan.badge.label} tone={plan.badge.tone} />}
                 </div>
                 <div className="mt-5 flex flex-1 flex-col gap-2">

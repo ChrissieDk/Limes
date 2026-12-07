@@ -22,7 +22,7 @@ export default function ReviewsMarquee() {
           Don&apos;t just take our word for it
         </div>
 
-        <h2 className="font-manrope mt-4 text-center text-[20px] font-semibold leading-[1.3] tracking-normal text-white">
+        <h2 className="font-manrope mt-4 text-center text-[24px] font-semibold leading-[1.2] md:text-[36px] tracking-normal text-white">
           This is what our customers have to say
         </h2>
 
