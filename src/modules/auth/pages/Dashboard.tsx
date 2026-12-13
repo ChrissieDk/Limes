@@ -16,6 +16,7 @@ import { PortNumberModal } from '../components/dashboard/PortNumberModal.tsx';
 import { normalizeMsisdn } from '../../../utils/phoneFormat';
 import { getAxiosErrorMessage } from '../../../utils/errorMessage';
 import { useDashboardData } from './useDashboardData';
+import { DashboardSkeleton } from '../components/RouteSkeletons';
 // import { PRODUCT_IDS } from './usePackageSelection';
 
 function Dashboard() {
@@ -244,10 +245,7 @@ function Dashboard() {
       )}
       <main className="mx-auto mt-6 max-w-[1280px] space-y-7 px-4 sm:mt-10 md:px-6">
         {balancesLoading ? (
-          <div className="space-y-5" aria-busy="true">
-            <div className="h-14 animate-pulse rounded-xl bg-[#2e2d33]" />
-            <div className="h-44 animate-pulse rounded-xl bg-[#2e2d33]" />
-          </div>
+          <DashboardSkeleton withNav={false} />
         ) : !currentSim ? (
           <section className="rounded-xl bg-[#2e2d33] p-6">
             <h2 className="font-manrope text-lg font-bold text-white">No lines yet</h2>

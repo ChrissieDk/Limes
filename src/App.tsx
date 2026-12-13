@@ -1,11 +1,14 @@
 import * as Sentry from '@sentry/react'
-import { lazy, Suspense } from 'react'
+import { lazy, useEffect } from 'react'
 import { createBrowserRouter, Navigate, Outlet } from 'react-router'
 import { RouterProvider } from 'react-router/dom'
 import RootLayout from './RootLayout'
 import ProvisionedUserRoute from './modules/auth/components/ProvisionedUserRoute'
 import AuthenticatedRoute from './modules/auth/components/AuthenticatedRoute'
 import { useAuthState } from './modules/auth/hooks/useAuthState'
+import { getSharedCurrentUser } from './modules/auth/services/currentUser'
+import { auth } from './config/firebase'
+import { RouteSkeleton } from './modules/auth/components/RouteSkeletons'
 
 const SignUp = lazy(() => import('./modules/auth/pages/SignUp'))
 const SignIn = lazy(() => import('./modules/auth/pages/SignIn'))
@@ -215,23 +218,21 @@ const router = sentryCreateBrowserRouter(
   },
 )
 
-function AuthLoadingScreen() {
-  return (
-    <div className="min-h-screen bg-neutral-900 flex items-center justify-center">
-      <div className="size-8 rounded-full border-2 border-white/20 border-t-white animate-spin" aria-hidden />
-      <span className="sr-only">Loading</span>
-    </div>
-  )
-}
-
 export default function App() {
   const { ready } = useAuthState()
-  if (!ready) {
-    return <AuthLoadingScreen />
-  }
-  return (
-    <Suspense fallback={<AuthLoadingScreen />}>
-      <RouterProvider router={router} />
-    </Suspense>
-  )
+  // The router is not mounted yet, so read the path from the address bar.
+  const basePath = (import.meta.env.BASE_URL || '/').replace(/\/$/, '')
+  const pathname = window.location.pathname.slice(basePath.length) || '/'
+
+  useEffect(() => {
+    // The dashboard's page code and the user lookup then load side by side instead of one after the other.
+    if (ready && auth.currentUser && pathname.startsWith('/dashboard')) {
+      getSharedCurrentUser().catch(() => undefined)
+    }
+    // Only the first load matters; later navigation reaches the guard with the page code already loaded.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ready])
+
+  if (!ready) return <RouteSkeleton pathname={pathname} />
+  return <RouterProvider router={router} />
 }

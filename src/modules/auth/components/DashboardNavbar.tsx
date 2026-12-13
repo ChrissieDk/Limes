@@ -3,7 +3,7 @@ import { ChevronDown } from 'lucide-react'
 import { onAuthStateChanged, signOut } from 'firebase/auth'
 import { auth } from '../../../config/firebase'
 import { Link, useLocation, useNavigate } from 'react-router'
-import { userService } from '../services/userService'
+import { getSharedCurrentUser } from '../services/currentUser'
 import { crmService } from '../../crm/services/crmService'
 import { userHasProvisionedSim } from '../utils/userProvisioning'
 
@@ -97,7 +97,7 @@ export default function DashboardNavbar() {
             return
           }
 
-          const user = await userService.getCurrentUser()
+          const user = await getSharedCurrentUser()
           if (fetchCancelled) return
 
           const fallbackName = user.displayName?.trim() || user.emailAddress?.trim() || 'Account'
@@ -152,7 +152,7 @@ export default function DashboardNavbar() {
         return
       }
       try {
-        const user = await userService.getCurrentUser()
+        const user = await getSharedCurrentUser()
         if (!cancelled) setHasProvisionedSim(userHasProvisionedSim(user))
       } catch {
         if (!cancelled) setHasProvisionedSim(false)
@@ -176,7 +176,7 @@ export default function DashboardNavbar() {
       void (async () => {
         if (!auth.currentUser) return
         try {
-          const user = await userService.getCurrentUser()
+          const user = await getSharedCurrentUser({ force: true })
           setHasProvisionedSim(userHasProvisionedSim(user))
         } catch {
           setHasProvisionedSim(false)

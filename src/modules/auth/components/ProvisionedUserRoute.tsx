@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { useNavigate, useLocation } from 'react-router'
-import { userService } from '../services/userService'
+import { getSharedCurrentUser } from '../services/currentUser'
+import { DashboardPageSkeleton } from './RouteSkeletons'
 import { ORDER_RECEIVED_PATH, userHasProvisionedSim } from '../utils/userProvisioning'
 import { getPackageSelection } from '../flow/packageSelectionStore'
 
@@ -23,7 +24,7 @@ export default function ProvisionedUserRoute({ children }: Props) {
 
     const run = async () => {
       try {
-        const user = await userService.getCurrentUser()
+        const user = await getSharedCurrentUser()
         if (cancelled) return
         if (!hasPendingPackage && !userHasProvisionedSim(user)) {
           navigate(unprovisionedPath, { replace: true })
@@ -42,14 +43,7 @@ export default function ProvisionedUserRoute({ children }: Props) {
     }
   }, [hasPendingPackage, navigate])
 
-  if (!allowed) {
-    return (
-      <div className="min-h-screen bg-neutral-900 flex items-center justify-center">
-        <div className="size-8 rounded-full border-2 border-white/20 border-t-white animate-spin" aria-hidden />
-        <span className="sr-only">Loading</span>
-      </div>
-    )
-  }
+  if (!allowed) return <DashboardPageSkeleton />
 
   return <>{children}</>
 }

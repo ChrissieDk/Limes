@@ -1,6 +1,7 @@
-import { useLayoutEffect } from 'react'
+import { Suspense, useLayoutEffect } from 'react'
 import { Outlet, useLocation } from 'react-router'
 import SEO from './components/SEO'
+import { RouteSkeleton } from './modules/auth/components/RouteSkeletons'
 
 export default function RootLayout() {
   const { pathname, hash } = useLocation()
@@ -17,7 +18,10 @@ export default function RootLayout() {
   return (
     <>
       <SEO />
-      <Outlet />
+      {/* A page's code loads here, so only the page is swapped for its skeleton, never the whole app. */}
+      <Suspense fallback={<RouteSkeleton pathname={pathname} />}>
+        <Outlet />
+      </Suspense>
     </>
   )
 }

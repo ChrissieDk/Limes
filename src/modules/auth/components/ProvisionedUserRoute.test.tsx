@@ -3,6 +3,7 @@ import { render, screen } from '@testing-library/react'
 import { createMemoryRouter, RouterProvider } from 'react-router'
 import ProvisionedUserRoute from './ProvisionedUserRoute'
 import { userService } from '../services/userService'
+import { invalidateSharedCurrentUser } from '../services/currentUser'
 import { clearPackageSelection, savePackageSelection } from '../flow/packageSelectionStore'
 import type { User } from '../../../types'
 
@@ -32,6 +33,7 @@ function renderGuard() {
 describe('ProvisionedUserRoute', () => {
   beforeEach(() => {
     vi.resetAllMocks()
+    invalidateSharedCurrentUser()
     sessionStorage.clear()
     clearPackageSelection()
   })

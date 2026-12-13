@@ -1,13 +1,12 @@
 import { useEffect, useState, useRef, useCallback } from 'react'
 import { subscriptionService } from '../../subscription/services/subscriptionService'
 import { crmService } from '../../crm/services/crmService'
-import { userService } from '../services/userService'
+import { getSharedCurrentUser } from '../services/currentUser'
 import { paymentService } from '../../payment/services/paymentService'
 import { resolveSimSubscriptionId } from '../utils/resolveSimSubscriptionId'
 import type { RicaAddress } from '../../../types'
 import type { Subscription } from '../../../types/payment'
 import type { SimCard, Transaction } from '../components/dashboard/dashboardTypes'
-import { mockSimCards } from '../components/dashboard/dashboardMocks'
 
 async function fetchSubscriptionsSafely(): Promise<Subscription[]> {
   try {
@@ -60,8 +59,10 @@ export interface DashboardData {
 }
 
 export function useDashboardData(currentSimIndex: number): DashboardData {
-  const [simCards, setSimCards] = useState<SimCard[]>(mockSimCards)
-  const [balancesLoading, setBalancesLoading] = useState(true)
+  // Empty until the user's lines arrive, so the page never renders placeholder lines.
+  const [simCards, setSimCards] = useState<SimCard[]>([])
+  // The line whose balances request has finished (either way), so the panel shows its skeleton until then.
+  const [balancesSettledFor, setBalancesSettledFor] = useState('')
   const [customerAddress, setCustomerAddress] = useState<RicaAddress | null>(null)
   const [customerEmail, setCustomerEmail] = useState('')
   const [customerName, setCustomerName] = useState('')
@@ -83,7 +84,7 @@ export function useDashboardData(currentSimIndex: number): DashboardData {
     const fetchUserData = async () => {
       try {
         const [user, subscriptions] = await Promise.all([
-          userService.getCurrentUser(),
+          getSharedCurrentUser({ force: true }),
           fetchSubscriptionsSafely(),
         ])
 
@@ -98,6 +99,7 @@ export function useDashboardData(currentSimIndex: number): DashboardData {
                 phoneNumber: msisdn,
                 isActive: msisdnData.hasActiveSubscription,
                 hasVoiceTopUp: existing?.hasVoiceTopUp ?? false,
+                balances: existing?.balances,
                 productId: msisdnData.productId,
                 packageType: msisdnData.packageType ?? inferPackageType(msisdnData.productId),
                 hasActiveSubscription: msisdnData.hasActiveSubscription,
@@ -133,7 +135,7 @@ export function useDashboardData(currentSimIndex: number): DashboardData {
     const fetchUserData = async () => {
       try {
         const [user, subscriptions] = await Promise.all([
-          userService.getCurrentUser(),
+          getSharedCurrentUser(),
           fetchSubscriptionsSafely(),
         ])
         if (!cancelled) {
@@ -258,19 +260,11 @@ export function useDashboardData(currentSimIndex: number): DashboardData {
   useEffect(() => {
     let cancelled = false
     const fetchBalances = async () => {
-      if (simCards.length === 0 || !simCards[currentSimIndex]?.phoneNumber) {
-        setBalancesLoading(false)
-        return
-      }
+      if (simCards.length === 0 || !simCards[currentSimIndex]?.phoneNumber) return
 
       const msisdnToFetch = simCards[currentSimIndex].phoneNumber
 
-      if (balancesFetchedForRef.current === msisdnToFetch) {
-        setBalancesLoading(false)
-        return
-      }
-
-      setBalancesLoading(true)
+      if (balancesFetchedForRef.current === msisdnToFetch) return
 
       try {
         const response = await subscriptionService.getBalances(msisdnToFetch)
@@ -302,7 +296,7 @@ export function useDashboardData(currentSimIndex: number): DashboardData {
       } catch (err) {
         if (!cancelled) console.error('[Balance] Error fetching balances:', err)
       } finally {
-        if (!cancelled) setBalancesLoading(false)
+        if (!cancelled) setBalancesSettledFor(msisdnToFetch)
       }
     }
     fetchBalances()
@@ -362,6 +356,10 @@ export function useDashboardData(currentSimIndex: number): DashboardData {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [simCards.map((s) => s.phoneNumber).join(',')])
+
+  // Loading until the user's lines are known, then until the current line's balances have answered.
+  const currentMsisdn = simCards[currentSimIndex]?.phoneNumber
+  const balancesLoading = activationStatusLoading || (Boolean(currentMsisdn) && balancesSettledFor !== currentMsisdn)
 
   return {
     simCards,
