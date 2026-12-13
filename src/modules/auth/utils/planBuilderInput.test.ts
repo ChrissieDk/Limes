@@ -49,13 +49,34 @@ describe('parseServiceInput', () => {
 
 describe('randsForServiceUnits', () => {
   it('rounds up so the customer gets at least what they asked for', () => {
-    // Builder data uses the WhatsApp tiers: 500MB R30, 1GB R40, 2GB R80.
-    expect(randsForServiceUnits('DATA', 500)).toBe(30)
-    expect(randsForServiceUnits('DATA', 1024)).toBe(40)
-    expect(randsForServiceUnits('DATA', 2048)).toBe(80)
-    expect(randsForServiceUnits('VOICE', 100)).toBe(59)
-    expect(randsForServiceUnits('SMS', 50)).toBe(13)
+    // Between two monthly bundles: 60 min sits on the 50 (R36) to 75 (R44) min line, so R39.20.
+    expect(randsForServiceUnits('VOICE', 60)).toBe(40)
+    expect(randsForServiceUnits('WHATSAPP', 500)).toBe(30)
     expect(randsForServiceUnits('AIRTIME', 100)).toBe(100)
+  })
+
+  it.each([
+    ['DATA', 100, 16],
+    ['DATA', 250, 27],
+    ['DATA', 500, 38],
+    ['DATA', 768, 47],
+    ['DATA', 1024, 49],
+    ['DATA', 1536, 69],
+    ['DATA', 2048, 85],
+    ['DATA', 3072, 125],
+    ['DATA', 5120, 199],
+    ['DATA', 10240, 329],
+    ['DATA', 20480, 649],
+    ['VOICE', 25, 19],
+    ['VOICE', 100, 52],
+    ['VOICE', 200, 95],
+    ['VOICE', 500, 219],
+    ['SMS', 20, 10],
+    ['SMS', 50, 15],
+    ['SMS', 100, 26],
+    ['SMS', 500, 79],
+  ] as const)('prices %s %d at the sheet monthly bundle price R%d', (service, units, rands) => {
+    expect(randsForServiceUnits(service, units)).toBe(rands)
   })
 
   it('shows back the amount that was typed', () => {
@@ -69,10 +90,11 @@ describe('randsForServiceUnits', () => {
 
 describe('field display', () => {
   it('shows data in the chosen unit', () => {
-    const mb = unitsForRands('DATA', 80)
+    const mb = unitsForRands('DATA', 85)
     expect(formatUnits('DATA', mb, 'GB')).toBe('2')
-    expect(formatUnits('DATA', mb, 'MB')).toBe('2072')
-    expect(formatUnits('VOICE', unitsForRands('VOICE', 59), 'MB')).toBe('100')
+    expect(formatUnits('DATA', mb, 'MB')).toBe('2048')
+    expect(formatUnits('VOICE', unitsForRands('VOICE', 52), 'MB')).toBe('100')
+    expect(formatUnits('SMS', unitsForRands('SMS', 26))).toBe('100')
   })
 
   it('prefers GB from about 1GB', () => {

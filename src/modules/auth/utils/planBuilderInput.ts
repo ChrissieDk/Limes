@@ -1,12 +1,29 @@
 import { calculateTieredCost, calculateUnitsFromTiers } from '../../payment/utils/dynamicPricing'
-import { getPricingBrackets, whatsappBrackets, type PricingBracket, type ServiceType } from '../../payment/config/ratingTable'
+import {
+  getPricingBrackets,
+  monthlyDataBrackets,
+  monthlySmsBrackets,
+  monthlyVoiceBrackets,
+  type PricingBracket,
+  type ServiceType,
+} from '../../payment/config/ratingTable'
 
 /**
- * Rates used by "Build your own plan". Mobile data is priced on the WhatsApp tiers here
- * (500MB R30, 1GB R39, 2GB R79). Dashboard top-ups and provisioning still use `getPricingBrackets`.
+ * Rates used by "Build your own plan". Data, voice and SMS cost what the pricing sheet's monthly
+ * bundles cost (1GB R49, 100 any-net min R52, 100 SMS R26); WhatsApp keeps its own tiers.
+ * Dashboard top-ups and provisioning still use `getPricingBrackets`.
  */
 export function builderBrackets(service: ServiceType): PricingBracket[] | null {
-  return service === 'DATA' ? whatsappBrackets : getPricingBrackets(service)
+  switch (service) {
+    case 'DATA':
+      return monthlyDataBrackets
+    case 'VOICE':
+      return monthlyVoiceBrackets
+    case 'SMS':
+      return monthlySmsBrackets
+    default:
+      return getPricingBrackets(service)
+  }
 }
 
 export const MB_PER_GB = 1024

@@ -45,7 +45,8 @@ describe('WhyChoose (build your own plan)', () => {
     expect(type(/^Voice min amount/, '100')).toHaveValue('100')
     fireEvent.click(screen.getByRole('button', { name: 'Buy now' }))
     expect(await screen.findByText('Configure page')).toBeInTheDocument()
-    expect(getCustomPlan()).toMatchObject({ data: 80, whatsapp: 30, airtime: 100, voice: 59 })
+    // Sheet monthly bundle prices: 2GB R85, 100 any-net min R52; WhatsApp keeps its own 500MB R30.
+    expect(getCustomPlan()).toMatchObject({ data: 85, whatsapp: 30, airtime: 100, voice: 52 })
   })
 
   it('keeps the previous value when the input is not understood', () => {

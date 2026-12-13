@@ -161,32 +161,36 @@ export default function WhyChoose({ sectionId = 'why', title = 'Build out your p
           Get only what you need every month. Cancel anytime.
         </p>
 
-        <div className="mt-10 grid grid-cols-1 items-stretch gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
-          <div className="grid h-full grid-cols-1 gap-3 sm:grid-cols-2 sm:grid-rows-3">
+        {/* The design's 786px builder, 48px gap and 446px summary, in proportion below 1280px. */}
+        <div className="mt-10 grid grid-cols-1 items-start gap-8 xl:grid-cols-[minmax(0,786fr)_minmax(0,446fr)] xl:gap-12">
+          <div className="grid grid-cols-1 content-start gap-2.5 sm:grid-cols-2">
             {lineItems.map((item) => {
               const enabled = serviceEnabled[item.serviceType] && isServiceAvailable(item.serviceType, packageType)
               const rands = allocation[item.key]
               const isAirtime = item.key === 'airtime'
-              const unitText = isDataKey(item.key) ? dataUnits[item.key] : item.unitLabel
+              // Only data shows its unit (GB/MB) beside the number; SMS and voice show the bare count.
+              const unitText = isDataKey(item.key) ? dataUnits[item.key] : null
 
               return (
                 <div
                   key={item.key}
-                  className={`flex h-full items-center justify-between gap-3 overflow-hidden rounded-xl px-[14px] py-[18px] ${item.bgClass} ${
+                  // Wraps only when the label and a long value can't share a row (a narrow phone): the stepper
+                  // then takes its own full-width row instead of clipping either.
+                  className={`flex flex-wrap items-center justify-between gap-3 overflow-hidden rounded-lg px-[14px] py-[18px] ${item.bgClass} ${
                     item.wide ? 'sm:col-span-2' : ''
                   }`}
                 >
-                  <div className="min-w-0 flex-1 overflow-hidden">
-                    <div className="flex min-w-0 items-center gap-2">
+                  <div className="min-w-[7.5rem] flex-1 overflow-hidden">
+                    <div className="flex items-center gap-2">
                       <img src={item.iconSrc} alt="" className="size-5 shrink-0 object-contain" />
-                      <div className="font-manrope truncate text-lg font-bold! leading-tight text-neutral-900 sm:text-xl">{item.label}</div>
+                      <div className="font-manrope text-[18px] font-bold! leading-[1.1] whitespace-nowrap text-neutral-900">{item.label}</div>
                     </div>
-                    <div className="font-manrope mt-0.5 truncate text-sm text-neutral-900/70">You pay R{rands}</div>
+                    <div className="font-manrope mt-0.5 truncate text-[14px] leading-[1.2] font-normal text-neutral-900">You pay R{rands}</div>
                   </div>
 
                   <div
-                    className={`flex h-16 shrink-0 items-center rounded-md bg-white/70 ${enabled ? '' : 'opacity-70'} ${
-                      item.wide ? 'w-[min(52%,340px)]' : 'w-[min(48%,176px)]'
+                    className={`flex h-14 items-center rounded-lg bg-white/70 ${enabled ? '' : 'opacity-70'} ${
+                      item.wide ? 'w-[min(52%,416px)] shrink-0' : 'min-w-[min(52%,224px)] grow sm:grow-0'
                     }`}
                   >
                     <button
@@ -194,11 +198,13 @@ export default function WhyChoose({ sectionId = 'why', title = 'Build out your p
                       aria-label={`Decrease ${item.label}`}
                       disabled={!enabled}
                       onClick={() => adjustRands(item.key, -item.step)}
-                      className="grid h-full w-10 shrink-0 place-items-center font-manrope text-3xl font-semibold leading-none text-neutral-900 disabled:cursor-not-allowed disabled:opacity-60 sm:w-12 sm:text-4xl"
+                      className="grid size-11 shrink-0 place-items-center p-[14px] text-neutral-900 disabled:cursor-not-allowed disabled:opacity-60"
                     >
-                      −
+                      <svg viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" aria-hidden>
+                        <path d="M3 12h18" />
+                      </svg>
                     </button>
-                    <div className="flex min-w-0 flex-1 items-baseline justify-center gap-1">
+                    <div className="flex min-w-0 flex-1 items-baseline justify-center">
                       <label className="sr-only" htmlFor={`plan-${item.key}`}>
                         {isAirtime
                           ? `${item.label} amount in rands`
@@ -223,12 +229,12 @@ export default function WhyChoose({ sectionId = 'why', title = 'Build out your p
                         disabled={!enabled}
                         // Sized to its value so the fixed unit sits right beside the number.
                         style={{ width: `${Math.max(1, (drafts[item.key] ?? fieldValue(item.key, item.serviceType, rands)).length) + 0.5}ch` }}
-                        className={`min-w-0 border-0 bg-transparent p-0 font-manrope text-2xl font-bold! leading-none text-neutral-900 outline-none focus:rounded focus:bg-white/60 disabled:opacity-60 ${
+                        className={`min-w-0 border-0 bg-transparent p-0 font-manrope text-[24px] font-bold! leading-none sm:text-[28px] text-neutral-900 outline-none focus:rounded focus:bg-white/60 disabled:opacity-60 ${
                           unitText ? 'text-right' : 'max-w-full text-center'
                         }`}
                       />
                       {unitText && (
-                        <span className="shrink-0 font-manrope text-sm font-bold leading-none text-neutral-900/70" aria-hidden>
+                        <span className="shrink-0 font-manrope text-[24px] font-bold leading-none sm:text-[28px] text-neutral-900" aria-hidden>
                           {unitText}
                         </span>
                       )}
@@ -238,9 +244,11 @@ export default function WhyChoose({ sectionId = 'why', title = 'Build out your p
                       aria-label={`Increase ${item.label}`}
                       disabled={!enabled}
                       onClick={() => adjustRands(item.key, item.step)}
-                      className="grid h-full w-10 shrink-0 place-items-center font-manrope text-3xl font-semibold leading-none text-neutral-900 disabled:cursor-not-allowed disabled:opacity-60 sm:w-12 sm:text-4xl"
+                      className="grid size-11 shrink-0 place-items-center p-[14px] text-neutral-900 disabled:cursor-not-allowed disabled:opacity-60"
                     >
-                      +
+                      <svg viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" aria-hidden>
+                        <path d="M3 12h18M12 3v18" />
+                      </svg>
                     </button>
                   </div>
                 </div>
@@ -248,34 +256,34 @@ export default function WhyChoose({ sectionId = 'why', title = 'Build out your p
             })}
           </div>
 
-          <aside className="flex h-full flex-col">
+          <aside className="flex flex-col xl:pt-4">
             <div className="flex items-start justify-between gap-4">
               <div>
-                <h3 className="font-manrope text-lg font-bold! text-white">Your plan total</h3>
-                <p className="font-manrope mt-1 text-sm text-neutral-400">Review your selections and continue.</p>
+                <h3 className="font-manrope text-[20px] leading-[1.2] font-bold! text-white">Your plan total</h3>
+                <p className="font-manrope mt-1 text-sm font-normal text-neutral-300">Review your selections and continue.</p>
               </div>
               <div className="text-right">
-                <div className="font-manrope text-xs text-neutral-400">Total</div>
+                <div className="font-manrope text-xs font-normal text-neutral-400">Total</div>
                 <div className="font-manrope mt-0.5 text-2xl font-bold! text-[#ABFF63]">R{totalRands}</div>
               </div>
             </div>
 
-            <div className="mt-4 min-h-[148px] flex-1 rounded-2xl px-5 py-5" style={{ backgroundColor: '#302F35' }}>
-              <dl className="flex h-full flex-col justify-between gap-3">
+            <div className="mt-6 rounded-lg px-5 py-4" style={{ backgroundColor: '#302F35' }}>
+              <dl className="flex flex-col gap-2">
                 {(['airtime', 'data', 'voice', 'sms', 'whatsapp'] as const).map((key) => {
                   const item = lineItems.find((line) => line.key === key)
                   if (!item) return null
                   return (
                     <div key={item.key} className="flex items-center justify-between gap-3">
-                      <dt className="font-manrope text-sm text-neutral-400">{item.summaryLabel}</dt>
-                      <dd className="font-manrope text-xl font-bold! text-white sm:text-2xl">R{allocation[item.key]}</dd>
+                      <dt className="font-manrope text-sm font-normal text-white">{item.summaryLabel}</dt>
+                      <dd className="font-manrope text-xl leading-6 font-bold! text-white">R{allocation[item.key]}</dd>
                     </div>
                   )
                 })}
               </dl>
             </div>
 
-            <div className="mt-4 flex justify-center">
+            <div className="mt-6 flex justify-center">
               <button
                 type="button"
                 disabled={totalRands === 0}
