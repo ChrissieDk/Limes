@@ -165,14 +165,25 @@ export function getServiceDisplayValue(
   return null
 }
 
+const DAY_MS = 24 * 60 * 60 * 1000
+const MIN_VALIDITY_DAYS = 30
+
 /**
- * Get the expiry date for dynamic services (default: 30 days from now)
+ * Get the expiry date for dynamic services: the same date next month, so a plan lasts until the day its
+ * monthly renewal charges, and never fewer than 30 days (as the API does for a 30-day item).
+ * A month without that date (31 Jan) ends on its last day.
  * TODO: Make this configurable per service type if needed
  */
-export function getDefaultExpiryDate(): string {
-  const date = new Date()
-  date.setDate(date.getDate() + 30) // 30 days from now
-  return date.toISOString().split('T')[0] // yyyy-MM-dd format
+export function getDefaultExpiryDate(now: Date = new Date()): string {
+  const year = now.getUTCFullYear()
+  const month = now.getUTCMonth() + 1
+  const lastDayOfNextMonth = new Date(Date.UTC(year, month + 1, 0)).getUTCDate()
+  const sameDateNextMonth = new Date(Date.UTC(year, month, Math.min(now.getUTCDate(), lastDayOfNextMonth)))
+
+  const today = Date.UTC(year, now.getUTCMonth(), now.getUTCDate())
+  const minimum = new Date(today + MIN_VALIDITY_DAYS * DAY_MS)
+  const expiry = sameDateNextMonth < minimum ? minimum : sameDateNextMonth
+  return expiry.toISOString().split('T')[0] // yyyy-MM-dd format
 }
 
 /**

@@ -10,12 +10,14 @@ import DashboardNav from '../components/dashboard/v2/DashboardNav';
 import DashboardFooter from '../components/dashboard/v2/DashboardFooter';
 import LineSwitcher from '../components/dashboard/v2/LineSwitcher';
 import BalancesPanel from '../components/dashboard/v2/BalancesPanel';
+import LineSetupCard from '../components/dashboard/v2/LineSetupCard';
 import { PortNumberModal } from '../components/dashboard/PortNumberModal.tsx';
 // Migrated product switch paused — Choose Plan is the real plan-assignment path.
 // import { SwitchToContractModal } from '../components/dashboard/SwitchToContractModal.tsx';
 import { normalizeMsisdn } from '../../../utils/phoneFormat';
 import { getAxiosErrorMessage } from '../../../utils/errorMessage';
 import { useDashboardData } from './useDashboardData';
+import DeliveryStatusCard from '../../warehouse/components/DeliveryStatusCard';
 import { DashboardSkeleton } from '../components/RouteSkeletons';
 // import { PRODUCT_IDS } from './usePackageSelection';
 
@@ -42,7 +44,6 @@ function Dashboard() {
 
   const {
     simCards,
-    setSimCards,
     balancesLoading,
     customerAddress,
     customerEmail,
@@ -50,9 +51,8 @@ function Dashboard() {
     customerPhone,
     ricaComplete,
     ricaStatusChecked,
-    canActivate,
-    setCanActivate,
-    setSimIsActive,
+    lineSetup,
+    checkStatusNow,
     refresh,
   } = useDashboardData(currentSimIndex);
 
@@ -138,27 +138,21 @@ function Dashboard() {
     setActivatingSim(sim.phoneNumber);
 
     try {
-      const ordersResponse = await subscriptionService.processPendingOrders(sim.phoneNumber);
-      const servicesResponse = await subscriptionService.processPendingDynamicServices(sim.phoneNumber);
-
-      if (ordersResponse.success || servicesResponse.success) {
-        const statusResponse = await subscriptionService.checkSimActive(sim.phoneNumber);
-        setCanActivate(prev => ({
-          ...prev,
-          [sim.phoneNumber]: statusResponse.isActive && (statusResponse.hasPendingOrders || statusResponse.hasPendingDynamicServices || false)
-        }));
-        setSimIsActive(prev => ({
-          ...prev,
-          [sim.phoneNumber]: statusResponse.isActive
-        }));
-
-        // Trigger balance refresh by mutating simCards reference
-        setSimCards(prev => [...prev])
-      } else {
-        console.error('[Activate] Failed to process pending items');
-        console.error('[Activate] Orders:', ordersResponse.message);
-        console.error('[Activate] Services:', servicesResponse.message);
+      // /activate delivers pending orders, pending services and a signup plan's contents. If it is refused
+      // (the SIM may already be active at the network), the two older calls still deliver top-ups.
+      try {
+        await subscriptionService.activateSubscriber(sim.phoneNumber);
+      } catch (activateErr) {
+        console.error('[Activate] Activate call failed, trying the pending queues:', activateErr);
+        const ordersResponse = await subscriptionService.processPendingOrders(sim.phoneNumber);
+        const servicesResponse = await subscriptionService.processPendingDynamicServices(sim.phoneNumber);
+        if (!ordersResponse.success && !servicesResponse.success) {
+          console.error('[Activate] Orders:', ordersResponse.message);
+          console.error('[Activate] Services:', servicesResponse.message);
+        }
       }
+      // Updates the setup card, and the balances once the plan has arrived.
+      await checkStatusNow()
     } catch (err) {
       console.error('[Activate] Error processing pending items:', err);
     } finally {
@@ -175,6 +169,10 @@ function Dashboard() {
   };
 
   const currentSim = simCards[currentSimIndex];
+  // A manual retry keeps the card up until its result is known.
+  const currentSetup = currentSim?.phoneNumber
+    ? lineSetup[currentSim.phoneNumber] ?? (activatingSim === currentSim.phoneNumber ? 'adding-plan' : undefined)
+    : undefined;
 
   return (
     <div className="min-h-screen bg-[#1a1a1f]">
@@ -255,29 +253,19 @@ function Dashboard() {
           <>
             <LineSwitcher sims={simCards} currentIndex={currentSimIndex} onSelect={setCurrentSimIndex} />
 
-            {(activatingSim === currentSim.phoneNumber || canActivate[currentSim.phoneNumber || currentSim.id]) && (
-              <section
-                role="status"
-                className="font-manrope flex flex-col items-start justify-between gap-3 rounded-xl bg-[#2e2d33] px-4 py-3 text-white sm:flex-row sm:items-center sm:gap-4"
-              >
-                <span>
-                  {activatingSim === currentSim.phoneNumber
-                    ? 'Activating your SIM… this may take up to 30 seconds.'
-                    : 'Your SIM is ready to activate.'}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => handleActivate(currentSim)}
-                  disabled={activatingSim === currentSim.phoneNumber}
-                  className="rounded-lg bg-[#BEFF6B] px-4 py-2.5 text-xs font-bold text-neutral-900 hover:bg-[#ABFF63] disabled:opacity-60 sm:py-2"
-                >
-                  Activate
-                </button>
-              </section>
+            {currentSetup && (
+              <LineSetupCard
+                stage={currentSetup}
+                retrying={activatingSim === currentSim.phoneNumber}
+                onRetry={() => handleActivate(currentSim)}
+              />
             )}
+
+            {currentSim.phoneNumber && <DeliveryStatusCard msisdn={currentSim.phoneNumber} />}
 
             <BalancesPanel
               sim={currentSim}
+              settingUp={Boolean(currentSetup)}
               onBuy={() => { setModalSim(currentSim); setModalOpen(true); }}
             />
 

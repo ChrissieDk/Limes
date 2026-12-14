@@ -13,6 +13,14 @@ export interface PublicPlanFeature {
   duration: string
 }
 
+/** One content of a plan (data, voice, SMS, airtime). `priceCents` is its share of the plan price. */
+export interface PublicPlanItem {
+  definitionCode: 'DATA' | 'VOICE' | 'SMS' | 'WHATSAPP' | 'GPA_CREDIT'
+  value: number
+  validityDays: number
+  priceCents: number
+}
+
 export interface PublicPlan {
   /** Signup plan id from `GET /api/public/catalog/plans`. Custom plans use a local id. */
   id: string
@@ -20,6 +28,8 @@ export interface PublicPlan {
   priceCents: number
   features: PublicPlanFeature[]
   badge?: PublicPlanBadge
+  /** What the plan delivers each month. Absent for a plan the API returned without contents. */
+  items?: PublicPlanItem[]
   /** First-purchase discount on the plan price, in percent. */
   firstPurchaseDiscountPercent?: number
   /** Backend MVNX product id. Absent for the customer's own built plan. */
@@ -43,6 +53,13 @@ const badgeSchema = z.object({
   tone: z.enum(['info', 'success', 'warning', 'promo']),
 })
 
+const itemSchema = z.object({
+  definitionCode: z.enum(['DATA', 'VOICE', 'SMS', 'WHATSAPP', 'GPA_CREDIT']),
+  value: z.number().nonnegative(),
+  validityDays: z.number().int().nonnegative(),
+  priceCents: z.number().int().nonnegative(),
+})
+
 const planSchema = z.object({
   id: z.string().min(1),
   productId: z.string().min(1),
@@ -50,6 +67,7 @@ const planSchema = z.object({
   priceCents: z.number().int().nonnegative(),
   features: z.array(featureSchema),
   badge: badgeSchema.optional(),
+  items: z.array(itemSchema).optional(),
   firstPurchaseDiscountPercent: z.number().int().min(0).max(100).optional(),
 })
 
@@ -82,6 +100,7 @@ async function fetchCatalogue(): Promise<PublicPlanCatalogue> {
       priceCents: plan.priceCents,
       features: plan.features,
       ...(plan.badge ? { badge: badgeFrom(plan.badge) } : {}),
+      ...(plan.items ? { items: plan.items } : {}),
       ...(plan.firstPurchaseDiscountPercent !== undefined
         ? { firstPurchaseDiscountPercent: plan.firstPurchaseDiscountPercent }
         : {}),

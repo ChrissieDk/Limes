@@ -7,6 +7,8 @@ import type { SimCard } from '../dashboardTypes'
 interface BalancesPanelProps {
   sim: SimCard
   onBuy: () => void
+  /** The line is still being set up: its balances are on their way, so no value (a misleading zero) is shown. */
+  settingUp?: boolean
 }
 
 interface Tile {
@@ -23,7 +25,7 @@ const findBalance = (sim: SimCard, grouping: string, code: string) =>
 
 const balanceValue = (balance?: Balance) => balance?.formattedParts?.value || null
 
-export default function BalancesPanel({ sim, onBuy }: BalancesPanelProps) {
+export default function BalancesPanel({ sim, onBuy, settingUp = false }: BalancesPanelProps) {
   const [openLabel, setOpenLabel] = useState<string | null>(null)
   const airtime = findBalance(sim, 'gpa', 'GPA_CREDIT')
   const data = findBalance(sim, 'data', 'DATA')
@@ -42,6 +44,9 @@ export default function BalancesPanel({ sim, onBuy }: BalancesPanelProps) {
   return (
     <section aria-labelledby="balances-heading" className="rounded-xl bg-[#2e2d33] p-4 md:p-5">
       <h2 id="balances-heading" className="font-manrope text-lg font-bold text-white">Balances</h2>
+      {settingUp && (
+        <p className="font-manrope mt-1 text-sm text-neutral-400">Your plan's balances will show here once it's on your SIM.</p>
+      )}
 
       <ul className="mt-4 grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-5">
         {tiles.map((t) => (
@@ -68,7 +73,17 @@ export default function BalancesPanel({ sim, onBuy }: BalancesPanelProps) {
             </div>
             <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
               <img src={`${import.meta.env.BASE_URL}images/${t.icon}`} alt="" className="size-6 shrink-0 sm:size-7" />
-              <span className="font-manrope min-w-0 break-words text-xl font-bold leading-tight sm:text-2xl">{t.value}</span>
+              {settingUp ? (
+                // A faint tint of the tile's own accent, so the placeholder sits in the tile rather than on it.
+                <span
+                  className="h-6 w-16 animate-pulse rounded [animation-duration:2.5s] motion-reduce:animate-none sm:h-7"
+                  style={{ backgroundColor: t.filled ? 'rgba(0, 0, 0, 0.08)' : `${t.accent}1F` }}
+                >
+                  <span className="sr-only">On its way</span>
+                </span>
+              ) : (
+                <span className="font-manrope min-w-0 break-words text-xl font-bold leading-tight sm:text-2xl">{t.value}</span>
+              )}
             </div>
           </li>
         ))}

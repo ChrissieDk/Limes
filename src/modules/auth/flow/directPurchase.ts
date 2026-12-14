@@ -43,6 +43,7 @@ export function selectedPackageFromPlan(
     ...(simOption === 'has-sim' && iccid ? { iccid } : {}),
     isSignupPlan: true,
     signupPlanId: plan.id,
+    ...(plan.items ? { signupPlanItems: plan.items } : {}),
     features: { description: plan.features.map((feature) => feature.label).join(', ') },
   }
 }

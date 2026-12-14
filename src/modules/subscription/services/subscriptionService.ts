@@ -37,6 +37,18 @@ export const subscriptionService = {
     return response.data
   },
 
+  /**
+   * Activates the SIM and delivers everything paid for that waits for it: pending orders, pending dynamic
+   * services and signup plans. The two `process` calls below only see the first two, so a signup plan
+   * is delivered only through this call (or by the API's background job).
+   */
+  async activateSubscriber(msisdn: string): Promise<unknown> {
+    const response = await apiClient.post(`/subscriber/${msisdn}/activate`, {}, {
+      timeout: API_TIMEOUT_MS
+    })
+    return response.data
+  },
+
   async processPendingOrders(msisdn: string): Promise<ProcessPendingOrdersResponse> {
     const response = await apiClient.post(`/order/pending/${msisdn}/process`, {}, {
       timeout: API_TIMEOUT_MS

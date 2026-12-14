@@ -23,11 +23,17 @@ describe('getDefaultExpiryDate', () => {
     vi.useRealTimers()
   })
 
-  it('returns the calendar date 30 days from now', () => {
+  it.each([
+    ['2026-12-14T10:00:00.000Z', '2027-01-14'], // the same date next month, the renewal day
+    ['2026-01-15T12:00:00.000Z', '2026-02-15'],
+    ['2026-12-31T10:00:00.000Z', '2027-01-31'],
+    ['2026-01-31T10:00:00.000Z', '2026-03-02'], // February is shorter than 30 days, so 30 days from now
+    ['2026-02-01T10:00:00.000Z', '2026-03-03'], // 1 March is only 28 days away, so 30 days from now
+  ])('on %s expires on %s', (now, expected) => {
     vi.useFakeTimers()
-    vi.setSystemTime(new Date('2026-01-15T12:00:00.000Z'))
+    vi.setSystemTime(new Date(now))
 
-    expect(getDefaultExpiryDate()).toBe('2026-02-14')
+    expect(getDefaultExpiryDate()).toBe(expected)
   })
 })
 

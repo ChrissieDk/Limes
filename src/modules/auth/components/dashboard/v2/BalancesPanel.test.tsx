@@ -86,6 +86,13 @@ describe('BalancesPanel details modal', () => {
     expect(within(screen.getByRole('dialog', { name: 'SMS' })).getByText(/isn.t available yet/)).toBeInTheDocument()
   })
 
+  it('shows no zero values while the line is being set up', () => {
+    render(<BalancesPanel sim={{ ...sim, balances: [] }} onBuy={() => {}} settingUp />)
+    expect(screen.getAllByText('On its way')).toHaveLength(5)
+    expect(screen.queryByText('R30')).not.toBeInTheDocument()
+    expect(screen.getByText(/will show here once it's on your SIM/)).toBeInTheDocument()
+  })
+
   it('does not double up units that the value already carries', async () => {
     const user = userEvent.setup()
     const data: Balance = {

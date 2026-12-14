@@ -1,6 +1,7 @@
 import { useEffect, useId, useState } from 'react'
 import { AlertCircle, CheckCircle2, Loader2, MapPin } from 'lucide-react'
 import TextField from './TextField'
+import type { PublicPlanItem } from '../../catalog/services/publicPlans'
 import { SHIPPING_COST_RANDS } from '../../../constants/shipping'
 import { useShippingPayment } from '../../payment/hooks/useShippingPayment'
 import { formatRands } from '../../catalog/services/publicPlans'
@@ -40,6 +41,7 @@ export interface SelectedPackage {
   assignToMsisdn?: string  // When assigning a plan to an existing active SIM
   isSignupPlan?: boolean  // A catalogue signup plan: paid as a server-priced signup order, no plan order follows
   signupPlanId?: string  // The catalogue plan id, required when isSignupPlan is set
+  signupPlanItems?: PublicPlanItem[]  // The plan's contents, for starting its monthly renewal once the line exists
   deliveryCents?: number  // Delivery fee from the plan catalogue; replaces the fixed shipping cost when set
   features?: {
     mobileData?: string
@@ -211,6 +213,8 @@ export default function ShippingModal({
 
   const rands = (amount: number) => formatRands(Math.round(amount * 100))
   const shippingCost = selectedPackage ? getShippingCost(selectedPackage) : 0
+  // A SIM already in hand is not shipped, so nothing in the modal should talk about delivery.
+  const simInHand = selectedPackage?.simStatus === 'has-sim'
   const featureTiles = selectedPackage
     ? selectedPackage.isDynamicPlan && selectedPackage.planAllocation
       ? [
@@ -244,9 +248,9 @@ export default function ShippingModal({
         <div className="flex items-start justify-between gap-4 border-b border-white/10 px-6 py-5">
           <div>
             <h2 id={titleId} className="font-manrope text-[22px] font-semibold leading-[1.1]">
-              Confirm SIM delivery
+              {simInHand ? 'Confirm your order' : 'Confirm SIM delivery'}
             </h2>
-            <p className="font-manrope mt-1 text-sm text-neutral-400">Review your subscription and shipping details</p>
+            <p className="font-manrope mt-1 text-sm text-neutral-400">{simInHand ? 'Review your subscription details' : 'Review your subscription and shipping details'}</p>
           </div>
           <button
             type="button"
@@ -308,7 +312,8 @@ export default function ShippingModal({
               </section>
             )}
 
-            {/* Shipping Address Section */}
+            {/* Shipping Address Section (not for a SIM in hand; the account address is used behind the scenes) */}
+            {!(simInHand && addresses.length > 0) && (
             <section className="space-y-3">
               <h3 className="font-manrope text-lg font-semibold text-white">Shipping address</h3>
 
@@ -381,6 +386,7 @@ export default function ShippingModal({
                 </div>
               )}
             </section>
+            )}
 
             {/* Customer Details for Payment */}
             {!showAddAddress && addresses.length > 0 && selectedPackage && (
@@ -448,7 +454,7 @@ export default function ShippingModal({
                 <CheckCircle2 className="mt-0.5 size-5 shrink-0 text-[#ABFF63]" aria-hidden />
                 <div className="flex-1">
                   <h4 className="font-manrope mb-1 font-semibold text-white">Payment successful</h4>
-                  <p className="font-manrope text-sm text-neutral-300">Your SIM card will be shipped to your address. Redirecting…</p>
+                  <p className="font-manrope text-sm text-neutral-300">{simInHand ? 'Your SIM is being set up. Redirecting…' : 'Your SIM card will be shipped to your address. Redirecting…'}</p>
                 </div>
               </div>
             )}
@@ -472,12 +478,14 @@ export default function ShippingModal({
                       <span className="font-manrope text-sm text-neutral-400">Subscription</span>
                       <span className="font-manrope text-base font-bold text-white">{rands(selectedPackage.price)}</span>
                     </div>
-                    <div className="flex items-center justify-between">
-                      <span className="font-manrope text-sm text-neutral-400">Shipping</span>
-                      <span className="font-manrope text-base font-bold text-white">
-                        {shippingCost > 0 ? rands(shippingCost) : 'FREE'}
-                      </span>
-                    </div>
+                    {!simInHand && (
+                      <div className="flex items-center justify-between">
+                        <span className="font-manrope text-sm text-neutral-400">Shipping</span>
+                        <span className="font-manrope text-base font-bold text-white">
+                          {shippingCost > 0 ? rands(shippingCost) : 'FREE'}
+                        </span>
+                      </div>
+                    )}
                   </div>
                   <div className="flex items-center justify-between border-t border-white/10 bg-white/[0.03] px-4 py-3">
                     <span className="font-manrope text-base font-semibold text-white">Total due today</span>
@@ -485,6 +493,9 @@ export default function ShippingModal({
                       {rands(getTotalWithShipping(selectedPackage))}
                     </span>
                   </div>
+                  {selectedPackage.isSignupPlan && (
+                    <p className="font-manrope px-4 pb-3 text-xs text-neutral-400">Renews monthly until cancelled.</p>
+                  )}
                 </div>
 
                 {email && name && phone ? (

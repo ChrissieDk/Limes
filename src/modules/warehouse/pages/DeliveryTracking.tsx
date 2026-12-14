@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
 import DashboardNav from '../../auth/components/dashboard/v2/DashboardNav'
 import DashboardFooter from '../../auth/components/dashboard/v2/DashboardFooter'
-import { userService } from '../../auth/services/userService'
+import { getSharedCurrentUser } from '../../auth/services/currentUser'
 import { warehouseService } from '../services/warehouseService'
 import { getAxiosErrorMessage } from '../../../utils/errorMessage'
 import { formatDate } from '../../../utils/dateFormat'
@@ -329,6 +329,10 @@ function friendlyWarehouseError(err: unknown): string {
   if (msg.includes('circuit')) {
     return 'Our delivery tracking service is temporarily unavailable. Please try again in a few minutes.'
   }
+  // The gateway in front of the warehouse rejected our own key. The customer's session is fine.
+  if (msg.includes('subscription key')) {
+    return "Delivery tracking is unavailable on our side right now. Your order isn't affected. Please try again later or contact support."
+  }
   if (msg.includes('unauthorized') || msg.includes('401')) {
     return 'Your session has expired. Please sign in again to view delivery tracking.'
   }
@@ -397,16 +401,15 @@ export default function DeliveryTracking() {
     setLoading(true)
     setError(null)
     try {
-      const user = await userService.getCurrentUser()
+      const user = await getSharedCurrentUser()
       const allMsisdns: MsisdnData[] = user.msisdns || []
 
-      // Only show SIMs that were ordered for physical delivery.
-      // productId '7023225P' is the physical SIM delivery package.
-      const deliveryMsisdns = allMsisdns.filter((m) => m.productId === DELIVERY_PRODUCT_ID)
-
-      // Fetch tracking for delivery SIMs in parallel.
+      // The product id on a line can change after purchase (a later top-up replaces it), so it cannot
+      // decide whether a SIM was delivered. Ask for every line's tracking: a line with real events is
+      // shown, and the delivery product also gets a "payment received" placeholder before dispatch.
+      // Fetch tracking for every line in parallel.
       const results = await Promise.all(
-        deliveryMsisdns.map(async (msisdnData) => {
+        allMsisdns.map(async (msisdnData) => {
           try {
             const data = await warehouseService.getTrackingEventsByMsisdn(msisdnData.msisdn)
             return { msisdn: msisdnData.msisdn, tracking: data as TrackingResponseDTO | null, err: null }
@@ -420,7 +423,12 @@ export default function DeliveryTracking() {
       const processed = results.map((r) => {
         if (r.tracking) return r
         if (r.err && isNoTrackingError(r.err)) {
-          return { msisdn: r.msisdn, tracking: createSyntheticPendingTracking(r.msisdn), err: null }
+          const awaitingDispatch = allMsisdns.find((m) => m.msisdn === r.msisdn)?.productId === DELIVERY_PRODUCT_ID
+          return {
+            msisdn: r.msisdn,
+            tracking: awaitingDispatch ? createSyntheticPendingTracking(r.msisdn) : null,
+            err: null,
+          }
         }
         return r
       })
@@ -511,10 +519,20 @@ export default function DeliveryTracking() {
           <p role="alert" className="font-manrope mt-12 rounded-lg bg-[#2e2d33] p-5 text-sm text-red-400">{error}</p>
         ) : sims.length === 0 ? (
           <div className="font-manrope mt-12 rounded-lg bg-[#2e2d33] p-8 text-center">
-            <h2 className="text-lg font-bold">No SIMs for delivery</h2>
+            <h2 className="text-lg font-bold">No deliveries to track yet</h2>
             <p className="mt-2 text-sm text-neutral-400">
-              You don&apos;t have any SIMs ordered for delivery. SIMs activated with an existing ICCID don&apos;t have delivery tracking.
+              We couldn&apos;t find a delivery for any of your lines. If you ordered a SIM, tracking appears here once
+              it is dispatched; if you have just paid, check back in a few minutes. SIMs you already had in hand
+              don&apos;t have delivery tracking.
             </p>
+            <button
+              type="button"
+              onClick={() => void loadSimsWithTracking()}
+              className="mt-5 inline-flex items-center gap-2 rounded-lg bg-[#BEFF6B] px-4 py-2.5 text-xs font-bold text-neutral-900 hover:bg-[#ABFF63]"
+            >
+              <RefreshCw className="size-4" aria-hidden />
+              Check again
+            </button>
           </div>
         ) : (
           <>

@@ -10,6 +10,7 @@ import { resetSignupFlow } from '../flow/resetSignupFlow'
 import { createSubscriberForOrder, SubscriberCreationError } from '../flow/createSubscriberForOrder'
 import { useFlowPlan } from '../flow/useFlowPlan'
 import { startSignupOrderPayment } from '../flow/signupOrders'
+import { startPlanRenewal } from '../flow/startPlanRenewal'
 
 const SIM_LABEL: Record<SignupOrder['simType'], string> = {
   esim: 'eSIM',
@@ -50,7 +51,7 @@ export default function PayPage() {
     setMessage(null)
     setPendingReference(reference)
     try {
-      const result = await paymentService.verifyPayment({ reference })
+      const result = await paymentService.verifyPayment({ reference, saveCard: true })
       if (!result.success) throw new Error(result.message)
     } catch {
       setPhase('failed')
@@ -59,13 +60,17 @@ export default function PayPage() {
     }
 
     setPhase('creating')
+    let msisdn: string
     try {
-      await createSubscriberForOrder(getSignupOrder() ?? order, reference)
+      msisdn = await createSubscriberForOrder(getSignupOrder() ?? order, reference)
     } catch (err) {
       setPhase('lineFailed')
       setMessage(err instanceof SubscriberCreationError ? err.message : 'We could not set up your line. Please contact support.')
       return
     }
+    // The plan renews monthly until cancelled. The line is paid for either way, so a payment that saved no
+    // card (SnapScan, EFT) goes on without a renewal.
+    await startPlanRenewal(msisdn, planState.status === 'ready' ? planState.flow.plan.items : undefined)
     resetSignupFlow()
     navigate('/order-received', { replace: true })
   }
@@ -142,6 +147,7 @@ export default function PayPage() {
                 {formatRands(order.totalCents)}
               </p>
             </div>
+            <p className="font-manrope mt-1 text-xs text-neutral-400">Renews monthly until cancelled.</p>
           </div>
         </section>
 

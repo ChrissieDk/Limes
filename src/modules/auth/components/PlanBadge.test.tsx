@@ -4,19 +4,14 @@ import PlanBadge from './PlanBadge'
 
 describe('PlanBadge', () => {
   it.each([
+    ['Hot deal', 'pink'],
     ['Best value', 'lime'],
-    ['Popular', 'pink'],
-  ] as const)('shows "%s" as static text with squarer corners, never a marquee', (label, tone) => {
+    ['10% off', 'pink'],
+  ] as const)('scrolls "%s" on a pill-shaped marquee', (label, tone) => {
     const { container } = render(<PlanBadge label={label} tone={tone} />)
 
-    expect(screen.getByText(label)).toHaveClass('rounded-md', 'truncate')
-    expect(container.querySelector('.animate-marquee-left')).toBeNull()
-  })
-
-  it('scrolls a "% off" tag on a pill-shaped marquee', () => {
-    const { container } = render(<PlanBadge label="10% off" tone="pink" />)
-
-    expect(screen.getByTitle('10% off')).toHaveClass('rounded-full')
+    expect(screen.getByTitle(label)).toHaveClass('rounded-full')
+    expect(screen.getByText(label, { selector: '.sr-only' })).toBeInTheDocument()
     expect(container.querySelector('.animate-marquee-left')).not.toBeNull()
   })
 })

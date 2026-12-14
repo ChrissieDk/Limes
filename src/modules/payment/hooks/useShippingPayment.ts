@@ -8,6 +8,7 @@ import { SHIPPING_COST_CENTS } from '../../../constants/shipping'
 import { getAxiosErrorMessage } from '../../../utils/errorMessage'
 import type { SelectedPackage, RicaData } from '../../auth/components/ShippingModal'
 import { placeDirectSignupOrder, startSignupOrderPayment } from '../../auth/flow/signupOrders'
+import { startPlanRenewal } from '../../auth/flow/startPlanRenewal'
 import { createSubscriberForOrder, SubscriberCreationError } from '../../auth/flow/createSubscriberForOrder'
 import { signupAddressFromRica } from '../../auth/flow/directPurchase'
 import { clearSignupOrder, type SignupOrder } from '../../auth/flow/signupOrderStore'
@@ -78,6 +79,9 @@ export function useShippingPayment(
         try {
           targetMsisdn = await createSubscriberForOrder(signupOrderRef.current, reference)
           log.info('subscriber_created', { reference, msisdn: targetMsisdn })
+          // The plan renews monthly until cancelled; a payment that saved no card goes on without a renewal.
+          const renewing = await startPlanRenewal(targetMsisdn, selectedPackage.signupPlanItems)
+          log.info('plan_renewal', { reference, msisdn: targetMsisdn, started: renewing })
         } catch (subscriberErr) {
           log.error('subscriber_creation_failed', { reference, error: String(subscriberErr) })
           if (subscriberErr instanceof SubscriberCreationError) setRefundRequested(subscriberErr.refundRequested)

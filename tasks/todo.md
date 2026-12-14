@@ -46,6 +46,16 @@
 - [x] `/pay` page: order payment via Paystack popup, verify, reset
 - [x] Unit, component and mocked browser journey (`e2e/pre-login-purchase.spec.ts`)
 - [ ] Start-over action
-- [ ] Subscriber creation after payment (needs confirmation)
+- [x] Subscriber creation after payment on `/pay` (frontend calls `POST /api/subscriber/create`, refund on failure)
 - [ ] Paystack channel mapping for apple-pay, snapscan, eft
 - [ ] Backend `GET /api/signup/orders/current` for resuming an unpaid claimed order
+
+## Subscriber creation and logged-in shortcut (2026-12-01)
+- [x] eSIM removed from the configure page; SnapScan default, Apple Pay removed at checkout
+- [x] `/pay` creates the subscriber after verify; number stored on the order; refund on failure
+- [x] Logged-in customers with RICA and a line go from the configure page to the dashboard `ShippingModal`
+- [x] `ShippingModal`/`useShippingPayment`: catalogue delivery fee; signup plans stop after subscriber creation
+- [x] Logged-in path pays a server-priced order (`POST /api/signup/orders`, limes-api `feature/direct-signup-order`)
+- [ ] Server-side payment check / idempotency for subscriber creation (backend follow-up)
+- [ ] Staging data: test plan `7029225P` is a prepaid package; plan contents are not linked to any bundle
+- [ ] Recurring billing for signup plans

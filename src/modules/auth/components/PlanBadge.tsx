@@ -7,9 +7,8 @@ type Props = {
 }
 
 /**
- * Plan tag. A discount tag ("10% off") is a pill whose label scrolls on an endless marquee loop; every other
- * tag ("Best value", "Trending", "Popular") is a static label with squarer corners that never grows past the
- * card, cutting a long label short. The tone sets the colour only.
+ * Pill-shaped plan tag ("Hot deal", "Best value", "10% off") whose label scrolls through on an endless
+ * marquee loop. The tone sets the colour only.
  */
 export default function PlanBadge({ label, tone, className }: Props) {
   const shared = clsx(
@@ -17,18 +16,18 @@ export default function PlanBadge({ label, tone, className }: Props) {
     tone === 'lime' ? 'bg-[#ABFF63]' : 'bg-pink-300',
   )
 
-  if (!label.includes('%')) {
-    return (
-      <span title={label} className={clsx(shared, 'inline-block max-w-[50%] truncate rounded-md px-2.5 py-1.5', className)}>
-        {label}
-      </span>
-    )
-  }
-
-  const half = (
+  const item = (
     <span className="flex shrink-0 items-center gap-2 pr-2">
       <span>{label}</span>
       <span aria-hidden>•</span>
+    </span>
+  )
+  // The marquee moves by one group, so a group must be wider than the pill or a gap shows when it loops;
+  // two items do that even for a short label.
+  const group = (
+    <span className="flex shrink-0">
+      {item}
+      {item}
     </span>
   )
 
@@ -40,8 +39,8 @@ export default function PlanBadge({ label, tone, className }: Props) {
         className="animate-marquee-left flex w-max motion-reduce:animate-none"
         style={{ animationDuration: `${Math.max(6, label.length * 0.5)}s` }}
       >
-        {half}
-        {half}
+        {group}
+        {group}
       </span>
     </span>
   )

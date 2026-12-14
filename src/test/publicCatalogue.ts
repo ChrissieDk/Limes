@@ -24,6 +24,10 @@ export const TEST_CATALOGUE: PublicPlanCatalogue = {
       priceCents: 9900,
       features: [{ label: 'R130 airtime', duration: '30 days' }],
       badge: { label: '30% MORE AIRTIME • 30%', tone: 'lime' },
+      items: [
+        { definitionCode: 'DATA', value: 1073741824, validityDays: 30, priceCents: 6000 },
+        { definitionCode: 'GPA_CREDIT', value: 130, validityDays: 30, priceCents: 3900 },
+      ],
     },
     {
       id: 'unlimited',

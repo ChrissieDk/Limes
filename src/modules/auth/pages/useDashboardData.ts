@@ -7,6 +7,7 @@ import { resolveSimSubscriptionId } from '../utils/resolveSimSubscriptionId'
 import type { RicaAddress } from '../../../types'
 import type { Subscription } from '../../../types/payment'
 import type { SimCard, Transaction } from '../components/dashboard/dashboardTypes'
+import type { LineSetupStage } from '../components/dashboard/v2/LineSetupCard'
 
 async function fetchSubscriptionsSafely(): Promise<Subscription[]> {
   try {
@@ -38,6 +39,43 @@ function inferPackageType(productId: string): 'prepaid' | 'contract' | undefined
   return undefined
 }
 
+const IDLE_POLL_MS = 45_000
+const WAITING_POLL_MS = 15_000
+// The API's delivery job runs every 5 minutes; past this, a manual retry is offered.
+const DELIVERY_OVERDUE_MS = 10 * 60_000
+// When each active line was first seen waiting, kept across reloads so the overdue clock doesn't restart.
+const WAITING_SINCE_KEY = 'limes:line-waiting-since'
+// Older entries belong to lines no longer waiting on this device.
+const WAITING_SINCE_MAX_AGE_MS = 7 * 24 * 60 * 60_000
+
+function readWaitingSince(): Map<string, number> {
+  try {
+    const stored: unknown = JSON.parse(localStorage.getItem(WAITING_SINCE_KEY) ?? '{}')
+    if (!stored || typeof stored !== 'object') return new Map()
+    const now = Date.now()
+    return new Map(
+      Object.entries(stored).filter(
+        (entry): entry is [string, number] =>
+          typeof entry[1] === 'number' && entry[1] <= now && now - entry[1] < WAITING_SINCE_MAX_AGE_MS
+      )
+    )
+  } catch {
+    return new Map()
+  }
+}
+
+function saveWaitingSince(since: Map<string, number>) {
+  try {
+    if (since.size === 0) localStorage.removeItem(WAITING_SINCE_KEY)
+    else localStorage.setItem(WAITING_SINCE_KEY, JSON.stringify(Object.fromEntries(since)))
+  } catch {
+    // Storage unavailable (private mode): the clock then starts with this page.
+  }
+}
+
+// How often the dashboard itself asks the API to deliver to an active line that is still waiting.
+const AUTO_DELIVER_EVERY_MS = 60_000
+
 export interface DashboardData {
   simCards: SimCard[]
   setSimCards: React.Dispatch<React.SetStateAction<SimCard[]>>
@@ -52,6 +90,10 @@ export interface DashboardData {
   ricaStatusChecked: boolean
   canActivate: Record<string, boolean>
   setCanActivate: React.Dispatch<React.SetStateAction<Record<string, boolean>>>
+  /** Where each line is in its setup, while something it was paid for still waits to be delivered. */
+  lineSetup: Record<string, LineSetupStage | undefined>
+  /** Polls every line's status now (after a manual delivery), refreshing the balances if one has just arrived. */
+  checkStatusNow: () => Promise<void>
   simIsActive: Record<string, boolean>
   setSimIsActive: React.Dispatch<React.SetStateAction<Record<string, boolean>>>
   activationStatusLoading: boolean
@@ -72,11 +114,22 @@ export function useDashboardData(currentSimIndex: number): DashboardData {
   const [transactions, setTransactions] = useState<Transaction[]>([])
   const [transactionsLoading, setTransactionsLoading] = useState(true)
   const [canActivate, setCanActivate] = useState<Record<string, boolean>>({})
+  const [lineSetup, setLineSetup] = useState<Record<string, LineSetupStage | undefined>>({})
+  // The first status poll has answered, so a line still being set up never flashes zero balances first.
+  const [setupChecked, setSetupChecked] = useState(false)
   const [simIsActive, setSimIsActive] = useState<Record<string, boolean>>({})
   const [activationStatusLoading, setActivationStatusLoading] = useState(true)
 
   const balancesFetchedForRef = useRef('')
   const activationPollInFlightRef = useRef(false)
+  // Lines that had something waiting at the last poll: when that clears, the API has just delivered it.
+  const waitingMsisdnsRef = useRef<Set<string>>(new Set())
+  // When each active line was first seen waiting.
+  const [initialWaitingSince] = useState(readWaitingSince)
+  const waitingSinceRef = useRef<Map<string, number>>(initialWaitingSince)
+  const pollNowRef = useRef<() => Promise<void>>(async () => {})
+  // When the dashboard last asked the API to deliver to each line.
+  const autoDeliveredAtRef = useRef<Map<string, number>>(new Map())
 
   const refresh = useCallback(() => {
     balancesFetchedForRef.current = ''
@@ -305,12 +358,28 @@ export function useDashboardData(currentSimIndex: number): DashboardData {
     }
   }, [simCards, currentSimIndex])
 
-  // Lightweight activation status refresh for ALL SIMs
+  // Lightweight activation status refresh for ALL SIMs. Polls faster while a line waits for a delivery, so its
+  // balances show soon after it lands. Once a waiting line is active, the dashboard asks the API to deliver at once
+  // (/activate) instead of waiting up to 5 minutes for the background job.
   useEffect(() => {
     const msisdns = simCards.map((s) => s.phoneNumber).filter(Boolean)
     if (msisdns.length === 0) return
 
     let cancelled = false
+    let timer: number | undefined
+
+    const scheduleNext = () => {
+      if (cancelled) return
+      // An immediate poll can overlap a scheduled one; keep a single timer either way.
+      window.clearTimeout(timer)
+      timer = window.setTimeout(run, waitingMsisdnsRef.current.size > 0 ? WAITING_POLL_MS : IDLE_POLL_MS)
+    }
+
+    const run = async () => {
+      await tick()
+      if (!cancelled) setSetupChecked(true)
+      scheduleNext()
+    }
 
     const tick = async () => {
       if (cancelled) return
@@ -324,22 +393,45 @@ export function useDashboardData(currentSimIndex: number): DashboardData {
         )
         if (cancelled) return
 
+        let delivered = false
         results.forEach((result, idx) => {
           const msisdn = msisdns[idx]
           if (result.status === 'fulfilled') {
             const response = result.value
+            const waiting = response.hasPendingOrders || response.hasPendingDynamicServices || false
+            if (waiting) waitingMsisdnsRef.current.add(msisdn)
+            else if (waitingMsisdnsRef.current.delete(msisdn)) delivered = true
             setCanActivate((prev) => ({
               ...prev,
               [msisdn]:
                 response.isActive &&
                 (response.hasPendingOrders || response.hasPendingDynamicServices || false),
             }))
+            const since = waitingSinceRef.current
+            if (!(response.isActive && waiting)) {
+              if (since.delete(msisdn)) saveWaitingSince(since)
+            } else if (!since.has(msisdn)) {
+              since.set(msisdn, Date.now())
+              saveWaitingSince(since)
+            }
+            const stage: LineSetupStage | undefined = !waiting
+              ? undefined
+              : !response.isActive
+                ? 'activating'
+                : Date.now() - since.get(msisdn)! > DELIVERY_OVERDUE_MS
+                  ? 'overdue'
+                  : 'adding-plan'
+            setLineSetup((prev) => (prev[msisdn] === stage ? prev : { ...prev, [msisdn]: stage }))
+            if (stage === 'adding-plan') deliverNow(msisdn)
+            else autoDeliveredAtRef.current.delete(msisdn)
             setSimIsActive((prev) => ({
               ...prev,
               [msisdn]: response.isActive,
             }))
           }
         })
+        // The API's delivery job sends a waiting plan in the background; show its balances without a reload.
+        if (delivered) refresh()
       } catch {
         // Silent in background; initial activation checker already logs errors
       } finally {
@@ -347,19 +439,38 @@ export function useDashboardData(currentSimIndex: number): DashboardData {
       }
     }
 
-    tick()
-    const id = window.setInterval(tick, 45_000)
+    // Fire and forget: the API claims each order once, so this never delivers twice alongside the background job
+    // or a manual retry. When it answers, poll at once so the balances show.
+    const deliverNow = (msisdn: string) => {
+      const last = autoDeliveredAtRef.current.get(msisdn)
+      if (last !== undefined && Date.now() - last < AUTO_DELIVER_EVERY_MS) return
+      autoDeliveredAtRef.current.set(msisdn, Date.now())
+      subscriptionService
+        .activateSubscriber(msisdn)
+        .catch((err) => console.warn('[Dashboard] Delivering to an active line failed; the API job will retry:', err))
+        .finally(() => {
+          if (!cancelled) void pollNowRef.current()
+        })
+    }
+
+    pollNowRef.current = async () => {
+      window.clearTimeout(timer)
+      await run()
+    }
+    void run()
 
     return () => {
       cancelled = true
-      window.clearInterval(id)
+      window.clearTimeout(timer)
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [simCards.map((s) => s.phoneNumber).join(',')])
 
-  // Loading until the user's lines are known, then until the current line's balances have answered.
+  // Loading until the user's lines are known, then until the current line's balances and setup status have answered.
   const currentMsisdn = simCards[currentSimIndex]?.phoneNumber
-  const balancesLoading = activationStatusLoading || (Boolean(currentMsisdn) && balancesSettledFor !== currentMsisdn)
+  const balancesLoading =
+    activationStatusLoading ||
+    (Boolean(currentMsisdn) && (balancesSettledFor !== currentMsisdn || !setupChecked))
 
   return {
     simCards,
@@ -378,6 +489,8 @@ export function useDashboardData(currentSimIndex: number): DashboardData {
     simIsActive,
     setSimIsActive,
     activationStatusLoading,
+    lineSetup,
+    checkStatusNow: useCallback(() => pollNowRef.current(), []),
     refresh,
   }
 }

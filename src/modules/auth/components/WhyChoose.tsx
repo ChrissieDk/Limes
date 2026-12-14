@@ -174,13 +174,14 @@ export default function WhyChoose({ sectionId = 'why', title = 'Build out your p
               return (
                 <div
                   key={item.key}
-                  // Wraps only when the label and a long value can't share a row (a narrow phone): the stepper
-                  // then takes its own full-width row instead of clipping either.
-                  className={`flex flex-wrap items-center justify-between gap-3 overflow-hidden rounded-lg px-[14px] py-[18px] ${item.bgClass} ${
+                  className={`@container overflow-hidden rounded-lg px-[14px] py-[18px] ${item.bgClass} ${
                     item.wide ? 'sm:col-span-2' : ''
                   }`}
                 >
-                  <div className="min-w-[7.5rem] flex-1 overflow-hidden">
+                  {/* Every stepper is the same width, whatever its label. A row too narrow for both side by side
+                      (a small phone, or a half-width column) stacks them, with a full-width stepper on every row. */}
+                  <div className="flex flex-col items-stretch gap-3 @[21rem]:flex-row @[21rem]:items-center @[21rem]:justify-between">
+                  <div className="min-w-0 flex-1 overflow-hidden">
                     <div className="flex items-center gap-2">
                       <img src={item.iconSrc} alt="" className="size-5 shrink-0 object-contain" />
                       <div className="font-manrope text-[18px] font-bold! leading-[1.1] whitespace-nowrap text-neutral-900">{item.label}</div>
@@ -189,8 +190,8 @@ export default function WhyChoose({ sectionId = 'why', title = 'Build out your p
                   </div>
 
                   <div
-                    className={`flex h-14 items-center rounded-lg bg-white/70 ${enabled ? '' : 'opacity-70'} ${
-                      item.wide ? 'w-[min(52%,416px)] shrink-0' : 'min-w-[min(52%,224px)] grow sm:grow-0'
+                    className={`flex h-14 w-full shrink-0 items-center rounded-lg bg-white/70 @[21rem]:w-[min(55%,240px)] ${enabled ? '' : 'opacity-70'} ${
+                      item.wide ? 'sm:@[21rem]:w-[min(52%,416px)]' : ''
                     }`}
                   >
                     <button
@@ -250,6 +251,7 @@ export default function WhyChoose({ sectionId = 'why', title = 'Build out your p
                         <path d="M3 12h18M12 3v18" />
                       </svg>
                     </button>
+                  </div>
                   </div>
                 </div>
               )
