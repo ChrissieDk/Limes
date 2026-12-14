@@ -110,16 +110,13 @@ export default function SimConfigurationPage() {
   const proceed = async () => {
     if (!flow || (simOption !== 'physical' && simOption !== 'has-sim')) return
     if (user) {
-      const selectedPackage = selectedPackageFromPlan(flow, simOption, normalizeIccid(iccid))
-      if (selectedPackage) {
-        try {
-          if (isEligibleForDirectPurchase(await userService.getCurrentUser())) {
-            navigate('/dashboard', { state: { selectedPackage } })
-            return
-          }
-        } catch {
-          // Fall through to the usual choices.
+      try {
+        if (isEligibleForDirectPurchase(await userService.getCurrentUser())) {
+          navigate('/dashboard', { state: { selectedPackage: selectedPackageFromPlan(flow, simOption, normalizeIccid(iccid)) } })
+          return
         }
+      } catch {
+        // Fall through to the usual choices.
       }
     }
     setSheetOpen(true)

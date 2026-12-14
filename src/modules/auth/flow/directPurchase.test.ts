@@ -78,9 +78,12 @@ describe('selectedPackageFromPlan', () => {
     expect(selectedPackageFromPlan(discounted, 'physical')?.priceInCents).toBe(9900 + 2900)
   })
 
-  it('has nothing to offer for a built plan without a product', () => {
-    const built = { ...flow, plan: { ...flow.plan, productId: undefined } }
-    expect(selectedPackageFromPlan(built, 'physical')).toBeNull()
+  it('offers a built plan, which the server prices from its own amounts', () => {
+    const built = { ...flow, plan: { ...flow.plan, id: 'custom', productId: undefined } }
+    const selected = selectedPackageFromPlan(built, 'physical')
+    expect(selected.signupPlanId).toBe('custom')
+    expect(selected.isSignupPlan).toBe(true)
+    expect(selected.productId).toBeTruthy()
   })
 })
 

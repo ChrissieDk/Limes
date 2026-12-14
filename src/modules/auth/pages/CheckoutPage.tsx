@@ -8,7 +8,6 @@ import { formatRands } from '../../catalog/services/publicPlans'
 import { usePackageSelectionStore, type PaymentMethod } from '../flow/packageSelectionStore'
 import { applyQuote, buildCartTotals } from '../flow/cartPricing'
 import { getDetailsDraft } from '../flow/detailsDraftStore'
-import { CUSTOM_PLAN_ID } from '../flow/customPlanStore'
 import { useFlowPlan } from '../flow/useFlowPlan'
 import { useCheckoutState } from '../flow/useCheckoutState'
 import { claimSignupOrder } from '../flow/signupClaim'
@@ -49,8 +48,7 @@ export default function CheckoutPage() {
   const { selection, save } = usePackageSelectionStore()
   const groupId = useId()
   const planState = useFlowPlan(selection?.planId)
-  const isCustomPlan = selection?.planId === CUSTOM_PLAN_ID
-  const checkout = useCheckoutState(selection, !!selection && !isCustomPlan)
+  const checkout = useCheckoutState(selection, !!selection)
   const [placingOrder, setPlacingOrder] = useState(false)
   const [orderError, setOrderError] = useState<string | null>(null)
 
@@ -132,19 +130,7 @@ export default function CheckoutPage() {
           </p>
         )}
 
-        {isCustomPlan ? (
-          <div role="status" className="mt-12 flex flex-col items-center gap-4 rounded-lg bg-[#302F35] p-6 text-center">
-            <p className="font-manrope text-base text-white">
-              Your own plan can't be checked out yet. Choose one of our subscriptions to continue.
-            </p>
-            <Link
-              to="/subscriptions"
-              className="inline-flex h-10 items-center justify-center rounded-lg bg-[#ABFF63] px-5 font-manrope text-sm font-bold text-black transition-colors hover:bg-[#99FF4D]"
-            >
-              Choose a subscription
-            </Link>
-          </div>
-        ) : planState.status === 'error' ? (
+        {planState.status === 'error' ? (
           errorBlock("We couldn't load your order. Please try again.", planState.retry)
         ) : checkout.status === 'error' ? (
           errorBlock("We couldn't save your order. Please try again.", checkout.retry)

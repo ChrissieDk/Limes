@@ -62,10 +62,10 @@ describe('continuePurchaseAfterAuth', () => {
     expect(await continuePurchaseAfterAuth()).toBeNull()
   })
 
-  it('sends a built plan to checkout, which explains it cannot be checked out yet', async () => {
+  it('claims a built plan like any other plan once the session is complete', async () => {
     savePackageSelection({ planId: 'custom', simOption: 'esim' })
-    expect(await continuePurchaseAfterAuth()).toEqual({ path: '/checkout' })
-    expect(claim).not.toHaveBeenCalled()
+    expect(await continuePurchaseAfterAuth()).toEqual({ path: '/pay' })
+    expect(claim).toHaveBeenCalledOnce()
   })
 
   it('goes straight to payment when the order was already claimed in this tab', async () => {

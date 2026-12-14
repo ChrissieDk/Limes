@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { getDetailsDraft } from './detailsDraftStore'
 import type { PackageSelection } from './packageSelectionStore'
+import { customPlanRequest } from './customPlanStore'
 import { fetchSignupSessionState, saveSignupDraft, signupAddressFrom, type SignupDraftQuote } from './signupApi'
 import { isSignupSessionLost, SIGNUP_SESSION_LOST_MESSAGE } from './signupSession'
 import { DETAILS_PATH, DOCUMENTS_PATH, type PostAuthRoute } from './postAuth'
@@ -26,7 +27,9 @@ export function useCheckoutState(selection: PackageSelection | null, enabled: bo
   const simOption = selection?.simOption
   const iccid = selection?.iccid
   const active = enabled && !!selection
-  const key = `${planId}|${simOption ?? ''}|${iccid ?? ''}|${attempt}`
+  // A built plan's amounts are part of the order: changing them in the builder quotes it again.
+  const builtPlan = JSON.stringify(customPlanRequest(planId))
+  const key = `${planId}|${builtPlan}|${simOption ?? ''}|${iccid ?? ''}|${attempt}`
 
   useEffect(() => {
     if (!active || !planId || !simOption) return

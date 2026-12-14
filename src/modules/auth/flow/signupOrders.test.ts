@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { apiClient } from '../../../config/api'
 import { placeDirectSignupOrder, startSignupOrderPayment, toSignupOrder } from './signupOrders'
 import { clearSignupOrder, getSignupOrder } from './signupOrderStore'
+import { clearCustomPlan, saveCustomPlan } from './customPlanStore'
 
 vi.mock('../../../config/api', () => ({ apiClient: { post: vi.fn() } }))
 
@@ -83,6 +84,22 @@ describe('signupOrders', () => {
         sim: { type: 'has-sim', iccid: '8927078220008762165', deliveryAddress: null },
       })
       expect(order.iccid).toBe('8927078220008762165')
+    })
+
+    it('sends a built plan as its rands per service, never prices or units', async () => {
+      post.mockResolvedValue({ data: { ...orderBody, planId: 'custom', sim: { type: 'has-sim' } } })
+      saveCustomPlan({ airtime: 30, data: 100, sms: 10, voice: 0, whatsapp: 0 })
+      try {
+        await placeDirectSignupOrder({ planId: 'custom', simOption: 'has-sim', iccid: '8927078220008762165' })
+      } finally {
+        clearCustomPlan()
+      }
+
+      expect(post.mock.calls[0][1]).toEqual({
+        planId: 'custom',
+        customPlan: { airtime: 30, data: 100, sms: 10, voice: 0, whatsapp: 0 },
+        sim: { type: 'has-sim', iccid: '8927078220008762165', deliveryAddress: null },
+      })
     })
 
     it('rejects a response it cannot read, keeping nothing', async () => {

@@ -9,6 +9,7 @@ import {
 } from './signupSession'
 import { TurnstileError } from './turnstile'
 import type { PackageSelection } from './packageSelectionStore'
+import { customPlanRequest } from './customPlanStore'
 import { parseStreetAddress, type PreLoginDetailsValues } from '../validation/preLoginDetailsSchema'
 
 /**
@@ -87,6 +88,7 @@ export async function saveSignupDraft(
   }
   const body = {
     planId: selection.planId,
+    ...customPlanRequest(selection.planId),
     sim: {
       type: selection.simOption,
       iccid: selection.simOption === 'has-sim' ? (selection.iccid ?? null) : null,

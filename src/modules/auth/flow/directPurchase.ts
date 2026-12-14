@@ -18,20 +18,20 @@ export function isEligibleForDirectPurchase(user: User): boolean {
  * The dashboard payment modal's package for a catalogue plan. The price is the full plan price plus
  * the SIM fee: an existing customer adding a SIM gets no first-purchase discount, matching the server's
  * direct order. Delivery travels separately in `deliveryCents` so the modal shows and charges the
- * catalogue fee. `null` for a plan with no product (a built plan).
+ * catalogue fee. A built plan has no product of its own, so it carries the SIM's (only recorded in analytics):
+ * the server prices it from the amounts kept with it.
  */
 export function selectedPackageFromPlan(
   flow: FlowPlan,
   simOption: 'physical' | 'has-sim',
   iccid?: string,
-): SelectedPackage | null {
+): SelectedPackage {
   const { plan, fees } = flow
-  if (!plan.productId) return null
 
   const totals = buildCartTotals({ ...plan, firstPurchaseDiscountPercent: undefined }, simOption, fees)
   const priceInCents = totals.dueTodayCents - totals.deliveryCents
   return {
-    productId: plan.productId,
+    productId: plan.productId ?? simProductIdFor(simOption),
     simPackageProductId: simProductIdFor(simOption),
     name: plan.name,
     price: priceInCents / 100,

@@ -3,6 +3,8 @@ import {
   buildCustomPlan,
   clearCustomPlan,
   CUSTOM_PLAN_ID,
+  customPlanItems,
+  customPlanRequest,
   getCustomPlan,
   saveCustomPlan,
   type CustomPlanAllocation,
@@ -46,6 +48,25 @@ describe('customPlanStore', () => {
       expect.stringMatching(/^Voice: /),
       expect.stringMatching(/^SMS: /),
     ])
+  })
+
+  it('gives the built plan the items the server prices for it (CustomPlanPricingTests)', () => {
+    // Same rands and values as the API's CustomPlanPricing tests, so renewal renews what was delivered.
+    expect(customPlanItems({ airtime: 30, data: 100, sms: 10, voice: 10, whatsapp: 10 })).toEqual([
+      { definitionCode: 'GPA_CREDIT', value: 30, validityDays: 30, priceCents: 3000 },
+      { definitionCode: 'DATA', value: 2550136832, validityDays: 30, priceCents: 10000 },
+      { definitionCode: 'VOICE', value: 789, validityDays: 30, priceCents: 1000 },
+      { definitionCode: 'SMS', value: 20, validityDays: 30, priceCents: 1000 },
+      { definitionCode: 'WHATSAPP', value: 174762666, validityDays: 30, priceCents: 1000 },
+    ])
+    expect(buildCustomPlan(allocation).items?.map((item) => item.definitionCode)).toEqual(['GPA_CREDIT', 'DATA', 'VOICE', 'SMS'])
+  })
+
+  it('adds the built plan to an order request only for the built plan id', () => {
+    expect(customPlanRequest(CUSTOM_PLAN_ID)).toEqual({})
+    saveCustomPlan(allocation)
+    expect(customPlanRequest(CUSTOM_PLAN_ID)).toEqual({ customPlan: allocation })
+    expect(customPlanRequest('limes130')).toEqual({})
   })
 
   it('resolves the custom plan for the flow only when one was built', async () => {

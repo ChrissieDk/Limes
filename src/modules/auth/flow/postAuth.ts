@@ -2,7 +2,6 @@ import { userService } from '../services/userService'
 import { userHasProvisionedSim } from '../utils/userProvisioning'
 import { getPostAuthRedirectPath } from '../utils/getPostAuthRedirect'
 import { configurePathForPlan } from '../../catalog/services/publicPlans'
-import { CUSTOM_PLAN_ID } from './customPlanStore'
 import { fetchSignupSessionState } from './signupApi'
 import { claimSignupOrder, SignupClaimError } from './signupClaim'
 import { getPackageSelection } from './packageSelectionStore'
@@ -59,7 +58,6 @@ export async function continuePurchaseAfterAuth(): Promise<PostAuthRoute | null>
     return null
   }
 
-  if (selection.planId === CUSTOM_PLAN_ID) return { path: CHECKOUT_ROUTE_PATH }
   if (getSignupOrder()) return { path: PAY_PATH }
 
   let state

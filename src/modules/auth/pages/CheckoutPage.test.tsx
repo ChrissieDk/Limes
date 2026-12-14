@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { render, screen, waitFor } from '@testing-library/react'
+import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { createMemoryRouter, RouterProvider } from 'react-router'
 import CheckoutPage from './CheckoutPage'
@@ -253,12 +253,22 @@ describe('CheckoutPage', () => {
     expect(await screen.findByText('All subscriptions')).toBeInTheDocument()
   })
 
-  it('a built plan is explained as not available to check out, and no draft is saved', async () => {
+  it('checks out a built plan at the server quote', async () => {
     saveCustomPlan({ airtime: 30, data: 100, sms: 10, voice: 10, whatsapp: 0 })
     savePackageSelection({ planId: 'custom', simOption: 'esim', inCart: true })
+    draft.mockResolvedValue({
+      ...serverQuote,
+      planId: 'custom',
+      sim: { type: 'esim', iccid: null, deliveryAddress: null },
+      planPriceCents: 15000,
+      deliveryFeeCents: 0,
+      totalCents: 17900,
+    })
     renderPage()
-    expect(await screen.findByText(/can't be checked out yet/)).toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: 'Continue' })).not.toBeInTheDocument()
-    await waitFor(() => expect(draft).not.toHaveBeenCalled())
+    expect(await screen.findByText('Your own plan')).toBeInTheDocument()
+    expect(screen.getByTestId('order-total')).toHaveTextContent('R179')
+    expect(screen.getByRole('button', { name: 'Continue' })).toBeInTheDocument()
+    expect(screen.queryByText(/can't be checked out yet/)).not.toBeInTheDocument()
+    expect(draft).toHaveBeenCalledWith({ planId: 'custom', simOption: 'esim', iccid: undefined }, null)
   })
 })

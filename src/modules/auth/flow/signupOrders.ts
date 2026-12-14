@@ -2,6 +2,7 @@ import { z } from 'zod'
 import { apiClient } from '../../../config/api'
 import type { SignupAddress } from './signupApi'
 import { saveSignupOrder, type SignupOrder } from './signupOrderStore'
+import { customPlanRequest } from './customPlanStore'
 
 /** The order body shared by `POST /api/signup/claim` and `POST /api/signup/orders`. */
 const orderResponseSchema = z.object({
@@ -68,6 +69,7 @@ export interface DirectOrderInput {
 export async function placeDirectSignupOrder(input: DirectOrderInput): Promise<SignupOrder> {
   const { data } = await apiClient.post<unknown>('/signup/orders', {
     planId: input.planId,
+    ...customPlanRequest(input.planId),
     sim: {
       type: input.simOption,
       iccid: input.simOption === 'has-sim' ? (input.iccid ?? null) : null,
