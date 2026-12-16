@@ -1,11 +1,10 @@
 import { useId, useState } from 'react'
 import { Link, Navigate, useLocation, useNavigate } from 'react-router'
-import clsx from 'classnames'
 import { useAuthState } from '../hooks/useAuthState'
 import Navbar from '../components/Navbar'
 import Footer from '../components/Footer'
 import { formatRands } from '../../catalog/services/publicPlans'
-import { usePackageSelectionStore, type PaymentMethod } from '../flow/packageSelectionStore'
+import { usePackageSelectionStore } from '../flow/packageSelectionStore'
 import { applyQuote, buildCartTotals } from '../flow/cartPricing'
 import { getDetailsDraft } from '../flow/detailsDraftStore'
 import { useFlowPlan } from '../flow/useFlowPlan'
@@ -18,16 +17,9 @@ export const CHECKOUT_PATH = '/checkout'
 export const CHECKOUT_BACK_PATH = '/upload-documents'
 /** Guests register here. Registration claims the order and goes on to payment (see `postAuthDestination`). */
 export const CHECKOUT_NEXT_STEP_PATH = '/register'
-/** Apple Pay is not offered; SnapScan is the default for now. */
-export const DEFAULT_PAYMENT_METHOD: PaymentMethod = 'snapscan'
 
 const base = import.meta.env.BASE_URL
 const planIcon = `${base}images/plan_pink.png`
-
-const PAYMENT_OPTIONS: { value: PaymentMethod; label: string }[] = [
-  { value: 'snapscan', label: 'SnapScan' },
-  { value: 'eft', label: 'EFT' },
-]
 
 function formatShippingAddress(): string | null {
   const { streetAddress, suburb, postCode, country } = getDetailsDraft()
@@ -45,7 +37,7 @@ export default function CheckoutPage() {
   const navigate = useNavigate()
   const location = useLocation()
   const { user } = useAuthState()
-  const { selection, save } = usePackageSelectionStore()
+  const { selection } = usePackageSelectionStore()
   const groupId = useId()
   const planState = useFlowPlan(selection?.planId)
   const checkout = useCheckoutState(selection, !!selection)
@@ -59,10 +51,6 @@ export default function CheckoutPage() {
     return <Navigate to={checkout.route.path} replace state={checkout.route.state} />
   }
 
-  // A method no longer offered (Apple Pay saved earlier) falls back to the default.
-  const paymentMethod = PAYMENT_OPTIONS.some((option) => option.value === selection.paymentMethod)
-    ? (selection.paymentMethod as PaymentMethod)
-    : DEFAULT_PAYMENT_METHOD
   const flow = planState.status === 'ready' ? planState.flow : null
   const quote = checkout.status === 'ready' ? checkout.quote : null
   const totals = flow && quote ? applyQuote(buildCartTotals(flow.plan, selection.simOption, flow.fees), quote) : null
@@ -72,10 +60,8 @@ export default function CheckoutPage() {
   // The design shows the physical SIM as one line: the card plus its delivery.
   const simLinePriceCents = totals ? totals.sim.priceCents + totals.deliveryCents : 0
 
-  const choosePaymentMethod = (method: PaymentMethod) => save({ ...selection, paymentMethod: method })
-
-  const handleContinue = async () => {
-    save({ ...selection, paymentMethod })
+  // The customer picks card, EFT, SnapScan etc. in Paystack's checkout, so there is no method to choose here.
+  const handlePay = async () => {
     if (!user) {
       navigate(CHECKOUT_NEXT_STEP_PATH)
       return
@@ -217,36 +203,6 @@ export default function CheckoutPage() {
               </section>
             )}
 
-            <section className="mt-12">
-              <h2 id={`${groupId}-pay`} className="font-manrope text-lg font-semibold text-white">
-                Pay with
-              </h2>
-              <div role="radiogroup" aria-labelledby={`${groupId}-pay`} className="mt-3 grid grid-cols-1 gap-3.5 sm:grid-cols-3">
-                {PAYMENT_OPTIONS.map((option) => {
-                  const selected = paymentMethod === option.value
-                  return (
-                    <label
-                      key={option.value}
-                      className={clsx(
-                        'flex h-[52px] cursor-pointer items-center rounded-lg bg-[#302F35] px-4 font-manrope text-lg font-semibold text-white transition-colors focus-within:ring-2 focus-within:ring-[#ABFF63]',
-                        selected ? 'ring-2 ring-white' : 'ring-1 ring-transparent hover:ring-white/20',
-                      )}
-                    >
-                      <input
-                        type="radio"
-                        name={`${groupId}-method`}
-                        value={option.value}
-                        checked={selected}
-                        onChange={() => choosePaymentMethod(option.value)}
-                        className="sr-only"
-                      />
-                      {option.label}
-                    </label>
-                  )
-                })}
-              </div>
-            </section>
-
             {orderError && (
               <p role="alert" className="font-manrope mt-6 text-center text-sm text-white">
                 {orderError}
@@ -262,13 +218,18 @@ export default function CheckoutPage() {
               </Link>
               <button
                 type="button"
-                onClick={() => void handleContinue()}
+                onClick={() => void handlePay()}
                 disabled={placingOrder}
                 className="inline-flex h-10 items-center justify-center rounded-lg bg-[#ABFF63] px-5 font-manrope text-sm font-bold text-black transition-colors hover:bg-[#99FF4D] focus:outline-none focus-visible:ring-2 focus-visible:ring-white disabled:cursor-not-allowed disabled:opacity-50"
               >
-                {placingOrder ? 'Placing order…' : 'Continue'}
+                {placingOrder ? 'Placing order…' : 'Pay'}
               </button>
             </div>
+            <p className="font-manrope mt-3 text-center text-xs text-neutral-400">
+              {user
+                ? 'Choose card, EFT, SnapScan or another option in Paystack’s secure checkout.'
+                : 'Create your account, then choose card, EFT, SnapScan or another option in Paystack’s secure checkout.'}
+            </p>
           </>
         )}
       </main>

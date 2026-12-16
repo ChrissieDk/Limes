@@ -130,7 +130,7 @@ test('guest goes from plan choice to registration with the order saved on the se
   await expect(page).toHaveURL(/\/checkout$/)
   await expect(page.getByTestId('order-total')).toHaveText('R193')
   await expect(page.getByText('12 Protea Street, Pearly Beach, 7220, South Africa')).toBeVisible()
-  await page.getByRole('button', { name: 'Continue' }).click()
+  await page.getByRole('button', { name: 'Pay', exact: true }).click()
 
   // Registration is the auth step. Payment starts after the account is created and the order claimed.
   await expect(page).toHaveURL(/\/register$/)

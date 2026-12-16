@@ -228,7 +228,7 @@ export default function TopUpModal({ open, onClose, phoneNumber, phoneNumbers }:
           setSelectedPaymentMethodId(null)
         }
       } catch {
-        // Silently fail — user can always pay with new card
+        // Silently fail — user can always pay in Paystack checkout
         setSavedCards([])
         setSelectedPaymentMethodId(null)
       }
@@ -814,7 +814,7 @@ export default function TopUpModal({ open, onClose, phoneNumber, phoneNumbers }:
               />
             )}
 
-            {/* Save card checkbox — only when paying with new card */}
+            {/* Save card checkbox — only when paying in Paystack checkout (applies if they pay by card) */}
             {((kind === 'bundles' && selectedProduct) || (kind !== 'bundles' && selectedPhoneNumber)) && selectedPaymentMethodId === null && (
               <label className="flex items-center gap-3 rounded-xl border-2 border-white/10 px-4 py-3 cursor-pointer hover:bg-[#2e2d33]/5 transition-colors">
                 <input
@@ -824,7 +824,7 @@ export default function TopUpModal({ open, onClose, phoneNumber, phoneNumbers }:
                   disabled={isPaymentProcessing || paymentSuccess}
                   className="w-4 h-4 rounded border-white/20 text-[#ABFF63] focus:ring-[#ABFF63] focus:ring-offset-0 accent-[#ABFF63]"
                 />
-                <span className="text-sm text-neutral-300 font-semibold">Save this card for faster checkout next time</span>
+                <span className="text-sm text-neutral-300 font-semibold">If you pay by card, save it for faster checkout next time</span>
               </label>
             )}
 

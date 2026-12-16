@@ -23,26 +23,28 @@ export function useSocialAuth() {
     try {
       const { user } = await firebaseAuthService.signInWithSocial(provider)
 
-      if (!(await userService.hasAccount())) {
-        const email = user.email ?? user.providerData.find((p) => p.email)?.email
-        if (!email) {
-          await signOut(auth)
-          setError('We could not get an email address from that account. Please register with your email instead.')
-          return
-        }
-        const [firstName = '', ...rest] = (user.displayName ?? '').trim().split(/\s+/)
-        await userService.registerUser({
-          emailAddress: email,
-          firstName: firstName || email.split('@')[0],
-          lastName: rest.join(' ') || 'User',
-        })
+      const email = user.email ?? user.providerData.find((p) => p.email)?.email
+      if (!email) {
+        await signOut(auth)
+        setError('We could not get an email address from that account. Please register with your email instead.')
+        return
       }
+      // Register on every social sign-in: the API returns the existing user for a known email, and every other
+      // endpoint (including has-account) refuses an email it has not registered.
+      const [firstName = '', ...rest] = (user.displayName ?? '').trim().split(/\s+/)
+      await userService.registerUser({
+        emailAddress: email,
+        firstName: firstName || email.split('@')[0],
+        lastName: rest.join(' ') || 'User',
+      })
 
       const destination = await postAuthDestination()
       navigate(destination.path, { state: destination.state })
     } catch (err: unknown) {
       const code = getFirebaseAuthErrorCode(err)
       if (code && SILENT_CODES.has(code)) return
+      // Don't leave a Firebase session the API would not accept.
+      if (auth.currentUser) await signOut(auth).catch(() => undefined)
       setError(code ? getFirebaseAuthErrorMessage(err, 'signUp') : getAxiosErrorMessage(err, 'Failed to sign up'))
     } finally {
       setPendingProvider(null)

@@ -5,7 +5,7 @@ import { getAxiosErrorMessage } from '../../../utils/errorMessage'
 import type { SavedCard } from '../../../types/payment'
 
 interface SavedCardSelectorProps {
-  selectedCardId: string | null // null = "Pay with new card"
+  selectedCardId: string | null // null = pay in Paystack checkout (any method)
   onSelect: (cardId: string | null) => void
   disabled?: boolean
 }
@@ -131,7 +131,7 @@ export default function SavedCardSelector({
           </button>
         ))}
 
-        {/* Pay with new card option */}
+        {/* Paystack checkout: new card, EFT, SnapScan and the other enabled methods */}
         <button
           onClick={() => onSelect(null)}
           disabled={disabled}
@@ -153,7 +153,10 @@ export default function SavedCardSelector({
             <Plus className="w-5 h-5 text-neutral-300" />
           </div>
 
-          <span className="font-manrope font-bold text-white text-sm">Pay with new card</span>
+          <div className="min-w-0">
+            <div className="font-manrope font-bold text-white text-sm">Pay another way</div>
+            <div className="text-xs text-neutral-400 mt-0.5 font-manrope">New card, EFT, SnapScan and more</div>
+          </div>
         </button>
       </div>
     </div>

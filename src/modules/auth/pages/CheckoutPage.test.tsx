@@ -3,7 +3,7 @@ import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { createMemoryRouter, RouterProvider } from 'react-router'
 import CheckoutPage from './CheckoutPage'
-import { clearPackageSelection, getPackageSelection, savePackageSelection } from '../flow/packageSelectionStore'
+import { clearPackageSelection, savePackageSelection } from '../flow/packageSelectionStore'
 import { clearDetailsDraft, saveDetailsDraft } from '../flow/detailsDraftStore'
 import { clearCustomPlan, saveCustomPlan } from '../flow/customPlanStore'
 import { fetchSignupSessionState, saveSignupDraft, type SignupDraftQuote } from '../flow/signupApi'
@@ -162,27 +162,18 @@ describe('CheckoutPage', () => {
     draft.mockRejectedValueOnce(new Error('network'))
     renderPage()
     expect(await screen.findByRole('alert')).toHaveTextContent("We couldn't save your order")
-    expect(screen.queryByRole('button', { name: 'Continue' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Pay' })).not.toBeInTheDocument()
 
     await user.click(screen.getByRole('button', { name: 'Try again' }))
     expect(await screen.findByTestId('order-total')).toHaveTextContent('R193')
   })
 
-  it('defaults to SnapScan, does not offer Apple Pay, and saves the chosen method', async () => {
-    const user = userEvent.setup()
+  it('offers one Pay button and leaves the payment method to Paystack', async () => {
     savePackageSelection({ planId: 'limes130', simOption: 'esim', inCart: true })
     renderPage()
-    expect(await screen.findByRole('radio', { name: 'SnapScan' })).toBeChecked()
-    expect(screen.queryByRole('radio', { name: 'Apple Pay' })).not.toBeInTheDocument()
-    await user.click(screen.getByRole('radio', { name: 'EFT' }))
-    expect(screen.getByRole('radio', { name: 'EFT' })).toBeChecked()
-    expect(getPackageSelection()?.paymentMethod).toBe('eft')
-  })
-
-  it('treats a saved Apple Pay choice as the SnapScan default', async () => {
-    savePackageSelection({ planId: 'limes130', simOption: 'esim', inCart: true, paymentMethod: 'apple-pay' })
-    renderPage()
-    expect(await screen.findByRole('radio', { name: 'SnapScan' })).toBeChecked()
+    expect(await screen.findByRole('button', { name: 'Pay' })).toBeInTheDocument()
+    expect(screen.queryByRole('radio')).not.toBeInTheDocument()
+    expect(screen.getByText(/card, EFT, SnapScan or another option in Paystack/)).toBeInTheDocument()
   })
 
   it('Edit goes to details for the shipping address', async () => {
@@ -201,13 +192,12 @@ describe('CheckoutPage', () => {
     expect(await screen.findByRole('link', { name: 'Back' })).toHaveAttribute('href', '/upload-documents')
   })
 
-  it('a guest continues to registration with the chosen payment method saved', async () => {
+  it('a guest goes on to registration before paying', async () => {
     const user = userEvent.setup()
     savePackageSelection({ planId: 'limes130', simOption: 'esim', inCart: true })
     renderPage()
-    await user.click(await screen.findByRole('button', { name: 'Continue' }))
+    await user.click(await screen.findByRole('button', { name: 'Pay' }))
     expect(await screen.findByText('Register page')).toBeInTheDocument()
-    expect(getPackageSelection()?.paymentMethod).toBe('snapscan')
     expect(claim).not.toHaveBeenCalled()
   })
 
@@ -227,7 +217,7 @@ describe('CheckoutPage', () => {
       priceChanged: false,
     })
     renderPage()
-    await user.click(await screen.findByRole('button', { name: 'Continue' }))
+    await user.click(await screen.findByRole('button', { name: 'Pay' }))
     expect(await screen.findByText('Pay page')).toBeInTheDocument()
     expect(claim).toHaveBeenCalledTimes(1)
   })
@@ -238,7 +228,7 @@ describe('CheckoutPage', () => {
     savePackageSelection({ planId: 'limes130', simOption: 'esim', inCart: true })
     claim.mockRejectedValue(new SignupClaimError('UNKNOWN', 'We could not place your order.'))
     renderPage()
-    await user.click(await screen.findByRole('button', { name: 'Continue' }))
+    await user.click(await screen.findByRole('button', { name: 'Pay' }))
     expect(await screen.findByRole('alert')).toHaveTextContent('We could not place your order.')
     expect(screen.queryByText('Pay page')).not.toBeInTheDocument()
   })
@@ -249,7 +239,7 @@ describe('CheckoutPage', () => {
     savePackageSelection({ planId: 'limes130', simOption: 'esim', inCart: true })
     claim.mockRejectedValue(new SignupClaimError('PLAN_UNAVAILABLE', 'That plan is not available.'))
     renderPage()
-    await user.click(await screen.findByRole('button', { name: 'Continue' }))
+    await user.click(await screen.findByRole('button', { name: 'Pay' }))
     expect(await screen.findByText('All subscriptions')).toBeInTheDocument()
   })
 
@@ -267,7 +257,7 @@ describe('CheckoutPage', () => {
     renderPage()
     expect(await screen.findByText('Your own plan')).toBeInTheDocument()
     expect(screen.getByTestId('order-total')).toHaveTextContent('R179')
-    expect(screen.getByRole('button', { name: 'Continue' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Pay' })).toBeInTheDocument()
     expect(screen.queryByText(/can't be checked out yet/)).not.toBeInTheDocument()
     expect(draft).toHaveBeenCalledWith({ planId: 'custom', simOption: 'esim', iccid: undefined }, null)
   })
