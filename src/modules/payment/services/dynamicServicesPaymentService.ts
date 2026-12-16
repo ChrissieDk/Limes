@@ -23,47 +23,6 @@ export interface InitializeDynamicServicesPaymentResponse {
   error?: string
 }
 
-export interface VerifyDynamicServicesPaymentRequest {
-  reference: string
-  saveCard?: boolean
-}
-
-export interface VerifyDynamicServicesPaymentResponse {
-  success: boolean
-  data?: {
-    reference: string
-    amount: number
-    status: string
-  }
-  error?: string
-}
-
-export interface ProvisionDynamicServicesRequest {
-  msisdn: string
-  services: DynamicService[]
-}
-
-export interface ProvisionDynamicServicesResponse {
-  success: boolean
-  data?: unknown
-  error?: string
-}
-
-export interface SubscribeDynamicServicesRequest {
-  msisdn: string
-  paymentMethodId: string
-  services: DynamicService[]
-}
-
-export interface SubscribeDynamicServicesResponse {
-  success: boolean
-  subscription?: {
-    id: string
-    status: string
-  }
-  error?: string
-}
-
 export const dynamicServicesPaymentService = {
   async initializePayment(
     payload: InitializeDynamicServicesPaymentRequest
@@ -79,61 +38,6 @@ export const dynamicServicesPaymentService = {
       return {
         success: false,
         error: getAxiosErrorMessage(error, 'Failed to initialize payment')
-      }
-    }
-  },
-
-  async verifyPayment(
-    payload: VerifyDynamicServicesPaymentRequest
-  ): Promise<VerifyDynamicServicesPaymentResponse> {
-    try {
-      const response = await apiClient.post<VerifyDynamicServicesPaymentResponse>(
-        '/payment/paystack/verify',
-        payload
-      )
-      return response.data
-    } catch (error: unknown) {
-      console.error('[DynamicServicesPayment] Verify error:', error)
-      return {
-        success: false,
-        error: getAxiosErrorMessage(error, 'Failed to verify payment')
-      }
-    }
-  },
-
-  async provisionServices(
-    payload: ProvisionDynamicServicesRequest
-  ): Promise<ProvisionDynamicServicesResponse> {
-    try {
-      const { msisdn, services } = payload
-      const response = await apiClient.post<ProvisionDynamicServicesResponse>(
-        `/Subscriber/${msisdn}/service/dynamic`,
-        { msisdn, services }
-      )
-      return response.data
-    } catch (error: unknown) {
-      console.error('[DynamicServicesPayment] Provision error:', error)
-      return {
-        success: false,
-        error: getAxiosErrorMessage(error, 'Failed to provision services')
-      }
-    }
-  },
-
-  async subscribe(
-    payload: SubscribeDynamicServicesRequest
-  ): Promise<SubscribeDynamicServicesResponse> {
-    try {
-      const response = await apiClient.post<SubscribeDynamicServicesResponse>(
-        '/payment/dynamic-services/subscribe',
-        payload
-      )
-      return response.data
-    } catch (error: unknown) {
-      console.error('[DynamicServicesPayment] Subscribe error:', error)
-      return {
-        success: false,
-        error: getAxiosErrorMessage(error, 'Failed to create subscription')
       }
     }
   },

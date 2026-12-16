@@ -2,10 +2,8 @@ import { describe, expect, it } from 'vitest'
 import {
   parseStreetAddress,
   preLoginDetailsSchema,
-  toCustomerFormValues,
   type PreLoginDetailsValues,
 } from './preLoginDetailsSchema'
-import { createCustomerFormSchema } from './createCustomerSchemas'
 
 const valid: PreLoginDetailsValues = {
   title: 'Mr',
@@ -52,19 +50,5 @@ describe('preLoginDetailsSchema', () => {
 
   it('rejects a street without a number', () => {
     expect(preLoginDetailsSchema.safeParse({ ...valid, streetAddress: 'Church Street' }).success).toBe(false)
-  })
-})
-
-describe('toCustomerFormValues', () => {
-  it('produces values the existing full CRM form schema accepts', () => {
-    const full = toCustomerFormValues(valid, '0821234567')
-    expect(createCustomerFormSchema.safeParse(full).success).toBe(true)
-    expect(full).toMatchObject({
-      streetNo: '12',
-      streetName: 'Church Street',
-      custStreetNo: '12',
-      custFirstname: 'John',
-      billLanguage: 'en-gb',
-    })
   })
 })

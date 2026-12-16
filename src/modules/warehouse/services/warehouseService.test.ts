@@ -60,29 +60,6 @@ describe('warehouseService', () => {
     })
   })
 
-  describe('getOrderTrackingEvents', () => {
-    it('returns mock tracking when mock is enabled', async () => {
-      vi.mocked(localStorage.getItem).mockReturnValue('true')
-
-      const result = await warehouseService.getOrderTrackingEvents('order-1')
-
-      expect(mockGet).not.toHaveBeenCalled()
-      expect(result.events).toBeInstanceOf(Array)
-      expect(result.events.length).toBeGreaterThan(0)
-    })
-
-    it('fetches real tracking when mock is disabled', async () => {
-      vi.mocked(localStorage.getItem).mockReturnValue(null)
-      const response = { orderId: 'order-1', events: [{ status: 'ORDER_CREATED', timestamp: '2024-01-01' }] }
-      mockGet.mockResolvedValue({ data: response })
-
-      const result = await warehouseService.getOrderTrackingEvents('order-1')
-
-      expect(mockGet).toHaveBeenCalledWith('/warehouse/tracking/order-1/events')
-      expect(result).toEqual(response)
-    })
-  })
-
   describe('getTrackingEventsByMsisdn', () => {
     it('returns delivered mock for odd-ending MSISDN when mock enabled', async () => {
       vi.mocked(localStorage.getItem).mockReturnValue('true')

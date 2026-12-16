@@ -7,11 +7,6 @@ export const userService = {
     return response.data
   },
 
-  async updateUser(userData: Partial<User>): Promise<User> {
-    const response = await apiClient.put('/user', userData)
-    return response.data
-  },
-
   async updateSimDescription(payload: { msisdn: string; simDescription: string }): Promise<void> {
     await apiClient.patch('/user/sim-description', payload)
   },

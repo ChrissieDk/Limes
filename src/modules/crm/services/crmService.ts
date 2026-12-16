@@ -1,7 +1,5 @@
 import { apiClient } from '../../../config/api'
-import type { 
-  SearchAccountsQuery, 
-  SearchAccountsResponse,
+import type {
   CreateAccountCustomerRequest,
   CreateAccountCustomerResponse,
   GetAccountCustomerResponse,
@@ -9,11 +7,6 @@ import type {
 } from '../../../types'
 
 export const crmService = {
-  async searchAccounts(params: SearchAccountsQuery): Promise<SearchAccountsResponse> {
-    const response = await apiClient.get('/crm/search/accounts', { params })
-    return response.data
-  },
-
   async createAccountCustomer(payload: CreateAccountCustomerRequest): Promise<CreateAccountCustomerResponse> {
     const response = await apiClient.post('/crm/store/account/customer', payload)
     return response.data
@@ -28,5 +21,3 @@ export const crmService = {
     await apiClient.patch('/crm/update/customer', payload)
   },
 }
-
-

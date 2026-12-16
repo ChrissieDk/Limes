@@ -94,10 +94,4 @@ export const inventoryService = {
       return { ok: false, status: 'UNKNOWN_ERROR', message: SIM_CHECK_MESSAGES.UNKNOWN_ERROR }
     }
   },
-
-  /** @deprecated Use checkSim() for proper error handling. */
-  async simIsReserved(iccid: string): Promise<boolean> {
-    const result = await this.checkSim(iccid)
-    return result.ok === false && result.status === 'RESERVED'
-  },
 }

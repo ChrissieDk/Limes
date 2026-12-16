@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, afterEach } from 'vitest'
-import { toCents, toRands, getDefaultExpiryDate, isServiceAvailable, calculateTieredCost, convertRandsToServiceValue } from './dynamicPricing'
+import { toCents, getDefaultExpiryDate, isServiceAvailable, calculateTieredCost, convertRandsToServiceValue } from './dynamicPricing'
 import { dataBrackets, smsBrackets, voiceBrackets } from '../config/ratingTable'
 
 describe('toCents', () => {
@@ -7,14 +7,6 @@ describe('toCents', () => {
     expect(toCents(150)).toBe(15000)
     expect(toCents(0)).toBe(0)
     expect(toCents(199.99)).toBe(19999)
-  })
-})
-
-describe('toRands', () => {
-  it('converts cents to Rands', () => {
-    expect(toRands(15000)).toBe(150)
-    expect(toRands(0)).toBe(0)
-    expect(toRands(19999)).toBe(199.99)
   })
 })
 

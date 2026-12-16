@@ -256,14 +256,16 @@ describe('SimConfigurationPage for signed-in customers', () => {
     expect(await screen.findByText('Dashboard with Limes130 has-sim 0 8927078220008762165')).toBeInTheDocument()
   })
 
-  it('shows the usual choices to a signed-in customer without RICA', async () => {
+  it('sends a signed-in customer without RICA to the cart, without offering to create an account or log in', async () => {
     const user = userEvent.setup()
     getCurrentUser.mockResolvedValue({ ...account, ricaComplete: false, msisdns: [] })
     renderAt('/subscriptions/limes130/configure')
     await user.click(await screen.findByRole('radio', { name: /I want a physical Limes SIM/i }))
     await user.click(screen.getByRole('button', { name: 'Continue' }))
 
-    expect(await screen.findByRole('dialog', { name: 'Add to cart?' })).toBeInTheDocument()
+    expect(await screen.findByText('Cart page')).toBeInTheDocument()
+    expect(screen.queryByRole('dialog', { name: 'Add to cart?' })).not.toBeInTheDocument()
+    expect(getPackageSelection()).toEqual({ planId: 'limes130', simOption: 'physical', inCart: true })
   })
 
   it('shows the usual choices when the account cannot be read', async () => {

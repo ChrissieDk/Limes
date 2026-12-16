@@ -12,14 +12,11 @@ import LineSwitcher from '../components/dashboard/v2/LineSwitcher';
 import BalancesPanel from '../components/dashboard/v2/BalancesPanel';
 import LineSetupCard from '../components/dashboard/v2/LineSetupCard';
 import { PortNumberModal } from '../components/dashboard/PortNumberModal.tsx';
-// Migrated product switch paused — Choose Plan is the real plan-assignment path.
-// import { SwitchToContractModal } from '../components/dashboard/SwitchToContractModal.tsx';
 import { normalizeMsisdn } from '../../../utils/phoneFormat';
 import { getAxiosErrorMessage } from '../../../utils/errorMessage';
 import { useDashboardData } from './useDashboardData';
 import DeliveryStatusCard from '../../warehouse/components/DeliveryStatusCard';
 import { DashboardSkeleton } from '../components/RouteSkeletons';
-// import { PRODUCT_IDS } from './usePackageSelection';
 
 function Dashboard() {
   const location = useLocation();
@@ -29,7 +26,6 @@ function Dashboard() {
   const [shippingModalOpen, setShippingModalOpen] = useState(false);
   const [choosePackageModalOpen, setChoosePackageModalOpen] = useState(false);
   const [portNumberModalOpen, setPortNumberModalOpen] = useState(false);
-  // const [switchToContractModalOpen, setSwitchToContractModalOpen] = useState(false);
   const [activatingSim, setActivatingSim] = useState<string | null>(null);
   const [portingInProgressMsisdns, setPortingInProgressMsisdns] = useState<Record<string, true>>(() => {
     try {
@@ -97,15 +93,6 @@ function Dashboard() {
       window.history.replaceState({}, document.title);
     }
   }, [selectedPackageFromState, ricaComplete, ricaStatusChecked]);
-
-  // const handleSwitchToContract = async (msisdn: string, _productId: string) => {
-  //   try {
-  //     await subscriptionService.migrateToContract(msisdn, PRODUCT_IDS.CONTRACT_SA)
-  //     refresh()
-  //   } catch (err) {
-  //     throw new Error(getAxiosErrorMessage(err, 'Failed to switch to subscription'))
-  //   }
-  // }
 
   const handlePortConfirm = async (limesMsisdn: string, numberToPortFrom: string) => {
     const normalizedLimes = normalizeMsisdn(limesMsisdn)
@@ -190,13 +177,6 @@ function Dashboard() {
         currentMsisdn={simCards[currentSimIndex]?.phoneNumber ?? ''}
         onConfirm={handlePortConfirm}
       />
-      {/* <SwitchToContractModal
-        open={switchToContractModalOpen}
-        onClose={() => setSwitchToContractModalOpen(false)}
-        msisdn={simCards[currentSimIndex]?.phoneNumber ?? ''}
-        productId={PRODUCT_IDS.CONTRACT_SA}
-        onConfirm={handleSwitchToContract}
-      /> */}
       <ChoosePackageModal
         open={choosePackageModalOpen}
         onClose={handleChoosePackageModalClose}

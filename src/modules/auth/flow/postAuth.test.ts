@@ -14,6 +14,7 @@ import { userService } from '../services/userService'
 import { getPostAuthRedirectPath } from '../utils/getPostAuthRedirect'
 import { fetchSignupSessionState } from './signupApi'
 import { claimSignupOrder } from './signupClaim'
+import { getPlanForFlow } from './planLookup'
 
 vi.mock('../services/userService', () => ({ userService: { getCurrentUser: vi.fn() } }))
 vi.mock('../utils/getPostAuthRedirect', () => ({ getPostAuthRedirectPath: vi.fn(async () => '/dashboard') }))
@@ -21,6 +22,7 @@ vi.mock('./signupApi', async (importOriginal) => ({
   ...(await importOriginal<typeof import('./signupApi')>()),
   fetchSignupSessionState: vi.fn(),
 }))
+vi.mock('./planLookup', () => ({ getPlanForFlow: vi.fn() }))
 vi.mock('./signupClaim', async (importOriginal) => ({
   ...(await importOriginal<typeof import('./signupClaim')>()),
   claimSignupOrder: vi.fn(),
@@ -29,6 +31,11 @@ vi.mock('./signupClaim', async (importOriginal) => ({
 const getUser = vi.mocked(userService.getCurrentUser)
 const sessionState = vi.mocked(fetchSignupSessionState)
 const claim = vi.mocked(claimSignupOrder)
+const planLookup = vi.mocked(getPlanForFlow)
+const plan130 = {
+  plan: { id: 'limes130', name: 'Limes130', priceCents: 13000, productId: '1001', features: [{ label: '10GB' }] },
+  fees: { simPriceCents: 0, deliveryFeeCents: 6500 },
+}
 const complete = { detailsSaved: true, documents: { id: true, poa: true } }
 
 const noSim = { id: '1', externalId: 'x', emailAddress: 'a@b.co', displayName: 'A', msisdns: [] }
@@ -54,6 +61,42 @@ describe('continuePurchaseAfterAuth', () => {
     getUser.mockResolvedValue(withSim)
     expect(await continuePurchaseAfterAuth()).toBeNull()
     expect(claim).not.toHaveBeenCalled()
+  })
+
+  it('sends an existing customer (RICA done, has a line) to buy the plan from the dashboard', async () => {
+    savePackageSelection({ planId: 'limes130', simOption: 'physical', inCart: true })
+    getUser.mockResolvedValue({ ...withSim, ricaComplete: true })
+    planLookup.mockResolvedValue(plan130 as never)
+
+    const route = await continuePurchaseAfterAuth()
+
+    expect(route?.path).toBe('/dashboard')
+    expect(route?.state?.selectedPackage).toMatchObject({
+      name: 'Limes130',
+      signupPlanId: 'limes130',
+      simStatus: 'needs-sim',
+      deliveryCents: 6500,
+      isSignupPlan: true,
+    })
+    expect(claim).not.toHaveBeenCalled()
+    expect(sessionState).not.toHaveBeenCalled()
+  })
+
+  it('carries the ICCID of a SIM in hand to the dashboard purchase', async () => {
+    savePackageSelection({ planId: 'limes130', simOption: 'has-sim', iccid: '8927078220008762165' })
+    getUser.mockResolvedValue({ ...withSim, ricaComplete: true })
+    planLookup.mockResolvedValue(plan130 as never)
+
+    const route = await continuePurchaseAfterAuth()
+
+    expect(route?.state?.selectedPackage).toMatchObject({ simStatus: 'has-sim', iccid: '8927078220008762165' })
+  })
+
+  it('falls back to the usual redirect when the picked plan cannot be loaded', async () => {
+    savePackageSelection({ planId: 'limes130', simOption: 'physical' })
+    getUser.mockResolvedValue({ ...withSim, ricaComplete: true })
+    planLookup.mockRejectedValue(new Error('offline'))
+    expect(await continuePurchaseAfterAuth()).toBeNull()
   })
 
   it('leaves the usual redirect in place when the account cannot be read', async () => {

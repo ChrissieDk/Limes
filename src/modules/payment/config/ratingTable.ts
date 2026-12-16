@@ -9,7 +9,6 @@
 
 export type ServiceType = 'AIRTIME' | 'VOICE' | 'DATA' | 'SMS' | 'WHATSAPP' | 'MMS'
 export type PackageType = 'contract' | 'prepaid'
-export type RatingType = 'local' | 'international'
 
 /**
  * Tiered pricing bracket

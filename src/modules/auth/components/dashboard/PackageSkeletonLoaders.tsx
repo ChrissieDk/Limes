@@ -57,20 +57,3 @@ export function PackageCardSkeleton({ variant = 0 }: { variant?: number }) {
     </div>
   );
 }
-
-export function CompactPackageCardSkeleton() {
-  return (
-    <div className="rounded-xl p-5 bg-neutral-800 border border-neutral-700 animate-pulse">
-      <div className="flex items-start justify-between mb-2">
-        <div className="h-6 w-32 bg-neutral-700 rounded" />
-        <div className="h-6 w-16 bg-neutral-700 rounded-full" />
-      </div>
-      <div className="h-4 w-full bg-neutral-700/50 rounded mb-2" />
-      <div className="h-4 w-3/4 bg-neutral-700/50 rounded mb-4" />
-      <div className="flex items-center justify-between">
-        <div className="h-6 w-20 bg-neutral-700 rounded" />
-        <div className="h-8 w-20 bg-neutral-700 rounded-lg" />
-      </div>
-    </div>
-  );
-}

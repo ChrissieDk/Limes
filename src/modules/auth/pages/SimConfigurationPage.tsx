@@ -105,7 +105,8 @@ export default function SimConfigurationPage() {
 
   /**
    * Signed-in customers with RICA and a line go straight to the dashboard payment modal with this plan.
-   * Everyone else (and anyone whose account can't be read right now) gets the usual choices.
+   * Other signed-in customers already have an account, so they skip the account choices and go to the cart.
+   * Guests (and anyone whose account can't be read right now) get the account choices.
    */
   const proceed = async () => {
     if (!flow || (simOption !== 'physical' && simOption !== 'has-sim')) return
@@ -115,6 +116,8 @@ export default function SimConfigurationPage() {
           navigate('/dashboard', { state: { selectedPackage: selectedPackageFromPlan(flow, simOption, normalizeIccid(iccid)) } })
           return
         }
+        addToCartLater()
+        return
       } catch {
         // Fall through to the usual choices.
       }

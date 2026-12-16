@@ -46,25 +46,6 @@ export const warehouseService = {
   },
 
   /**
-   * Get tracking events for a specific order.
-   */
-  async getOrderTrackingEvents(orderId: string): Promise<TrackingResponseDTO> {
-    if (isMockEnabled()) {
-      return createMockTrackingEvents('27644038838')
-    }
-    try {
-      const response = await apiClient.get(`/warehouse/tracking/${orderId}/events`)
-      return response.data
-    } catch (err) {
-      if (import.meta.env.DEV && shouldFallbackToMock(err)) {
-        console.warn('[Warehouse] API failed, falling back to mock tracking')
-        return createMockTrackingEvents('27644038838')
-      }
-      throw err
-    }
-  },
-
-  /**
    * Get tracking events by MSISDN.
    * Looks up the subscription by MSISDN and returns tracking for the associated order.
    */

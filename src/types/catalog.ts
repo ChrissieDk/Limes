@@ -9,7 +9,6 @@ export interface CatalogCategoryNode {
 
 export type CatalogCategoryTree = CatalogCategoryNode[]
 
-export type CatalogCategoryId = CatalogCategoryNode['id']
 
 export interface CatalogProduct {
   id: string

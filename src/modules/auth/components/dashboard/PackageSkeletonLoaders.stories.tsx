@@ -3,7 +3,6 @@ import { designerMeta, designerStory } from '../../../../storybook/designerDocs'
 import {
   BundleCategorySkeleton,
   PackageCardSkeleton,
-  CompactPackageCardSkeleton,
 } from './PackageSkeletonLoaders';
 
 const meta = {
@@ -46,13 +45,4 @@ export const PackageCardVariant: Story = {
     </div>
   ),
   parameters: designerStory('Second pulse pattern so a row of skeletons does not look like one image repeated.'),
-};
-
-export const CompactPackageCard: Story = {
-  render: () => (
-    <div className="max-w-sm">
-      <CompactPackageCardSkeleton />
-    </div>
-  ),
-  parameters: designerStory('Shorter card used in dense lists or comparison rows.'),
 };

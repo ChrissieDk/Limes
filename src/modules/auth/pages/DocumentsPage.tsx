@@ -8,7 +8,6 @@ import { getUploadedDocuments, removeUploadedDocument, setUploadedDocument } fro
 import { uploadRicaDocumentPublic, type RicaDocumentKind } from '../../rica/stubs/publicRicaUpload'
 import { fetchUploadedDocuments } from '../flow/signupApi'
 
-export const DOCUMENTS_PATH = '/upload-documents'
 export const DOCUMENTS_BACK_PATH = '/your-details'
 export const DOCUMENTS_NEXT_STEP_PATH = '/checkout'
 

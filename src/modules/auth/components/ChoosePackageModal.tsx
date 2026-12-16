@@ -83,13 +83,7 @@ export default function ChoosePackageModal({ open, onClose, selectedPackage }: C
   const [poaUploading, setPoaUploading] = useState(false)
   const [, setPoaSignedUrl] = useState<string | null>(null)
 
-  // ESC key disabled - user must explicitly click X to close during RICA flow
-  // useEffect(() => {
-  //   if (!open) return
-  //   const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose() }
-  //   document.addEventListener('keydown', onKey)
-  //   return () => document.removeEventListener('keydown', onKey)
-  // }, [open, onClose])
+  // Escape deliberately doesn't close this modal: the customer closes it with X during the RICA flow.
 
   // Reset modal state and check account when modal opens
   useEffect(() => {

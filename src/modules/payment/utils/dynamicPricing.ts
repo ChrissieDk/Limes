@@ -187,32 +187,6 @@ export function getDefaultExpiryDate(now: Date = new Date()): string {
 }
 
 /**
- * Validate service value against MVNX limits
- * @param serviceType - Type of service
- * @param value - Service value in units
- * @returns true if valid, throws error if invalid
- */
-export function validateServiceValue(serviceType: RatingServiceType, value: number): boolean {
-  const limits: Record<RatingServiceType, { min: number; max: number; unit: string }> = {
-    AIRTIME: { min: 0.01, max: 1000, unit: 'rands' },  // R0.01 to R1000
-    VOICE: { min: 0.0001, max: 1200000, unit: 'seconds' },  // Up to 20,000 minutes
-    SMS: { min: 0.0001, max: 2000, unit: 'messages' },
-    DATA: { min: 0.0001, max: 214748364800, unit: 'bytes' },
-    WHATSAPP: { min: 0.0001, max: 214748364800, unit: 'bytes' },
-    MMS: { min: 0.0001, max: 2000, unit: 'messages' },
-  }
-
-  const limit = limits[serviceType]
-  if (value < limit.min || value > limit.max) {
-    throw new Error(
-      `${serviceType} value must be between ${limit.min} and ${limit.max} ${limit.unit}`
-    )
-  }
-
-  return true
-}
-
-/**
  * Check if a service is available for a given package type
  * @param serviceType - Type of service
  * @param packageType - Package type (contract or prepaid)
@@ -262,14 +236,4 @@ export function buildServicesFromAllocation(
  */
 export function toCents(rands: number): number {
   return Math.round(rands * 100)
-}
-
-/**
- * Convert Cents to Rands
- * Used for displaying amounts from API responses
- * @param cents - Amount in cents (e.g., 15000)
- * @returns Amount in rands (e.g., 150.00)
- */
-export function toRands(cents: number): number {
-  return cents / 100
 }

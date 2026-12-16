@@ -50,36 +50,3 @@ export function enrichComboPackage(product: CatalogProduct): EnrichedComboPackag
 export function enrichComboPackages(products: CatalogProduct[]): EnrichedComboPackage[] {
   return products.map(enrichComboPackage)
 }
-
-/**
- * Formats package benefits into a readable list for UI display
- */
-export function formatPackageBenefits(comboDetails: ComboPackageDetails): string[] {
-  return comboDetails.benefits.map(benefit => {
-    const validityText = benefit.validity ? ` (${benefit.validity})` : ''
-    const descText = benefit.description ? ` - ${benefit.description}` : ''
-    return `${benefit.label}: ${benefit.formattedValue}${validityText}${descText}`
-  })
-}
-
-/**
- * Gets a short summary for a package (used in cards)
- */
-export function getPackageSummary(productId: string): string {
-  const comboDetails = COMBO_PACKAGES_MAP[productId]
-  return comboDetails?.shortSummary || 'Mobile Subscription'
-}
-
-/**
- * Gets the actual monthly cost for a package
- */
-export function getActualPrice(productId: string): { rands: number; cents: number } {
-  const comboDetails = COMBO_PACKAGES_MAP[productId]
-  if (!comboDetails) {
-    return { rands: 0, cents: 0 }
-  }
-  return {
-    rands: comboDetails.monthlyCostRands,
-    cents: comboDetails.monthlyCostCents
-  }
-}

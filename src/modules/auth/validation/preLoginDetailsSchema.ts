@@ -3,7 +3,6 @@ import { isValidSouthAfricanId } from './idValidation'
 import {
   createCustomerStep1Schema,
   createCustomerStep2Schema,
-  type CreateCustomerFormValues,
 } from './createCustomerSchemas'
 
 export const TITLE_OPTIONS = ['Mr', 'Ms', 'Mrs', 'Dr'] as const
@@ -64,42 +63,3 @@ export const preLoginDetailsSchema = z
 export type PreLoginDetailsInput = z.input<typeof preLoginDetailsSchema>
 /** Validated values. */
 export type PreLoginDetailsValues = z.output<typeof preLoginDetailsSchema>
-
-/**
- * Expand the short pre-login form into the full RICA/CRM form values the existing
- * `buildAccountPayload` expects. The postal address and customer name copy the billing
- * details, bill language is fixed, and the phone number is supplied later (registration).
- */
-export function toCustomerFormValues(
-  values: PreLoginDetailsValues,
-  phoneNumber: string,
-): CreateCustomerFormValues {
-  const street = parseStreetAddress(values.streetAddress)
-  if (!street) throw new Error('Street address must include a street number')
-  return {
-    title: values.title as CreateCustomerFormValues['title'],
-    firstname: values.firstname,
-    lastname: values.lastname,
-    idType: values.idType as CreateCustomerFormValues['idType'],
-    idNumber: values.idNumber,
-    billEmail: values.billEmail,
-    billLanguage: 'en-gb',
-    streetNo: street.streetNo,
-    streetName: street.streetName,
-    suburb: values.suburb,
-    city: values.city,
-    stateOrProvince: values.stateOrProvince,
-    postCode: values.postCode,
-    country: values.country,
-    phoneNumber,
-    custFirstname: values.firstname,
-    custLastname: values.lastname,
-    custStreetNo: street.streetNo,
-    custStreetName: street.streetName,
-    custSuburb: values.suburb,
-    custCity: values.city,
-    custStateOrProvince: values.stateOrProvince,
-    custPostCode: values.postCode,
-    custCountry: values.country,
-  }
-}

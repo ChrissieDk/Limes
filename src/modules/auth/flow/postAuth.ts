@@ -1,3 +1,5 @@
+import type { User } from '../../../types'
+import type { SelectedPackage } from '../components/ShippingModal'
 import { userService } from '../services/userService'
 import { userHasProvisionedSim } from '../utils/userProvisioning'
 import { getPostAuthRedirectPath } from '../utils/getPostAuthRedirect'
@@ -7,16 +9,22 @@ import { claimSignupOrder, SignupClaimError } from './signupClaim'
 import { getPackageSelection } from './packageSelectionStore'
 import { getSignupOrder } from './signupOrderStore'
 import { isSignupSessionLost, SIGNUP_SESSION_LOST_MESSAGE } from './signupSession'
+import { isEligibleForDirectPurchase, selectedPackageFromPlan } from './directPurchase'
+import { getPlanForFlow } from './planLookup'
+import type { PackageSelection } from './packageSelectionStore'
 
 export const DETAILS_PATH = '/your-details'
 export const DOCUMENTS_PATH = '/upload-documents'
 export const CHECKOUT_ROUTE_PATH = '/checkout'
 export const PAY_PATH = '/pay'
 
-/** Route state a page reads to show why it was sent back, as `location.state.flowError`. */
+/**
+ * Route state: `flowError` is why a page was sent back; `selectedPackage` opens the dashboard payment modal
+ * (see `Dashboard`).
+ */
 export interface PostAuthRoute {
   path: string
-  state?: { flowError: string }
+  state?: { flowError?: string; selectedPackage?: SelectedPackage }
 }
 
 /** Where a failed claim sends the customer, and what they are told. */
@@ -44,19 +52,41 @@ export function routeForClaimError(err: unknown, planId: string): PostAuthRoute 
 }
 
 /**
+ * An existing customer (RICA done, has a line) who picked a plan before signing in buys it from the dashboard
+ * payment modal, as the configure page sends them when already signed in. `null` when that isn't possible.
+ */
+async function directPurchaseRoute(user: User, selection: PackageSelection): Promise<PostAuthRoute | null> {
+  if (!isEligibleForDirectPurchase(user)) return null
+  if (selection.simOption !== 'physical' && selection.simOption !== 'has-sim') return null
+  try {
+    const flow = await getPlanForFlow(selection.planId)
+    if (!flow) return null
+    return {
+      path: '/dashboard',
+      state: { selectedPackage: selectedPackageFromPlan(flow, selection.simOption, selection.iccid) },
+    }
+  } catch {
+    return null
+  }
+}
+
+/**
  * Continues a pre-login purchase after the customer has signed in or registered in this tab.
- * Returns `null` when there is nothing to continue (no selection, or the account already has a SIM).
- * Otherwise sends the customer to the first unfinished step, or claims the order and goes to payment.
+ * An account that already has a line buys the plan from the dashboard (see `directPurchaseRoute`).
+ * Returns `null` when there is nothing to continue. Otherwise sends the customer to the first unfinished
+ * step, or claims the order and goes to payment.
  */
 export async function continuePurchaseAfterAuth(): Promise<PostAuthRoute | null> {
   const selection = getPackageSelection()
   if (!selection) return null
 
+  let user: User
   try {
-    if (userHasProvisionedSim(await userService.getCurrentUser())) return null
+    user = await userService.getCurrentUser()
   } catch {
     return null
   }
+  if (userHasProvisionedSim(user)) return directPurchaseRoute(user, selection)
 
   if (getSignupOrder()) return { path: PAY_PATH }
 

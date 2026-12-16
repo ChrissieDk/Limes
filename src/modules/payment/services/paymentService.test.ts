@@ -197,18 +197,6 @@ describe('paymentService', () => {
     })
   })
 
-  describe('getTransaction', () => {
-    it('fetches single transaction by reference', async () => {
-      const response = { reference: 'ref-1', status: 'success' }
-      mockGet.mockResolvedValue({ data: response })
-
-      const result = await paymentService.getTransaction('ref-1')
-
-      expect(mockGet).toHaveBeenCalledWith('/payment/transactions/ref-1')
-      expect(result).toEqual(response)
-    })
-  })
-
   describe('linkTransactionToOrder', () => {
     it('posts to /payment/paystack/link-transaction', async () => {
       const payload = { transactionReference: 'ref-1', orderId: 'ord-1' }

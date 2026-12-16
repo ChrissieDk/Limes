@@ -25,16 +25,6 @@ export interface ComboPackageDetails {
   shortSummary: string // Quick overview
 }
 
-// Default rates that apply to all packages
-export const DEFAULT_RATES = {
-  voiceCentsPerMin: 149,
-  smsCents: 29,
-  internationalSmsCents: 40,
-  mmsCents: 250,
-  internationalMmsCents: 50,
-  cugCents: 450,
-} as const
-
 /**
  * Complete mapping of all combo packages
  */
@@ -470,18 +460,4 @@ export const COMBO_PACKAGES_MAP: Record<string, ComboPackageDetails> = {
       }
     ]
   }
-}
-
-/**
- * Get enriched package details by product ID
- */
-export function getComboPackageDetails(productId: string): ComboPackageDetails | null {
-  return COMBO_PACKAGES_MAP[productId] || null
-}
-
-/**
- * Check if a product ID is a combo package
- */
-export function isComboPackage(productId: string): boolean {
-  return productId in COMBO_PACKAGES_MAP
 }

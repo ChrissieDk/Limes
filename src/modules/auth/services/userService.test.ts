@@ -4,7 +4,6 @@ import { userService } from './userService'
 vi.mock('../../../config/api', () => ({
   apiClient: {
     get: vi.fn(),
-    put: vi.fn(),
     patch: vi.fn(),
     post: vi.fn(),
   },
@@ -13,7 +12,6 @@ vi.mock('../../../config/api', () => ({
 import { apiClient } from '../../../config/api'
 
 const mockGet = vi.mocked(apiClient.get)
-const mockPut = vi.mocked(apiClient.put)
 const mockPatch = vi.mocked(apiClient.patch)
 const mockPost = vi.mocked(apiClient.post)
 
@@ -31,19 +29,6 @@ describe('userService', () => {
 
       expect(mockGet).toHaveBeenCalledWith('/user')
       expect(result).toEqual(user)
-    })
-  })
-
-  describe('updateUser', () => {
-    it('updates user data', async () => {
-      const userData = { displayName: 'New Name' }
-      const updated = { id: '1', displayName: 'New Name' }
-      mockPut.mockResolvedValue({ data: updated })
-
-      const result = await userService.updateUser(userData)
-
-      expect(mockPut).toHaveBeenCalledWith('/user', userData)
-      expect(result).toEqual(updated)
     })
   })
 

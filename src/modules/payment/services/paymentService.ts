@@ -142,14 +142,6 @@ export const paymentService = {
   },
 
   /**
-   * Get specific transaction details
-   */
-  async getTransaction(reference: string) {
-    const response = await apiClient.get(`/payment/transactions/${reference}`)
-    return response.data
-  },
-
-  /**
    * Link transaction to order
    * Must be called after order creation to link payment to order
    */

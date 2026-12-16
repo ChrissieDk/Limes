@@ -20,18 +20,6 @@ describe('crmService', () => {
     vi.clearAllMocks()
   })
 
-  describe('searchAccounts', () => {
-    it('searches accounts with query params', async () => {
-      const response = { accounts: [], total: 0 }
-      mockGet.mockResolvedValue({ data: response })
-
-      const result = await crmService.searchAccounts({ name: 'Test' })
-
-      expect(mockGet).toHaveBeenCalledWith('/crm/search/accounts', { params: { name: 'Test' } })
-      expect(result).toEqual(response)
-    })
-  })
-
   describe('createAccountCustomer', () => {
     it('creates account customer', async () => {
       const payload = { email: 'test@example.com', password: 'secret' }

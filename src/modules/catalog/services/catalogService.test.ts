@@ -38,18 +38,6 @@ describe('catalogService', () => {
     })
   })
 
-  describe('getCategoryById', () => {
-    it('fetches category by id', async () => {
-      const category = { id: 'cat-1', name: 'Test', products: [] }
-      mockGet.mockResolvedValue({ data: category })
-
-      const result = await catalogService.getCategoryById('cat-1')
-
-      expect(mockGet).toHaveBeenCalledWith('/catalog/category/cat-1')
-      expect(result).toEqual(category)
-    })
-  })
-
   describe('searchCategoryProducts', () => {
     it('searches products in a category with query params', async () => {
       const response = { data: [{ id: 'p1', name: 'Product 1' }], meta: { total: 1 } }
@@ -62,15 +50,4 @@ describe('catalogService', () => {
     })
   })
 
-  describe('getProductById', () => {
-    it('fetches product by id', async () => {
-      const product = { id: 'p1', name: 'Product 1', price: 100 }
-      mockGet.mockResolvedValue({ data: product })
-
-      const result = await catalogService.getProductById('p1')
-
-      expect(mockGet).toHaveBeenCalledWith('/catalog/products/p1')
-      expect(result).toEqual(product)
-    })
-  })
 })

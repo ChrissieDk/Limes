@@ -163,13 +163,7 @@ export default function ShippingModal({
     }
   }, [defaultAddress])
 
-  // ESC key disabled - user must explicitly click X to close during payment flow
-  // useEffect(() => {
-  //   if (!open) return
-  //   const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose() }
-  //   document.addEventListener('keydown', onKey)
-  //   return () => document.removeEventListener('keydown', onKey)
-  // }, [open, onClose])
+  // Escape deliberately doesn't close this modal: the customer closes it with X during the payment flow.
 
   // Update customer details when props change
   useEffect(() => {
