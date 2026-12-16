@@ -6,6 +6,9 @@ import { SHIPPING_COST_RANDS } from '../../../constants/shipping'
 import { useShippingPayment } from '../../payment/hooks/useShippingPayment'
 import { formatRands } from '../../catalog/services/publicPlans'
 
+const CONTACT_PHONE_HINT =
+  'This number is your current contact number, used for record-keeping purposes. It is not your Limes account number.'
+
 
 
 export interface Address {
@@ -406,6 +409,7 @@ export default function ShippingModal({
                     <TextField
                       variant="dark"
                       label="Contact phone"
+                      hint={CONTACT_PHONE_HINT}
                       value={phone}
                       onChange={(e) => setPhone(e.target.value)}
                       placeholder="27123456789"

@@ -1,6 +1,7 @@
 import { forwardRef, type InputHTMLAttributes, type ReactNode, useState } from 'react'
 import { CircleAlert, Eye, EyeOff, Info } from 'lucide-react'
 import clsx from 'classnames'
+import InfoTooltip from './InfoTooltip'
 
 type Props = InputHTMLAttributes<HTMLInputElement> & {
   label?: string
@@ -9,11 +10,13 @@ type Props = InputHTMLAttributes<HTMLInputElement> & {
   /** Non-error helper text shown under the field (info or warning). */
   message?: string
   messageState?: 'info' | 'warning'
+  /** Explanation behind an info icon next to the label. */
+  hint?: string
   variant?: 'light' | 'dark' | 'panel'
 }
 
 const TextField = forwardRef<HTMLInputElement, Props>(
-  ({ label, prefix, type = 'text', error, message, messageState = 'info', className, variant = 'light', ...rest }, ref) => {
+  ({ label, prefix, type = 'text', error, message, messageState = 'info', hint, className, variant = 'light', ...rest }, ref) => {
     const [isPasswordVisible, setPasswordVisible] = useState(false)
     const isPassword = type === 'password'
     const inputType = isPassword ? (isPasswordVisible ? 'text' : 'password') : type
@@ -23,8 +26,15 @@ const TextField = forwardRef<HTMLInputElement, Props>(
     return (
       <label className="grid gap-2">
         {label && (
-          <span className={`font-manrope text-sm ${isPanel ? 'text-white' : isDark ? 'text-neutral-400' : 'text-neutral-700'}`}>
+          <span
+            className={clsx(
+              'font-manrope text-sm',
+              hint && 'relative flex items-center gap-1.5',
+              isPanel ? 'text-white' : isDark ? 'text-neutral-400' : 'text-neutral-700',
+            )}
+          >
             {label}
+            {hint && <InfoTooltip label={label} text={hint} />}
           </span>
         )}
         <div
