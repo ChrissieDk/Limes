@@ -94,6 +94,15 @@ describe('useSocialAuth', () => {
     expect(result.current.error).toMatch(/email address/)
   })
 
+  it('words a failure for the page it is used on', async () => {
+    mocks.signInWithSocial.mockRejectedValue(new Error('Firebase: Error (auth/unmapped-error).'))
+    const { result } = renderHook(() => useSocialAuth('signIn'))
+
+    await act(() => result.current.start('google'))
+
+    expect(result.current.error).toBe('We could not sign you in. Please try again.')
+  })
+
   it('stays quiet when the customer closes the popup', async () => {
     mocks.signInWithSocial.mockRejectedValue(new Error('Firebase: Error (auth/popup-closed-by-user).'))
     const { result } = renderHook(() => useSocialAuth())

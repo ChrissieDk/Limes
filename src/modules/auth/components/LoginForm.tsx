@@ -6,6 +6,8 @@ import { useState } from 'react'
 import TextField from './TextField'
 import Button from './Button'
 import Checkbox from './Checkbox'
+import SocialAuthButton from './SocialAuthButton'
+import { useSocialAuth } from '../hooks/useSocialAuth'
 import { firebaseAuthService } from '../services/firebaseAuthService'
 import { getFirebaseAuthErrorMessage } from '../utils/firebaseAuthErrorMessage'
 import { postAuthDestination } from '../flow/postAuth'
@@ -22,6 +24,7 @@ export default function LoginForm() {
   const navigate = useNavigate()
   const [submitting, setSubmitting] = useState(false)
   const [submitError, setSubmitError] = useState<string | null>(null)
+  const social = useSocialAuth('signIn')
   const {
     register,
     handleSubmit,
@@ -72,17 +75,24 @@ export default function LoginForm() {
         </Link>
       </div>
 
-      <div className="flex justify-center">
+      <div className="grid justify-items-center gap-5">
         <Button type="submit" fullWidth={false} disabled={submitting} className="h-10 rounded-lg border-0 shadow-none">
           {submitting ? 'Logging in…' : 'Log in'}
         </Button>
+        {submitError && (
+          <div role="alert" className="font-manrope text-sm text-red-400 text-center">
+            {submitError}
+          </div>
+        )}
+        <span className="font-manrope text-white">OR</span>
+        <SocialAuthButton provider="google" onClick={() => social.start('google')} disabled={social.pendingProvider !== null} />
+        <SocialAuthButton provider="facebook" onClick={() => social.start('facebook')} disabled={social.pendingProvider !== null} />
+        {social.error && (
+          <div role="alert" className="font-manrope text-sm text-red-400 text-center">
+            {social.error}
+          </div>
+        )}
       </div>
-
-      {submitError && (
-        <div role="alert" className="font-manrope text-sm text-red-400 text-center">
-          {submitError}
-        </div>
-      )}
     </form>
   )
 }

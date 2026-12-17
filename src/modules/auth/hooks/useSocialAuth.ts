@@ -10,8 +10,11 @@ import { getAxiosErrorMessage } from '../../../utils/errorMessage'
 
 const SILENT_CODES = new Set(['auth/popup-closed-by-user', 'auth/cancelled-popup-request'])
 
-/** Signs in (or registers) with a social provider, then routes like email/password sign-in does. */
-export function useSocialAuth() {
+/**
+ * Signs in (or registers) with a social provider, then routes like email/password sign-in does.
+ * `context` picks the wording of a generic failure message (the flow itself is the same for both pages).
+ */
+export function useSocialAuth(context: 'signIn' | 'signUp' = 'signUp') {
   const navigate = useNavigate()
   const [pendingProvider, setPendingProvider] = useState<SocialProvider | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -45,7 +48,11 @@ export function useSocialAuth() {
       if (code && SILENT_CODES.has(code)) return
       // Don't leave a Firebase session the API would not accept.
       if (auth.currentUser) await signOut(auth).catch(() => undefined)
-      setError(code ? getFirebaseAuthErrorMessage(err, 'signUp') : getAxiosErrorMessage(err, 'Failed to sign up'))
+      setError(
+        code
+          ? getFirebaseAuthErrorMessage(err, context)
+          : getAxiosErrorMessage(err, context === 'signIn' ? 'Failed to sign in' : 'Failed to sign up'),
+      )
     } finally {
       setPendingProvider(null)
     }
